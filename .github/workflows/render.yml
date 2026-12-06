@@ -69,7 +69,7 @@ jobs:
           npx remotion render Episodio out/crudo.mp4 --gl=swangle --concurrency=4 --scale=$ESCALA
 
       - name: Volumen final (-14 LUFS, estándar de YouTube)
-        run: ffmpeg -v error -y -i out/crudo.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/final.mp4 && rm out/crudo.mp4
+        run: ffmpeg -v error -y -i out/crudo.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/final.mp4 && rm out/crudo.mp4
 
       - name: Hoja de control y créditos
         run: |

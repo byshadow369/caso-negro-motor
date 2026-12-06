@@ -60,6 +60,13 @@ const Titulo: React.FC<{c: Clave}> = ({c}) => {
 	const letras = Array.from(c.texto);
 	return (
 		<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: fuera}}>
+			{/* franja oscura detrás: el título se lee sobre cualquier imagen */}
+			<AbsoluteFill
+				style={{
+					background: 'linear-gradient(180deg, rgba(5,6,7,0) 28%, rgba(5,6,7,0.88) 42%, rgba(5,6,7,0.88) 58%, rgba(5,6,7,0) 72%)',
+					opacity: iv(f, [0, 8], [0, 1]),
+				}}
+			/>
 			<div
 				style={{
 					display: 'flex',

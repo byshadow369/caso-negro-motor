@@ -23,13 +23,13 @@ const Malla: React.FC<{t: number; avance: number}> = ({t, avance}) => {
 		pos.setY(i, 2.4 * Math.sin(x * 0.13 + t * 0.9) * Math.cos(z * 0.11 + t * 0.6));
 	}
 	pos.needsUpdate = true;
-	scene.fog = useMemo(() => new THREE.FogExp2('#050607', 0.035), []);
+	scene.fog = useMemo(() => new THREE.FogExp2('#050607', 0.024), []);
 	scene.background = useMemo(() => new THREE.Color('#050607'), []);
 	camera.position.set(Math.sin(t * 0.2) * 2, 7, 40 - avance);
 	camera.lookAt(0, 2, -10 - avance);
 	return (
 		<mesh geometry={geo}>
-			<meshBasicMaterial color={C.cian} wireframe transparent opacity={0.35} />
+			<meshBasicMaterial color={C.cian} wireframe transparent opacity={0.55} />
 		</mesh>
 	);
 };

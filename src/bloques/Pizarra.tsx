@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Fondo, Vineta} from '../comun/Escena';
 import {CL, Foto, iv, rec} from '../comun/util';
 import {C, F} from '../marca';
@@ -17,6 +17,51 @@ const POS = [
 	[1800, 1040],
 ];
 const GIRO = [-4, 3, -2, 5, -3, 2];
+// Notas de fondo: [x, y, ancho, alto, giro, tipo]
+const NOTAS: [number, number, number, number, number, 'nota' | 'recorte' | 'ficha'][] = [
+	[180, 140, 260, 200, -6, 'nota'],
+	[1500, 110, 300, 170, 4, 'ficha'],
+	[2050, 180, 250, 320, -3, 'recorte'],
+	[90, 760, 280, 360, 3, 'recorte'],
+	[930, 690, 230, 170, -8, 'nota'],
+	[2080, 780, 260, 200, 7, 'ficha'],
+	[1500, 1180, 300, 150, -2, 'nota'],
+];
+const Notas: React.FC = () => (
+	<>
+		{NOTAS.map(([x, y, w, h, g, tipo], i) => (
+			<div
+				key={i}
+				style={{
+					position: 'absolute',
+					left: x,
+					top: y,
+					width: w,
+					height: h,
+					transform: `rotate(${g}deg)`,
+					background: tipo === 'nota' ? '#e8d77a' : tipo === 'ficha' ? '#efeadc' : '#d9d2bf',
+					boxShadow: '0 12px 25px rgba(0,0,0,0.45)',
+					padding: 22,
+					opacity: 0.92,
+				}}
+			>
+				{Array.from({length: tipo === 'recorte' ? 14 : 5}, (_, k) => (
+					<div
+						key={k}
+						style={{
+							height: tipo === 'recorte' ? 7 : 5,
+							width: `${60 + random(`n${i}-${k}`) * 38}%`,
+							background: tipo === 'nota' ? 'rgba(40,40,90,0.45)' : 'rgba(30,30,30,0.35)',
+							marginBottom: tipo === 'recorte' ? 13 : 22,
+							borderRadius: 3,
+						}}
+					/>
+				))}
+				<div style={{position: 'absolute', top: -10, left: w / 2 - 11, width: 22, height: 22, borderRadius: 11, background: '#9c2a1d', boxShadow: '0 4px 6px rgba(0,0,0,0.5)'}} />
+			</div>
+		))}
+	</>
+);
 const TAB_W = 2400;
 const TAB_H = 1350;
 
@@ -29,7 +74,8 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 	const selloF: number = p.params.selloFrame ?? dur - 40;
 
 	// Recorrido de cámara: cada foto en su palabra, y al final el tablero entero
-	const marcas = fotos.map((ft, i) => ({fr: Math.max(i === 0 ? 0 : 6, ft.enFrame), x: POS[i][0], y: POS[i][1], z: 1.45}));
+	const marcas = fotos.map((ft, i) => ({fr: Math.max(i === 0 ? 18 : 24, ft.enFrame), x: POS[i][0], y: POS[i][1], z: 1.45}));
+	marcas.unshift({fr: 0, x: TAB_W / 2 - 150, y: TAB_H / 2 - 60, z: 0.95});
 	marcas.push({fr: Math.max(selloF - 14, (marcas.at(-1)?.fr ?? 0) + 10), x: TAB_W / 2, y: TAB_H / 2 + 20, z: 0.8});
 	const frs = marcas.map((m) => m.fr);
 	for (let i = 1; i < frs.length; i++) frs[i] = Math.max(frs[i], frs[i - 1] + 1); // interpolate exige orden estricto
@@ -50,8 +96,9 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 				<div style={{position: 'absolute', width: TAB_W, height: TAB_H}}>
 					<Fondo ep={ep} tipo="corcho" dur={dur} />
 				</div>
+				<Notas />
 				{fotos.map((ft, i) => {
-					const aparece = spring({frame: f - Math.max(0, ft.enFrame - 8), fps, config: {damping: 14}});
+					const aparece = i === 0 ? 1 : spring({frame: f - Math.max(0, ft.enFrame - 8), fps, config: {damping: 14}});
 					return (
 						<div
 							key={i}
@@ -98,7 +145,7 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 						return <path key={i} d={`M${a[0]},${a[1]} Q${qx},${qy} ${ex},${ey}`} stroke={C.ambar} strokeWidth={5} fill="none" />;
 					})}
 					{pins.map((q, i) => (
-						<circle key={i} cx={q[0]} cy={q[1]} r={14} fill={C.ambar} stroke="#5a3a00" strokeWidth={3} opacity={iv(f, [Math.max(0, fotos[i].enFrame - 4), fotos[i].enFrame + 4], [0, 1])} />
+						<circle key={i} cx={q[0]} cy={q[1]} r={14} fill={C.ambar} stroke="#5a3a00" strokeWidth={3} opacity={i === 0 ? 1 : iv(f, [Math.max(0, fotos[i].enFrame - 4), fotos[i].enFrame + 4], [0, 1])} />
 					))}
 				</svg>
 			</AbsoluteFill>
