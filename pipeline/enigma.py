@@ -1,0 +1,80 @@
+"""CLI del motor de Caso Negro. Cada paso es un comando; 'preparar' los encadena todos.
+
+  python pipeline/enigma.py validar   EP000_piloto
+  python pipeline/enigma.py datos     EP000_piloto --estimar   (en la PC, sin voz)
+  python pipeline/enigma.py preparar  EP000_piloto             (en la nube: recursos, voz, texturas, sonido)
+  python pipeline/enigma.py hoja      out/final.mp4 out/hoja.jpg
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from comun import carpeta_episodio, leer_storyboard  # noqa: E402
+from validar import validar  # noqa: E402
+
+
+def cmd_validar(ep):
+    errores = validar(leer_storyboard(ep))
+    for e in errores:
+        print("✗", e)
+    if errores:
+        sys.exit(f"{len(errores)} error(es) en el storyboard")
+    print("✓ storyboard válido")
+
+
+def cmd_preparar(ep):
+    import datos
+    import recursos
+    import sonido
+    import texturas
+    import voz
+
+    cmd_validar(ep)
+    recursos.descargar(ep)
+    recursos.profundidad(ep)
+    voz.generar(ep)
+    texturas.generar()
+    sonido.efectos()
+    d = datos.construir(ep)
+    sonido.musica(d["total"] / d["fps"] + 1)
+    datos.construir(ep)  # otra vez, ya con la música presente
+
+
+def cmd_hoja(video, salida, cada=3):
+    """Hoja de control: un cuadro cada N segundos en una sola imagen pequeña."""
+    Path(salida).parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
+                    f"fps=1/{cada},scale=384:-1,tile=5x5:padding=4", "-frames:v", "1", salida], check=True)
+    print("hoja:", salida)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Motor de Caso Negro")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for c in ("validar", "preparar"):
+        sub.add_parser(c).add_argument("episodio")
+    d = sub.add_parser("datos")
+    d.add_argument("episodio")
+    d.add_argument("--estimar", action="store_true")
+    h = sub.add_parser("hoja")
+    h.add_argument("video")
+    h.add_argument("salida")
+    h.add_argument("--cada", type=float, default=3)
+    a = ap.parse_args()
+
+    if a.cmd == "validar":
+        cmd_validar(carpeta_episodio(a.episodio))
+    elif a.cmd == "datos":
+        import datos
+        datos.construir(carpeta_episodio(a.episodio), estimar=a.estimar)
+    elif a.cmd == "preparar":
+        cmd_preparar(carpeta_episodio(a.episodio))
+    elif a.cmd == "hoja":
+        cmd_hoja(a.video, a.salida, a.cada)
+
+
+if __name__ == "__main__":
+    main()

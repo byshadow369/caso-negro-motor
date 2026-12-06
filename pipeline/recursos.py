@@ -1,0 +1,87 @@
+"""Descarga las imágenes del storyboard (Wikimedia Commons) y guarda licencia y autor de cada una.
+Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo dice."""
+import io
+import json
+import re
+import urllib.parse
+import urllib.request
+
+from comun import PUBLIC_EP, escribir_json, leer_storyboard
+
+UA = {"User-Agent": "caso-negro-motor/0.1 (documental educativo; descarga de dominio publico)"}
+API = "https://commons.wikimedia.org/w/api.php"
+def licencia_ok(lic: str) -> bool:
+    """Dominio público, CC0 o CC BY (con crédito). Rechaza NC (no comercial), ND (sin derivados) y SA."""
+    l = lic.lower()
+    if re.search(r"public domain|^pd\b|^pd-|cc0", l):
+        return True
+    return bool(re.match(r"cc[ -]by\b", l)) and not re.search(r"\b(nc|nd|sa)\b", l)
+
+
+def _get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        return r.read()
+
+
+def _info_commons(nombre: str) -> dict:
+    q = urllib.parse.urlencode({
+        "action": "query", "format": "json", "titles": f"File:{nombre}", "prop": "imageinfo",
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 2400,
+        "iiextmetadatafilter": "LicenseShortName|Artist|LicenseUrl",
+    })
+    pag = next(iter(json.loads(_get(f"{API}?{q}"))["query"]["pages"].values()))
+    if "imageinfo" not in pag:
+        raise SystemExit(f"No existe en Commons: {nombre}")
+    ii = pag["imageinfo"][0]
+    meta = ii.get("extmetadata", {})
+    limpiar = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
+    return {
+        "url": ii.get("thumburl") or ii["url"],
+        "pagina": ii.get("descriptionurl"),
+        "licencia": limpiar(meta.get("LicenseShortName", {}).get("value")),
+        "autor": limpiar(meta.get("Artist", {}).get("value")) or "Desconocido",
+    }
+
+
+def descargar(ep_dir):
+    from PIL import Image  # solo en la nube
+
+    sb = leer_storyboard(ep_dir)
+    dest = PUBLIC_EP / "img"
+    dest.mkdir(parents=True, exist_ok=True)
+    meta, creditos = {}, []
+    for clave, r in sb.get("recursos", {}).items():
+        if "commons" not in r:
+            continue
+        info = _info_commons(r["commons"])
+        if not licencia_ok(info["licencia"]):
+            raise SystemExit(f"{clave}: licencia '{info['licencia']}' no sirve para monetizar. Cambia la imagen.")
+        img = Image.open(io.BytesIO(_get(info["url"]))).convert("RGB")
+        img.save(dest / f"{clave}.jpg", quality=92)
+        meta[clave] = {"w": img.width, "h": img.height}
+        creditos.append({"recurso": clave, "archivo": r["commons"], "autor": info["autor"],
+                         "licencia": info["licencia"], "fuente": info["pagina"]})
+        print(f"imagen {clave}: {img.width}x{img.height} · {info['licencia']}")
+    escribir_json(dest / "recursos.json", meta)
+    escribir_json(ep_dir / "creditos.json", creditos)
+
+
+def profundidad(ep_dir):
+    """Mapa de profundidad con Depth Anything V2 Small (Apache 2.0) para el efecto 2.5D."""
+    sb = leer_storyboard(ep_dir)
+    pedidos = [k for k, r in sb.get("recursos", {}).items() if r.get("profundidad")]
+    if not pedidos:
+        return
+    try:
+        from PIL import Image, ImageFilter
+        from transformers import pipeline
+    except ImportError:
+        print("AVISO: sin torch/transformers; los planos de profundidad usarán Ken Burns")
+        return
+    modelo = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Small-hf")
+    for k in pedidos:
+        ruta = PUBLIC_EP / "img" / f"{k}.jpg"
+        img = Image.open(ruta)
+        prof = modelo(img)["depth"].convert("L").resize(img.size).filter(ImageFilter.GaussianBlur(3))
+        prof.save(PUBLIC_EP / "img" / f"{k}_prof.png")
+        print(f"profundidad {k}: ok")

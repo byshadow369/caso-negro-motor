@@ -1,0 +1,127 @@
+import React from 'react';
+import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Fondo, Vineta} from '../comun/Escena';
+import {CL, Foto, iv, rec} from '../comun/util';
+import {C, F} from '../marca';
+import type {BloqueProps} from '../tipos';
+
+type FotoP = {img?: string; silueta?: boolean; pie: string; enFrame: number};
+
+// Posiciones en un tablero de 2400×1350 (más grande que la pantalla)
+const POS = [
+	[620, 480],
+	[1180, 420],
+	[1760, 520],
+	[1220, 1000],
+	[640, 1020],
+	[1800, 1040],
+];
+const GIRO = [-4, 3, -2, 5, -3, 2];
+const TAB_W = 2400;
+const TAB_H = 1350;
+
+/** Pizarra de investigación: polaroids con chinchetas, hilo ámbar que las une y sello final. */
+export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
+	const f = useCurrentFrame();
+	const {width: W, height: H, fps} = useVideoConfig();
+	const dur = p.duracion;
+	const fotos: FotoP[] = p.params.fotos ?? [];
+	const selloF: number = p.params.selloFrame ?? dur - 40;
+
+	// Recorrido de cámara: cada foto en su palabra, y al final el tablero entero
+	const marcas = fotos.map((ft, i) => ({fr: Math.max(i === 0 ? 0 : 6, ft.enFrame), x: POS[i][0], y: POS[i][1], z: 1.45}));
+	marcas.push({fr: Math.max(selloF - 14, (marcas.at(-1)?.fr ?? 0) + 10), x: TAB_W / 2, y: TAB_H / 2 + 20, z: 0.8});
+	const frs = marcas.map((m) => m.fr);
+	for (let i = 1; i < frs.length; i++) frs[i] = Math.max(frs[i], frs[i - 1] + 1); // interpolate exige orden estricto
+	const curva = {...CL, easing: Easing.bezier(0.6, 0, 0.3, 1)};
+	const cam = (k: 'x' | 'y' | 'z') => (frs.length > 1 ? interpolate(f, frs, marcas.map((m) => m[k]), curva) : marcas[0][k]);
+	const cx = cam('x');
+	const cy = cam('y');
+	const z = cam('z');
+
+	const pins = fotos.map((_, i) => [POS[i][0], POS[i][1] - 215]);
+	const hiloDesde = fotos[1]?.enFrame ?? 10;
+	const hilo = iv(f, [hiloDesde, Math.max(hiloDesde + 1, selloF - 10)], [0, Math.max(0, pins.length - 1)]);
+	const sello = spring({frame: f - selloF, fps, config: {damping: 11, stiffness: 160}});
+
+	return (
+		<AbsoluteFill style={{background: '#000'}}>
+			<AbsoluteFill style={{transform: `translate(${W / 2}px,${H / 2}px) scale(${z}) translate(${-cx}px,${-cy}px)`, transformOrigin: '0 0'}}>
+				<div style={{position: 'absolute', width: TAB_W, height: TAB_H}}>
+					<Fondo ep={ep} tipo="corcho" dur={dur} />
+				</div>
+				{fotos.map((ft, i) => {
+					const aparece = spring({frame: f - Math.max(0, ft.enFrame - 8), fps, config: {damping: 14}});
+					return (
+						<div
+							key={i}
+							style={{
+								position: 'absolute',
+								left: POS[i][0] - 190,
+								top: POS[i][1] - 230,
+								width: 380,
+								padding: '18px 18px 70px',
+								background: '#f1ede2',
+								boxShadow: '0 25px 50px rgba(0,0,0,0.55)',
+								transform: `rotate(${GIRO[i]}deg) scale(${1.2 - 0.2 * aparece})`,
+								opacity: aparece,
+							}}
+						>
+							<div style={{position: 'relative', width: 344, height: 380, overflow: 'hidden', background: '#2a2a2a'}}>
+								{ft.silueta ? (
+									<AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-end'}}>
+										<svg viewBox="0 0 100 120" width={260}>
+											<circle cx={50} cy={38} r={22} fill="#111" />
+											<path d="M10 120 V95 Q10 66 50 66 Q90 66 90 95 V120 Z" fill="#111" />
+										</svg>
+										<div style={{position: 'absolute', top: 40, fontFamily: F.titulo, fontSize: 170, color: C.ambar, opacity: 0.85}}>?</div>
+									</AbsoluteFill>
+								) : (
+									<Foto r={rec(ep, ft.img)} nombre={ft.img} style={{filter: 'grayscale(0.4) sepia(0.25) contrast(1.1)'}} />
+								)}
+							</div>
+							<div style={{fontFamily: F.maquina, fontSize: 27, color: '#222', textAlign: 'center', marginTop: 16}}>{ft.pie}</div>
+						</div>
+					);
+				})}
+				<svg width={TAB_W} height={TAB_H} style={{position: 'absolute', overflow: 'visible'}}>
+					{pins.slice(0, -1).map((a, i) => {
+						const b = pins[i + 1];
+						const t = Math.max(0, Math.min(1, hilo - i));
+						if (t <= 0) return null;
+						const mx = (a[0] + b[0]) / 2;
+						const my = (a[1] + b[1]) / 2 + 60;
+						const ex = a[0] + (b[0] - a[0]) * t;
+						const ey = a[1] + (b[1] - a[1]) * t;
+						const qx = a[0] + (mx - a[0]) * t;
+						const qy = a[1] + (my - a[1]) * t;
+						return <path key={i} d={`M${a[0]},${a[1]} Q${qx},${qy} ${ex},${ey}`} stroke={C.ambar} strokeWidth={5} fill="none" />;
+					})}
+					{pins.map((q, i) => (
+						<circle key={i} cx={q[0]} cy={q[1]} r={14} fill={C.ambar} stroke="#5a3a00" strokeWidth={3} opacity={iv(f, [Math.max(0, fotos[i].enFrame - 4), fotos[i].enFrame + 4], [0, 1])} />
+					))}
+				</svg>
+			</AbsoluteFill>
+			{f >= selloF && p.params.sello && (
+				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+					<div
+						style={{
+							fontFamily: F.titulo,
+							fontSize: 170,
+							letterSpacing: 10,
+							color: C.ambar,
+							border: `10px solid ${C.ambar}`,
+							padding: '10px 40px 0',
+							transform: `rotate(-8deg) scale(${2.2 - 1.2 * sello})`,
+							opacity: Math.min(1, sello * 1.4) * 0.92,
+							background: 'rgba(14,15,17,0.55)',
+						}}
+					>
+						{p.params.sello}
+					</div>
+				</AbsoluteFill>
+			)}
+			<Vineta fuerza={0.75} />
+		</AbsoluteFill>
+	);
+};

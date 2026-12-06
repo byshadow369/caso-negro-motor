@@ -1,0 +1,92 @@
+name: Render episodio
+
+on:
+  workflow_dispatch:
+    inputs:
+      episodio:
+        description: "Carpeta dentro de episodios/"
+        required: true
+        default: "EP000_piloto"
+      calidad:
+        description: "final = 1080p · borrador = 540p (4 veces más rápido)"
+        required: true
+        default: "final"
+        type: choice
+        options: [final, borrador]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+      EP: ${{ inputs.episodio }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requisitos.txt
+
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Caché de modelos (voz Piper y profundidad)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            ~/.cache/huggingface
+          key: modelos-v1
+
+      - name: Dependencias de Python
+        run: |
+          pip install -q -r pipeline/requisitos.txt
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Dependencias de Node y navegador
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Preparar episodio (imágenes, profundidad, voz, texturas, sonido)
+        run: python pipeline/enigma.py preparar "$EP"
+
+      - name: Render
+        run: |
+          ESCALA=1; [ "${{ inputs.calidad }}" = "borrador" ] && ESCALA=0.5
+          mkdir -p out
+          npx remotion render Episodio out/crudo.mp4 --gl=swangle --concurrency=4 --scale=$ESCALA
+
+      - name: Volumen final (-14 LUFS, estándar de YouTube)
+        run: ffmpeg -v error -y -i out/crudo.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/final.mp4 && rm out/crudo.mp4
+
+      - name: Hoja de control y créditos
+        run: |
+          python pipeline/enigma.py hoja out/final.mp4 out/hoja_control.jpg --cada 3
+          cp "episodios/$EP/creditos.json" out/ || true
+          cp src/datos/episodio.json out/ || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.episodio }}-${{ inputs.calidad }}
+          path: out/
+          retention-days: 14
+
+      - name: Copiar a Google Drive (si RCLONE_CONF está configurado)
+        if: env.RCLONE_CONF != ''
+        run: |
+          curl -s https://rclone.org/install.sh | sudo bash
+          mkdir -p ~/.config/rclone
+          printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          rclone copy out "drive:CasoNegro/episodios/$EP/06_render"

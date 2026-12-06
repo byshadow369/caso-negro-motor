@@ -1,0 +1,446 @@
+{
+ "id": "EP000_piloto",
+ "caso": "Mary Celeste",
+ "expediente": "001",
+ "fps": 30,
+ "ancho": 1920,
+ "alto": 1080,
+ "total": 2221,
+ "estimado": true,
+ "texturas": false,
+ "planos": [
+  {
+   "id": "p01",
+   "bloque": "FechaGrande",
+   "texto": "Es el cuatro de diciembre de mil ochocientos setenta y dos.",
+   "params": {
+    "dia": "4 DIC",
+    "anio": "1872",
+    "sub": "OCÉANO ATLÁNTICO"
+   },
+   "claves": [],
+   "inicio": 0,
+   "duracion": 135,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "p02",
+   "bloque": "MapaRuta",
+   "texto": "En mitad del océano, entre las Azores y Portugal, la tripulación de otro barco, el Dei Gratia, ve un velero que se mueve de forma extraña.",
+   "params": {
+    "desde": [
+     -74.0,
+     40.7
+    ],
+    "punto": [
+     -17.25,
+     38.3
+    ],
+    "hasta": [
+     8.93,
+     44.4
+    ],
+    "etiquetaPunto": "HALLADO AQUÍ",
+    "lugares": [
+     {
+      "t": "Nueva York",
+      "c": [
+       -74.0,
+       40.7
+      ]
+     },
+     {
+      "t": "Azores",
+      "c": [
+       -27.5,
+       38.6
+      ]
+     },
+     {
+      "t": "Portugal",
+      "c": [
+       -8.2,
+       39.6
+      ]
+     },
+     {
+      "t": "Génova",
+      "c": [
+       8.93,
+       44.4
+      ]
+     }
+    ]
+   },
+   "claves": [],
+   "inicio": 135,
+   "duracion": 299,
+   "transicion": "destello",
+   "trans": 12
+  },
+  {
+   "id": "p03",
+   "bloque": "Barco3D",
+   "texto": "Va a la deriva. Algunas velas están rotas, y en la cubierta no se ve a nadie.",
+   "params": {
+    "camara": "orbita"
+   },
+   "claves": [
+    {
+     "texto": "A LA DERIVA",
+     "frame": 24,
+     "hasta": 90,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 434,
+   "duracion": 200,
+   "transicion": "tinta",
+   "trans": 18
+  },
+  {
+   "id": "p04",
+   "bloque": "Archivo",
+   "texto": "Su nombre es Mary Celeste.",
+   "params": {
+    "img": "grabado",
+    "pie": "Grabado de la época"
+   },
+   "claves": [
+    {
+     "texto": "MARY CELESTE",
+     "frame": 32,
+     "hasta": 87,
+     "estilo": "titulo"
+    }
+   ],
+   "inicio": 634,
+   "duracion": 77,
+   "transicion": "glitch",
+   "trans": 10
+  },
+  {
+   "id": "p05",
+   "bloque": "Barco3D",
+   "texto": "Le hacen señales. Nadie responde.",
+   "params": {
+    "camara": "cerca"
+   },
+   "claves": [
+    {
+     "texto": "NADIE RESPONDE",
+     "frame": 34,
+     "hasta": 88,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 711,
+   "duracion": 74,
+   "transicion": "zoom",
+   "trans": 14
+  },
+  {
+   "id": "p06",
+   "bloque": "TarjetasFlotantes",
+   "texto": "Cuando suben a bordo, encuentran algo que no tiene ningún sentido.",
+   "params": {
+    "imgs": [
+     "barco1861",
+     "escritorio",
+     "grabado",
+     "periodico"
+    ]
+   },
+   "claves": [],
+   "inicio": 785,
+   "duracion": 135,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "p07",
+   "bloque": "Contador",
+   "texto": "La carga está intacta: mil setecientos un barriles de alcohol.",
+   "params": {
+    "numero": 1701,
+    "etiqueta": "BARRILES DE ALCOHOL",
+    "icono": "barril",
+    "iconos": 24,
+    "en": "mil",
+    "enFrame": 45
+   },
+   "claves": [],
+   "inicio": 920,
+   "duracion": 124,
+   "transicion": "destello",
+   "trans": 12
+  },
+  {
+   "id": "p08",
+   "bloque": "FotoProfundidad",
+   "texto": "Hay comida y agua para seis meses. Las cosas de la tripulación siguen en su sitio.",
+   "params": {
+    "img": "escritorio",
+    "pie": "Escritorio portátil del capitán Briggs"
+   },
+   "claves": [
+    {
+     "texto": "6 MESES DE COMIDA Y AGUA",
+     "frame": 13,
+     "hasta": 79,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 1044,
+   "duracion": 190,
+   "transicion": "iris",
+   "trans": 16
+  },
+  {
+   "id": "p09",
+   "bloque": "Pizarra",
+   "texto": "Pero no hay nadie. Ni el capitán, ni su esposa, ni su hija de dos años, ni los siete tripulantes.",
+   "params": {
+    "fotos": [
+     {
+      "img": "briggs",
+      "pie": "Cap. Benjamin Briggs",
+      "en": "capitán",
+      "enFrame": 61
+     },
+     {
+      "img": "sarah",
+      "pie": "Sarah Briggs",
+      "en": "esposa",
+      "enFrame": 94
+     },
+     {
+      "silueta": true,
+      "pie": "Sophia, 2 años",
+      "en": "hija",
+      "enFrame": 126
+     },
+     {
+      "img": "richardson",
+      "pie": "A. Richardson, 1.er oficial",
+      "en": "siete",
+      "enFrame": 182
+     }
+    ],
+    "sello": "DESAPARECIDOS",
+    "selloFrame": 188
+   },
+   "claves": [],
+   "inicio": 1234,
+   "duracion": 233,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "p10",
+   "bloque": "Contador",
+   "texto": "Diez personas. Y el único bote salvavidas ha desaparecido.",
+   "params": {
+    "numero": 10,
+    "etiqueta": "PERSONAS A BORDO",
+    "icono": "persona",
+    "iconos": 10,
+    "desaparecer": true,
+    "enFrame": 9
+   },
+   "claves": [
+    {
+     "texto": "FALTA EL BOTE",
+     "frame": 38,
+     "hasta": 104,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 1467,
+   "duracion": 113,
+   "transicion": "tinta",
+   "trans": 18
+  },
+  {
+   "id": "p11",
+   "bloque": "Documento",
+   "texto": "La última anotación del diario es del veinticinco de noviembre. Nueve días antes.",
+   "params": {
+    "tipo": "diario",
+    "titulo": "DIARIO DE A BORDO",
+    "lineas": [
+     "25 de noviembre de 1872, 8:00",
+     "Frente a la isla de Santa María (Azores)."
+    ],
+    "resaltar": 0,
+    "sello": "ÚLTIMA ANOTACIÓN",
+    "recreacion": true,
+    "selloFrame": 97
+   },
+   "claves": [
+    {
+     "texto": "9 DÍAS ANTES",
+     "frame": 117,
+     "hasta": 171,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 1580,
+   "duracion": 157,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "p12",
+   "bloque": "Documento",
+   "texto": "La noticia dio la vuelta al mundo. Pero nadie supo explicar qué pasó a bordo.",
+   "params": {
+    "tipo": "periodico",
+    "img": "periodico",
+    "pie": "The New York Times, 26 de febrero de 1873"
+   },
+   "claves": [],
+   "inicio": 1737,
+   "duracion": 179,
+   "transicion": "glitch",
+   "trans": 10
+  },
+  {
+   "id": "p13",
+   "bloque": "Silueta",
+   "texto": "Ni entonces, ni más de ciento cincuenta años después.",
+   "params": {
+    "fondo": "rejilla"
+   },
+   "claves": [],
+   "inicio": 1916,
+   "duracion": 118,
+   "transicion": "destello",
+   "trans": 12
+  },
+  {
+   "id": "p14",
+   "bloque": "Carpeta",
+   "texto": "Esta es la historia del Mary Celeste.",
+   "params": {
+    "img": "barco1861",
+    "estado": "CASO ABIERTO",
+    "abrirFrame": 10,
+    "selloFrame": 96
+   },
+   "claves": [],
+   "inicio": 2034,
+   "duracion": 187,
+   "transicion": "corte",
+   "trans": 0
+  }
+ ],
+ "recursos": {
+  "barco1861": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "grabado": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "briggs": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "sarah": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "richardson": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "periodico": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  },
+  "escritorio": {
+   "src": null,
+   "prof": null,
+   "w": 1600,
+   "h": 1000
+  }
+ },
+ "audio": {
+  "voces": [],
+  "musica": null,
+  "sfx": [],
+  "ducking": [
+   [
+    4,
+    124
+   ],
+   [
+    139,
+    423
+   ],
+   [
+    438,
+    623
+   ],
+   [
+    638,
+    693
+   ],
+   [
+    715,
+    770
+   ],
+   [
+    789,
+    909
+   ],
+   [
+    924,
+    1033
+   ],
+   [
+    1048,
+    1223
+   ],
+   [
+    1238,
+    1456
+   ],
+   [
+    1471,
+    1569
+   ],
+   [
+    1584,
+    1726
+   ],
+   [
+    1741,
+    1905
+   ],
+   [
+    1920,
+    2018
+   ],
+   [
+    2038,
+    2114
+   ]
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+import {loadFont as cargarBebas} from '@remotion/google-fonts/BebasNeue';
+import {loadFont as cargarInter} from '@remotion/google-fonts/Inter';
+import {loadFont as cargarElite} from '@remotion/google-fonts/SpecialElite';
+
+// Identidad de Caso Negro (ver analisis_detrasdelenigma/3_CANAL.md)
+export const C = {
+	negro: '#0E0F11',
+	carbon: '#17191C',
+	ambar: '#FFB000',
+	ambarOscuro: '#B87800',
+	hueso: '#EDE6D6',
+	cian: '#3FC1C9',
+	tinta: '#2B2118',
+};
+
+export const F = {
+	titulo: cargarBebas('normal', {weights: ['400'], subsets: ['latin', 'latin-ext']}).fontFamily,
+	texto: cargarInter('normal', {weights: ['400', '600', '800'], subsets: ['latin', 'latin-ext']}).fontFamily,
+	maquina: cargarElite('normal', {weights: ['400'], subsets: ['latin']}).fontFamily,
+};
+
+export const brillo = (color: string, r = 40) => `0 0 ${r}px ${color}, 0 0 ${r * 2}px ${color}55`;
