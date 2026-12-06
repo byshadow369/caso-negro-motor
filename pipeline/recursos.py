@@ -3,12 +3,15 @@ Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo d
 import io
 import json
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 from comun import PUBLIC_EP, escribir_json, leer_storyboard
 
-UA = {"User-Agent": "caso-negro-motor/0.1 (documental educativo; descarga de dominio publico)"}
+# Política de Wikimedia: User-Agent con forma de contacto (el repo público, nunca un correo personal)
+UA = {"User-Agent": "caso-negro-motor/0.2 (https://github.com/byshadow369/caso-negro-motor) python-urllib"}
 API = "https://commons.wikimedia.org/w/api.php"
 def licencia_ok(lic: str) -> bool:
     """Dominio público, CC0 o CC BY (con crédito). Rechaza NC (no comercial), ND (sin derivados) y SA."""
@@ -18,15 +21,24 @@ def licencia_ok(lic: str) -> bool:
     return bool(re.match(r"cc[ -]by\b", l)) and not re.search(r"\b(nc|nd|sa)\b", l)
 
 
-def _get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+def _get(url, intentos=6):
+    """GET con reintentos: Wikimedia responde 429 si se piden archivos muy seguido."""
+    for n in range(intentos):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or n == intentos - 1:
+                raise
+            espera = int(e.headers.get("Retry-After") or 0) or 5 * 2 ** n
+            print(f"  Commons respondió {e.code}; reintento en {espera} s")
+            time.sleep(min(espera, 120))
 
 
 def _info_commons(nombre: str) -> dict:
     q = urllib.parse.urlencode({
         "action": "query", "format": "json", "titles": f"File:{nombre}", "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "iiurlwidth": 2400,
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 1920,
         "iiextmetadatafilter": "LicenseShortName|Artist|LicenseUrl",
     })
     pag = next(iter(json.loads(_get(f"{API}?{q}"))["query"]["pages"].values()))
@@ -36,7 +48,8 @@ def _info_commons(nombre: str) -> dict:
     meta = ii.get("extmetadata", {})
     limpiar = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
     return {
-        "url": ii.get("thumburl") or ii["url"],
+        # Original si no es enorme; si no, miniatura de ancho estándar (las medidas raras se limitan más)
+        "url": ii["url"] if ii.get("width", 0) <= 2600 else (ii.get("thumburl") or ii["url"]),
         "pagina": ii.get("descriptionurl"),
         "licencia": limpiar(meta.get("LicenseShortName", {}).get("value")),
         "autor": limpiar(meta.get("Artist", {}).get("value")) or "Desconocido",
@@ -62,6 +75,7 @@ def descargar(ep_dir):
         creditos.append({"recurso": clave, "archivo": r["commons"], "autor": info["autor"],
                          "licencia": info["licencia"], "fuente": info["pagina"]})
         print(f"imagen {clave}: {img.width}x{img.height} · {info['licencia']}")
+        time.sleep(1.5)
     escribir_json(dest / "recursos.json", meta)
     escribir_json(ep_dir / "creditos.json", creditos)
 
