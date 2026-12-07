@@ -20,6 +20,10 @@ import {Galeria} from './bloques/Galeria';
 import {MapaRed} from './bloques/MapaRed';
 import {Personas} from './bloques/Personas';
 import {LineaTiempo} from './bloques/LineaTiempo';
+import {Recorte} from './bloques/Recorte';
+import {Notas} from './bloques/Notas';
+import {Medio} from './bloques/Medio';
+import {Losa, medida, useFlota} from './comun/Losa';
 import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
 import {Grano} from './comun/Escena';
@@ -49,6 +53,9 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	MapaRed,
 	Personas,
 	LineaTiempo,
+	Recorte,
+	Notas,
+	Medio,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -77,14 +84,49 @@ const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.Reac
 
 /** Bloques que se dibujan sobre el estudio gris común (sin fondo propio): así, al cambiar de plano,
  *  solo se mueven las tarjetas y el fondo queda quieto, como en la referencia. */
-const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta']);
+const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta', 'Recorte', 'Notas', 'Medio']);
+
+/** Bloques que se dibujan a pantalla completa por dentro (mapas, pizarra, 3D, foto 2.5D…). Por
+ *  regla del estilo NO se muestran a pantalla completa: van dentro de una tarjeta (Losa) que flota
+ *  en el estudio gris. Un plano puede pedir pantalla completa con params.pantallaCompleta = true
+ *  (solo para momentos de impacto, ver ESTILO.md). */
+const EN_TARJETA = new Set(['FotoProfundidad', 'MapaRuta', 'MapaRed', 'Pizarra', 'Archivo', 'Barco3D', 'Ordenador3D', 'Rejilla3D', 'Carpeta', 'FechaGrande', 'TarjetasFlotantes']);
+
+const Marco: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
+	const fl = useFlota(i * 1.7);
+	const {w, h} = medida(p.params.marco, p.params.marcoAncho ?? 1300, 780);
+	const borde = 9;
+	const iw = w - borde * 2;
+	const ih = h - borde * 2;
+	const esc = Math.max(iw / 1920, ih / 1080);
+	const ry = p.params.marcoGiro ?? (i % 2 === 0 ? 11 : -11);
+	return (
+		<AbsoluteFill style={{perspective: 1700, perspectiveOrigin: '50% 45%'}}>
+			<AbsoluteFill style={{transformStyle: 'preserve-3d', transform: `translate(${fl.x}px, ${fl.y}px) rotateX(${fl.rx}deg) rotateY(${fl.ry}deg)`}}>
+				<Losa w={w} h={h} x={p.params.marcoX ?? 0} y={p.params.marcoY ?? -20} rx={4} ry={ry} rz={p.params.marcoLadeo ?? (i % 2 === 0 ? -1.5 : 1.5)}>
+					<div style={{position: 'absolute', left: (iw - 1920 * esc) / 2, top: (ih - 1080 * esc) / 2, width: 1920, height: 1080, transformOrigin: '0 0', transform: `scale(${esc})`, overflow: 'hidden'}}>
+						{children}
+					</div>
+				</Losa>
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
 
 const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const B = BLOQUES[p.bloque] ?? Falta;
+	const enTarjeta = EN_TARJETA.has(p.bloque) && p.params.pantallaCompleta !== true;
+	const fondoNegro = !ESTUDIO.has(p.bloque) && !enTarjeta;
 	return (
-		<AbsoluteFill style={{backgroundColor: ESTUDIO.has(p.bloque) ? undefined : C.negro, overflow: 'hidden'}}>
+		<AbsoluteFill style={{backgroundColor: fondoNegro ? C.negro : undefined, overflow: 'hidden'}}>
 			<CamaraViva p={p} i={i}>
-				<B p={p} ep={ep} />
+				{enTarjeta ? (
+					<Marco p={p} i={i}>
+						<B p={p} ep={ep} />
+					</Marco>
+				) : (
+					<B p={p} ep={ep} />
+				)}
 			</CamaraViva>
 			<Claves claves={p.claves} />
 		</AbsoluteFill>

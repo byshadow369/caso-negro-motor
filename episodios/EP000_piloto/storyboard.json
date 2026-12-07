@@ -1,5 +1,6 @@
 {
   "id": "EP000_piloto",
+  "legado": true,
   "caso": "Mary Celeste",
   "expediente": "001",
   "formato": { "ancho": 1920, "alto": 1080, "fps": 30 },

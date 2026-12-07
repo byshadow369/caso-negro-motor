@@ -1,0 +1,62 @@
+# Estilo de Caso Negro: qué hacer y qué evitar
+
+Estas reglas salen de comparar cuadro por cuadro un documental de referencia con cinco versiones de un clon de estudio, y de las correcciones del dueño del canal. **Léelas antes de escribir o cambiar un storyboard, un bloque o una transición.** `pipeline/validar.py` revisa todas las que puede.
+
+## 1. El escenario
+- **HACER:** un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
+- **HACER:** cada tarjeta es una `Losa` (`src/comun/Losa.tsx`): borde blanco **apagado**, esquinas redondeadas y el canto (la profundidad) asomando **arriba y a la izquierda**.
+- **HACER:** usar formatos de tarjeta **16:9, 4:3 o 3:2**. Las fotos verticales pueden ir en 3:4 o 1:1.
+- **EVITAR:** la pantalla completa, como un documental clásico. Los bloques que se dibujan a pantalla completa (mapas, pizarra, 3D, fecha, carpeta…) se meten solos en una tarjeta flotante (`Marco` en `Episodio.tsx`). No uses `pantallaCompleta`: `validar` lo rechaza.
+- **EVITAR:** copias desenfocadas de la foto de fondo, tarjetas vecinas asomando al lado y bordes que brillen fuerte.
+
+## 2. Todo se mueve
+- **HACER:** que todo lo que se ve se mueva un poco siempre, deslizando e inclinándose despacio (`useFlota`), y que las fotos lleven un Ken Burns lento.
+- **EVITAR:** que algo quede quieto, aunque sea un segundo.
+
+## 3. Transiciones (la regla más importante)
+- **HACER:** usar los paneos `sube`, `baja`, `izquierda` y `derecha`. La tarjeta que sale se va **entera** fuera de cuadro, acelerando y con desenfoque (0,5 s). La nueva entra **desde fuera de cuadro**, frenando y con desenfoque (0,75 s), con la misma velocidad, así que se lee como un solo movimiento de cámara.
+- **HACER:** cambiar la dirección: nunca tres paneos seguidos hacia el mismo lado.
+- **HACER:** usar `corte` o `disuelve` solo de vez en cuando, como pausa.
+- **EVITAR:** que lo que sale y lo que entra se toquen o se crucen.
+- **EVITAR:** que algo se desvanezca o se corte a medio camino.
+- **EVITAR:** destellos blancos, glitch, iris, cubo, tinta, barrido, zoom, látigo y luz. Están prohibidas en episodios nuevos; solo los episodios marcados `"legado": true` pueden usarlas.
+
+## 4. Texto
+- **HACER:** usar pocas frases en pantalla, solo en los momentos clave, con la palabra importante en rojo (`rojo`).
+- **HACER:** que cada palabra aparezca en 2.5D **cuando la voz la dice**: se levanta desde atrás, girada, con desenfoque (`aparece25`).
+- **HACER:** cuidar que un número y su texto formen **un solo bloque** que entra y sale a la vez, y que el número entre recién cuando lo anterior ya salió.
+- **HACER:** poner la frase con `pos: "derecha"` cuando la tarjeta está corrida a un lado (`Medio` con `lado: "izquierda"`).
+- **EVITAR:** los subtítulos completos, el texto que aparece de golpe y escribir cifras en la voz (van con letras).
+
+## 5. Material real, no dibujado
+- **HACER:** usar fotos y videos **reales** de Wikimedia Commons u Openverse con licencia PD, CC0 o CC BY.
+- **HACER:** dibujar en código solo el texto, los números, las líneas, los mapas y la pizarra.
+- **EVITAR:** dibujar a mano sitios web, ventanas, logos, personas o caritas, porque se ve falso. Una rosa de los vientos dibujada tampoco sirve: busca un objeto real fotografiado.
+- **EVITAR:** usar material con licencia NC, ND o SA (`recursos.py` lo rechaza).
+- **EVITAR:** publicar material de otros creadores (videos de YouTube, voces). Eso solo vale para estudiar, en el repo privado.
+
+## 6. Variedad de escenas (2D, 2.5D y 3D)
+Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y haya algo en 3D por lo menos cada 90 s.
+
+| Tipo | Bloques | Para qué sirve |
+|---|---|---|
+| Foto o video en tarjeta | `Medio` (`img` o `video`) | El material real. `lado` deja sitio a una frase. |
+| Recorte 2.5D | `Recorte` | Personas u objetos **sin fondo** flotando en el estudio, con sombra. `fondo` añade una foto en una tarjeta detrás. |
+| Notas | `Notas` (`postit` o `libreta`) | Pistas, listas y teorías escritas a mano. |
+| Mapa | `MapaRuta`, `MapaRed` | Rutas y lugares. |
+| Pizarra | `Pizarra` | Personas del caso con chinchetas y sello. |
+| 3D | `Barco3D`, `Ordenador3D`, `Rejilla3D`, `Titulo3D`, `FotoProfundidad` | Un respiro de volumen. |
+| 2D | `FechaGrande`, `Contador`, `LineaTiempo`, `Documento` | Fechas, cifras y documentos. |
+
+### Recursos nuevos (en `storyboard.json`, sección `recursos`)
+- **Recorte sin fondo:** `{"commons": "Foto.jpg", "recorte": true}`. Se recorta en la nube con rembg (isnet-general-use). Funciona bien con retratos sobre fondo liso y objetos de museo. Un PNG de Commons que ya viene transparente se usa tal cual.
+- **Video:** `{"video": "Archivo.webm", "desde": 18, "dura": 12}`. Se baja el archivo entero y se recorta a un mp4 sin audio. **Elige videos cortos** (menos de 2 min): Commons limita las descargas y no deja saltar dentro de un webm por HTTP.
+
+## 7. Sonido
+- **HACER:** usar pocos efectos, bajos y graves; la voz siempre por encima. Cada paneo lleva solo un «aire» suave.
+- **EVITAR:** un golpe o un «whoosh» fuerte en cada cambio y que los efectos se pisen.
+
+## 8. Antes de gastar nube
+1. Corre `python pipeline/enigma.py validar EPxxx`; tiene que dar ✓.
+2. Corre `python pipeline/enigma.py datos EPxxx --estimar` y luego `npx tsc --noEmit -p .`.
+3. Lanza un render con `calidad=fotos` y revisa la hoja de cuadros antes de pedir el `final`.

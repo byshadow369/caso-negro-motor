@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, random, useCurrentFrame} from 'remotion';
 import {CL} from './util';
+import {aparece25} from './Losa';
 import {F} from '../marca';
 
 /**
@@ -168,15 +169,14 @@ export const TextoEstudio: React.FC<{
 				lineHeight: 1.15,
 				textAlign: alinear,
 				textTransform: mayus ? 'uppercase' : undefined,
+				perspective: 900,
+				transformStyle: 'preserve-3d',
 				...style,
 			}}
 		>
 			{palabras.map((w, i) => {
 				const d = f - w.f;
 				if (d < 0) return null;
-				const op = interpolate(d, [0, 4], [0, 1], CL);
-				const bl = interpolate(d, [0, 4], [6, 0], CL);
-				const dy = interpolate(d, [0, 6], [10, 0], {...CL, easing: suaveSalida});
 				const col = w.rojo ? GRIS.rojo : '#ffffff';
 				const brillo = w.rojo
 					? `0 0 12px rgba(255,30,30,0.85), 0 0 34px rgba(255,0,0,0.55), 0 3px 4px rgba(0,0,0,0.6)`
@@ -189,9 +189,8 @@ export const TextoEstudio: React.FC<{
 							marginRight: tam * 0.26,
 							color: col,
 							textShadow: brillo,
-							opacity: op,
-							filter: `blur(${bl}px)`,
-							transform: `translateY(${dy}px)`,
+							// aparición 2.5D: cada palabra se levanta desde atrás (estilo aprobado por el usuario)
+							...aparece25(d, 14),
 						}}
 					>
 						{w.t}

@@ -5,7 +5,7 @@ export type Clave = {
 	estilo: 'frase' | 'titulo' | 'rojo' | string;
 	/** palabra por palabra, con el cuadro (relativo al plano) en que la voz la dice */
 	palabras?: {t: string; f: number; rojo?: boolean}[];
-	pos?: 'abajo' | 'centro' | 'arriba' | 'izquierda';
+	pos?: 'abajo' | 'centro' | 'arriba' | 'izquierda' | 'derecha';
 	tam?: number;
 };
 
@@ -22,7 +22,19 @@ export type PlanoData = {
 	trans: number;
 };
 
-export type Recurso = {src: string | null; prof: string | null; w: number; h: number; caras?: number[][]};
+export type Recurso = {
+	src: string | null;
+	prof: string | null;
+	w: number;
+	h: number;
+	caras?: number[][];
+	/** clip de video (mp4) si el recurso es un video; src queda con su primer cuadro */
+	video?: string | null;
+	/** duración del clip en segundos */
+	dur?: number;
+	/** PNG con transparencia (recorte sin fondo) */
+	alfa?: boolean;
+};
 
 export type Subtitulo = {frame: number; hasta: number; palabras: {t: string; f: number}[]};
 

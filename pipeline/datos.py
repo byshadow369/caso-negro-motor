@@ -75,11 +75,16 @@ def construir(ep_dir, estimar: bool = False) -> dict:
     recursos = {}
     for k in sb.get("recursos", {}):
         m = meta_img.get(k)
+        ext = (m or {}).get("ext", "jpg")
         recursos[k] = {
-            "src": f"ep/img/{k}.jpg" if m else None,
+            "src": f"ep/img/{k}.{ext}" if m else None,
             "prof": f"ep/img/{k}_prof.png" if m and (PUBLIC_EP / "img" / f"{k}_prof.png").exists() else None,
             "w": m["w"] if m else 1600, "h": m["h"] if m else 1000,
             "caras": (m or {}).get("caras", []),
+            # video: clip mp4 recortado en la nube (src queda con su primer cuadro)
+            "video": f"ep/vid/{k}.mp4" if m and m.get("video") else None,
+            "dur": (m or {}).get("dur", 0),
+            "alfa": ext == "png",
         }
 
     planos, voces, sfx, ducking, subs = [], [], [], [], []
@@ -266,6 +271,20 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 S("aire", inicio + fr - 10, 0.2)
                 S("golpe_suave", inicio + fr, 0.3)
             prm["hitos"] = hitos
+        elif b == "Recorte":
+            items = []
+            for k, it in enumerate(prm.get("items", [])):
+                fr = ancla(it["en"]) if it.get("en") else s2f(0.15 + 0.35 * k)
+                items.append(dict(it, enFrame=fr))
+                S("aire", inicio + fr - 6, 0.16)
+            prm["items"] = items
+        elif b == "Notas":
+            notas = []
+            for k, nt in enumerate(prm.get("notas", [])):
+                fr = ancla(nt["en"]) if nt.get("en") else s2f(0.3 + 0.8 * k)
+                notas.append(dict(nt, enFrame=fr))
+                S("chincheta" if prm.get("estilo") != "libreta" else "tecla", inicio + fr, 0.18)
+            prm["notas"] = notas
 
         if texto:
             ini_voz = inicio + s2f(vd)
@@ -285,6 +304,9 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
                          "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
                          "luz": [("aire", 0.2, 8)], "disuelve": [],
+                         # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
+                         "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
+                         "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],
                          "corte": [("golpe_suave", 0.3, 0)] if p.get("golpeCorte") else []}.get(tr_nombre, [("aire", 0.25, 6)])
             for nombre, vol, antes in sonido_tr:
                 S(nombre, corte - antes, vol)

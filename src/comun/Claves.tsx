@@ -25,6 +25,8 @@ const POS: Record<string, React.CSSProperties> = {
 	centro: {justifyContent: 'center', alignItems: 'center'},
 	arriba: {justifyContent: 'flex-start', alignItems: 'center', paddingTop: 110},
 	izquierda: {justifyContent: 'flex-end', alignItems: 'flex-start', padding: '0 0 140px 130px'},
+	// al costado de una tarjeta corrida a la izquierda (Medio con lado: "izquierda")
+	derecha: {justifyContent: 'center', alignItems: 'flex-end', paddingRight: 110},
 };
 
 const palabrasDe = (c: Clave) =>
@@ -40,16 +42,16 @@ const Frase: React.FC<{c: Clave}> = ({c}) => {
 			<div
 				style={{
 					position: 'absolute',
-					width: 1500,
+					width: c.pos === 'derecha' ? 900 : 1500,
 					height: 260,
-					left: c.pos === 'izquierda' ? -200 : '50%',
-					marginLeft: c.pos === 'izquierda' ? 0 : -750,
-					...(c.pos === 'arriba' ? {top: 30} : c.pos === 'centro' ? {top: 410} : {bottom: 30}),
+					left: c.pos === 'izquierda' ? -200 : c.pos === 'derecha' ? 1040 : '50%',
+					marginLeft: c.pos === 'izquierda' || c.pos === 'derecha' ? 0 : -750,
+					...(c.pos === 'arriba' ? {top: 30} : c.pos === 'centro' || c.pos === 'derecha' ? {top: 410} : {bottom: 30}),
 					background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0) 75%)',
 					opacity: iv(f, [0, 6], [0, 1]),
 				}}
 			/>
-			<TextoEstudio palabras={palabrasDe(c)} tam={c.tam ?? 58} style={{maxWidth: 1500, position: 'relative'}} alinear={c.pos === 'izquierda' ? 'left' : 'center'} />
+			<TextoEstudio palabras={palabrasDe(c)} tam={c.tam ?? 58} style={{maxWidth: c.pos === 'derecha' ? 760 : 1500, position: 'relative'}} alinear={c.pos === 'izquierda' ? 'left' : 'center'} />
 		</AbsoluteFill>
 	);
 };

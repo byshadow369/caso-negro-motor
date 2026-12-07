@@ -1,4 +1,5 @@
-"""Descarga las imágenes del storyboard (Wikimedia Commons) y guarda licencia y autor de cada una.
+"""Descarga imágenes y videos del storyboard (Wikimedia Commons / Openverse) y guarda licencia y autor.
+PNG con transparencia se conservan; "recorte": true quita el fondo (rembg); "video" baja solo un trozo.
 Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo dice."""
 import io
 import json
@@ -91,6 +92,65 @@ def _caras(img) -> list[list[float]]:
     return [[round(v, 4) for v in c] for c in halladas]
 
 
+def _video_commons(nombre: str) -> dict:
+    """Video de Commons: elige una versión transcodificada de ≤720p (pesa poco) y su licencia."""
+    q = urllib.parse.urlencode({
+        "action": "query", "format": "json", "titles": f"File:{nombre}", "prop": "videoinfo",
+        "viprop": "url|size|extmetadata|derivatives",
+        "viextmetadatafilter": "LicenseShortName|Artist|LicenseUrl",
+    })
+    pag = next(iter(json.loads(_get(f"{API}?{q}"))["query"]["pages"].values()))
+    if "videoinfo" not in pag:
+        raise SystemExit(f"No existe en Commons (video): {nombre}")
+    vi = pag["videoinfo"][0]
+    meta = vi.get("extmetadata", {})
+    limpiar = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
+    derivados = [d for d in vi.get("derivatives", []) if (d.get("height") or 9999) <= 720 and "video" in d.get("type", "")]
+    url = max(derivados, key=lambda d: d.get("height") or 0)["src"] if derivados else vi["url"]
+    return {"url": url, "pagina": vi.get("descriptionurl"),
+            "licencia": limpiar(meta.get("LicenseShortName", {}).get("value")),
+            "autor": limpiar(meta.get("Artist", {}).get("value")) or "Desconocido"}
+
+
+def _recortar_video(url: str, salida, desde: float, dura: float) -> float:
+    """Baja solo el trozo pedido: mp4 de 1280 px, 30 fps, sin audio. Devuelve la duración real."""
+    import subprocess
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    # Se baja el archivo entero con reintentos (Commons responde 429 a ffmpeg y no deja saltar
+    # dentro de un webm por HTTP); por eso conviene elegir videos cortos.
+    bruto = salida.with_suffix(".src")
+    bruto.write_bytes(_get(url))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(desde), "-i", str(bruto),
+                    "-t", str(dura), "-an", "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "21",
+                    "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(salida)], check=True)
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
+                         capture_output=True, text=True).stdout.strip()
+    bruto.unlink()
+    return round(float(out or dura), 2)
+
+
+_SESION_REMBG = None
+
+
+def _quitar_fondo(img):
+    """Recorte sin fondo (rembg, modelo isnet-general-use, MIT/Apache). Devuelve RGBA."""
+    global _SESION_REMBG
+    from rembg import new_session, remove
+    if _SESION_REMBG is None:
+        _SESION_REMBG = new_session("isnet-general-use")
+    return remove(img, session=_SESION_REMBG, post_process_mask=True)
+
+
+def _primer_cuadro(mp4):
+    import subprocess
+    from PIL import Image
+    png = mp4.with_suffix(".png")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-frames:v", "1", str(png)], check=True)
+    img = Image.open(png).convert("RGB")
+    png.unlink()
+    return img
+
+
 def descargar(ep_dir):
     from PIL import Image  # solo en la nube
 
@@ -99,7 +159,10 @@ def descargar(ep_dir):
     dest.mkdir(parents=True, exist_ok=True)
     meta, creditos = {}, []
     for clave, r in sb.get("recursos", {}).items():
-        if "commons" in r:
+        if "video" in r:
+            info = _video_commons(r["video"])
+            archivo = r["video"]
+        elif "commons" in r:
             info = _info_commons(r["commons"])
             archivo = r["commons"]
         elif "openverse" in r:
@@ -108,18 +171,39 @@ def descargar(ep_dir):
         else:
             continue
         if not licencia_ok(info["licencia"]):
-            raise SystemExit(f"{clave}: licencia '{info['licencia']}' no sirve para monetizar. Cambia la imagen.")
-        img = Image.open(io.BytesIO(_get(info["url"]))).convert("RGB")
-        if max(img.size) > 2600:
-            img.thumbnail((2600, 2600))
-        img.save(dest / f"{clave}.jpg", quality=92)
-        meta[clave] = {"w": img.width, "h": img.height}
-        if r.get("caras"):
-            meta[clave]["caras"] = r["caras"] if isinstance(r["caras"], list) else _caras(img)
-            print(f"  caras en {clave}: {len(meta[clave]['caras'])}")
+            raise SystemExit(f"{clave}: licencia '{info['licencia']}' no sirve para monetizar. Cambia el recurso.")
+        if "video" in r:
+            mp4 = PUBLIC_EP / "vid" / f"{clave}.mp4"
+            dur = _recortar_video(info["url"], mp4, r.get("desde", 0), r.get("dura", 8))
+            img = _primer_cuadro(mp4)
+            img.save(dest / f"{clave}.jpg", quality=90)
+            meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dur}
+            print(f"video {clave}: {img.width}x{img.height} · {dur} s · {info['licencia']}")
+        else:
+            img = Image.open(io.BytesIO(_get(info["url"])))
+            alfa = img.mode in ("RGBA", "LA", "P") and "A" in img.convert("RGBA").getbands()
+            if r.get("recorte"):
+                img = _quitar_fondo(img.convert("RGB"))
+                alfa = True
+            img = img.convert("RGBA" if alfa else "RGB")
+            if alfa:
+                caja = img.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+                if caja:  # sin márgenes vacíos: el recorte se apoya bien en el piso
+                    img = img.crop(caja)
+            if max(img.size) > 2600:
+                img.thumbnail((2600, 2600))
+            ext = "png" if alfa else "jpg"
+            if alfa:
+                img.save(dest / f"{clave}.png", optimize=True)
+            else:
+                img.save(dest / f"{clave}.jpg", quality=92)
+            meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
+            if r.get("caras"):
+                meta[clave]["caras"] = r["caras"] if isinstance(r["caras"], list) else _caras(img.convert("RGB"))
+                print(f"  caras en {clave}: {len(meta[clave]['caras'])}")
+            print(f"imagen {clave}: {img.width}x{img.height}{' (sin fondo)' if alfa else ''} · {info['licencia']}")
         creditos.append({"recurso": clave, "archivo": archivo, "autor": info["autor"],
                          "licencia": info["licencia"], "fuente": info["pagina"]})
-        print(f"imagen {clave}: {img.width}x{img.height} · {info['licencia']}")
         time.sleep(1.5)
     escribir_json(dest / "recursos.json", meta)
     escribir_json(ep_dir / "creditos.json", creditos)
@@ -140,6 +224,8 @@ def profundidad(ep_dir):
     modelo = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Small-hf")
     for k in pedidos:
         ruta = PUBLIC_EP / "img" / f"{k}.jpg"
+        if not ruta.exists():
+            continue  # los recortes PNG no llevan mapa de profundidad
         img = Image.open(ruta)
         prof = modelo(img)["depth"].convert("L").resize(img.size).filter(ImageFilter.GaussianBlur(3))
         prof.save(PUBLIC_EP / "img" / f"{k}_prof.png")

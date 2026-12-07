@@ -25,7 +25,7 @@ const acelera = Easing.bezier(0.7, 0, 0.84, 0);
 /** Filtro SVG de desenfoque direccional (CSS blur no tiene dirección). */
 const Desenfoque: React.FC<{id: string; x: number; y: number}> = ({id, x, y}) => (
 	<svg width={0} height={0} style={{position: 'absolute'}}>
-		<filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+		<filter id={id} x="-60%" y="-60%" width="220%" height="220%">
 			<feGaussianBlur stdDeviation={`${x.toFixed(2)} ${y.toFixed(2)}`} />
 		</filter>
 	</svg>
@@ -175,11 +175,70 @@ const Luz: React.FC<Props> = ({children, presentationDirection, presentationProg
 	);
 };
 
+/**
+ * PANEO (regla del estilo, ver ESTILO.md). Es la transición por defecto entre tarjetas del estudio:
+ * - Lo que sale NO se desvanece ni se corta: acelera (curva cuadrática) con desenfoque en su
+ *   dirección hasta quedar ENTERO fuera de cuadro (15 de los 36 cuadros).
+ * - Lo que entra llega desde fuera de cuadro por el lado contrario a la MISMA velocidad con que
+ *   terminó la salida y frena (curva cúbica, 22,5 cuadros). Empieza 1,5 cuadros antes de que
+ *   termine la salida: para entonces la anterior ya no se ve, así que NUNCA se tocan.
+ * - Se lee como un solo movimiento de cámara, igual en las cuatro direcciones.
+ */
+export const PANEO_CUADROS = 36;
+const SALE_C = 15;
+const ENTRA_C = 22.5;
+const LEJOS = {v: 1350, h: 2250};
+type DirPaneo = 'sube' | 'baja' | 'izquierda' | 'derecha';
+const VEC: Record<DirPaneo, [number, number]> = {sube: [0, -1], baja: [0, 1], izquierda: [-1, 0], derecha: [1, 0]};
+
+const Paneo: React.FC<Props & {dir: DirPaneo}> = ({children, presentationDirection, presentationProgress: p, dir}) => {
+	const id = useIdLimpio();
+	const [vx, vy] = VEC[dir];
+	const dist = vx !== 0 ? LEJOS.h : LEJOS.v;
+	const fr = p * PANEO_CUADROS;
+	let d: number;
+	let b: number;
+	let visible = true;
+	if (presentationDirection === 'exiting') {
+		const u = Math.min(1, fr / SALE_C);
+		d = Easing.in(Easing.quad)(u) * dist;
+		b = 30 * u;
+		visible = u < 1;
+	} else {
+		const u = Math.max(0, Math.min(1, (fr - (PANEO_CUADROS - ENTRA_C)) / ENTRA_C));
+		d = -(1 - Easing.out(Easing.cubic)(u)) * dist;
+		b = 30 * (1 - u) ** 2;
+		visible = fr >= PANEO_CUADROS - ENTRA_C;
+	}
+	const bx = Math.abs(vx) * b + Math.abs(vy) * b * 0.1;
+	const by = Math.abs(vy) * b + Math.abs(vx) * b * 0.1;
+	return (
+		<AbsoluteFill
+			style={{
+				opacity: visible ? 1 : 0,
+				transform: `translate(${vx * d}px, ${vy * d}px)`,
+				filter: b > 0.3 ? `url(#${id})` : undefined,
+			}}
+		>
+			<Desenfoque id={id} x={bx} y={by} />
+			{children}
+		</AbsoluteFill>
+	);
+};
+
 // Componentes estables (definidos una vez): si se crearan en cada cuadro, React volvería a montar
 // la escena entera en cada cuadro (y los lienzos 3D se reiniciarían).
 const EmpujeArriba: React.FC<Props> = (props) => <Empuje {...props} dir="arriba" />;
 const EmpujeLado: React.FC<Props> = (props) => <Empuje {...props} dir="izquierda" />;
+const PaneoSube: React.FC<Props> = (props) => <Paneo {...props} dir="sube" />;
+const PaneoBaja: React.FC<Props> = (props) => <Paneo {...props} dir="baja" />;
+const PaneoIzquierda: React.FC<Props> = (props) => <Paneo {...props} dir="izquierda" />;
+const PaneoDerecha: React.FC<Props> = (props) => <Paneo {...props} dir="derecha" />;
 const TABLA: Record<string, React.FC<Props>> = {
+	sube: PaneoSube,
+	baja: PaneoBaja,
+	izquierda: PaneoIzquierda,
+	derecha: PaneoDerecha,
 	empuje: EmpujeArriba,
 	empujelado: EmpujeLado,
 	desliza: Desliza,

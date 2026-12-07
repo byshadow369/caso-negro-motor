@@ -2,6 +2,8 @@
 
 Convierte un `storyboard.json` en un documental con voz, música, efectos, 3D y transiciones. Todo corre en GitHub Actions; la PC solo edita texto.
 
+**Estilo:** lee [ESTILO.md](ESTILO.md) antes de escribir un episodio (qué hacer y qué evitar). Ejemplo completo: `episodios/EP900_prueba_motor`.
+
 ## Flujo
 1. Escribir `episodios/EPxxx_nombre/storyboard.json` (ver el piloto `EP000_piloto`).
 2. `python pipeline/enigma.py validar EPxxx_nombre`: tiene que decir ✓.
@@ -11,15 +13,17 @@ Convierte un `storyboard.json` en un documental con voz, música, efectos, 3D y 
 
 ## Storyboard (reglas que revisa `validar`)
 - `texto`: lo que dice la voz. **Números con letras** («mil ochocientos setenta y dos»).
-- `bloque`: FechaGrande, MapaRuta, Barco3D, Archivo, TarjetasFlotantes, Contador, FotoProfundidad, Pizarra, Documento, Silueta, Rejilla3D, Carpeta.
-- `transicion`: corte, barrido, destello, tinta, glitch, zoom, iris, empuje, fundido.
+- `bloque`: Medio (foto o video en tarjeta), Recorte (PNG sin fondo en 2.5D), Notas (post-it o libreta), FechaGrande, MapaRuta, MapaRed, Barco3D, Archivo, TarjetasFlotantes, Contador, FotoProfundidad, Pizarra, Documento, Silueta, Rejilla3D, Ordenador3D, Carpeta, Personas, LineaTiempo, Galeria, Ventanas, Titulo3D, PantallaAzul. Los que se dibujan a pantalla completa se meten solos en una tarjeta flotante (`marco`: 16:9, 4:3 o 3:2).
+- `transicion`: los paneos **sube, baja, izquierda, derecha** (lo que sale se va entero, lo nuevo entra desde fuera; nunca se tocan); `corte` y `disuelve` de vez en cuando. Destello, glitch, iris, cubo, tinta, barrido, zoom, látigo y luz están prohibidas (solo en episodios `"legado": true`).
 - `claves`: palabra en pantalla; `en` = palabra del texto donde aparece (sincroniza con la voz).
-- `recursos`: imágenes de Wikimedia Commons (`"commons": "Nombre.jpg"`). Solo se aceptan dominio público, CC0 o CC BY; `"profundidad": true` calcula el relieve 2.5D.
+- `recursos`: imágenes de Wikimedia Commons (`"commons": "Nombre.jpg"`) u Openverse. Solo se aceptan dominio público, CC0 o CC BY; `"profundidad": true` calcula el relieve 2.5D; `"recorte": true` quita el fondo (rembg); `"video": "Archivo.webm", "desde": s, "dura": s` baja un trozo de video (elige videos cortos).
 - Nunca tres planos seguidos con el mismo bloque; un plano 3D cada ≤ 90 s; planos de ≤ 9 s salvo Tarjetas/Pizarra/Mapa/Carpeta.
 
 ## Licencias
 - Voz: Piper (MIT) con `es_MX-claude-high` (Apache 2.0).
 - Profundidad: Depth Anything V2 Small (Apache 2.0).
+- Recortes: rembg (MIT) con el modelo isnet-general-use (Apache 2.0).
+- Notas a mano: fuente Caveat (OFL).
 - Música, efectos y texturas: generados por código.
 - Mapas: Natural Earth (dominio público).
 - Fuentes: Bebas Neue, Inter y Special Elite (OFL/Apache).

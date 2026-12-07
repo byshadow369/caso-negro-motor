@@ -1,0 +1,10 @@
+# Motor de Caso Negro: instrucciones para Claude
+
+- **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, nada a pantalla completa, todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
+- Este repo es **público**:
+  - nunca subas claves (GEMINI_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
+  - no subas material con derechos de otros (videos de YouTube, voces de otros creadores);
+  - no pongas correos personales.
+- Todo el render corre en GitHub Actions (`.github/workflows/render.yml`). En la PC solo se edita texto, se valida y se revisan tipos.
+- Para episodios de prueba usa `"voz": {"motor": "piper"}`, así no se gasta la cuota de Gemini.
+- Los episodios viejos llevan `"legado": true` porque usan transiciones que ahora están prohibidas. No copies sus transiciones.

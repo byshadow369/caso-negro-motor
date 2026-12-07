@@ -53,7 +53,8 @@ jobs:
             .cache/piper.tar.gz
             .cache/voces
             ~/.cache/huggingface
-          key: modelos-v2
+            ~/.u2net
+          key: modelos-v3
 
       - name: Caché de voces ya generadas (no gastar cuota de Gemini dos veces)
         uses: actions/cache@v4
