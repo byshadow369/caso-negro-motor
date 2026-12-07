@@ -146,8 +146,12 @@ def _whisper(ruta) -> list[dict]:
     from faster_whisper import WhisperModel  # solo en la nube
     if _modelo_whisper is None:
         _modelo_whisper = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = _modelo_whisper.transcribe(str(ruta), language="es", word_timestamps=True, vad_filter=False,
-                                         beam_size=5)
+    import numpy as np
+    # decodificamos con ffmpeg (16 kHz mono) para no depender de PyAV
+    crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ruta), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                           capture_output=True, check=True).stdout
+    audio = np.frombuffer(crudo, dtype=np.float32).copy()
+    segs, _ = _modelo_whisper.transcribe(audio, language="es", word_timestamps=True, vad_filter=False, beam_size=5)
     return [{"w": w.word.strip(), "a": w.start, "b": w.end} for s in segs for w in s.words]
 
 
