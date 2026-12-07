@@ -45,7 +45,7 @@
       "id": "b03", "bloque": "Recorte", "transicion": "baja",
       "texto": "Un gorila morado que vivía en tu escritorio y prometía ayudarte a navegar por internet.",
       "params": {
-        "items": [{ "img": "gorila", "en": "gorila", "x": -360, "y": 60, "alto": 860, "z": 60 }],
+        "items": [{ "img": "gorila", "en": "gorila", "x": -360, "y": 60, "alto": 860, "z": 60, "tinte": "morado" }],
         "fondo": { "img": "crt_casa", "x": 300, "y": -70 }
       },
       "claves": [{ "texto": "un gorila morado", "en": "gorila", "rojo": ["morado"], "pos": "derecha" }]
@@ -82,8 +82,8 @@
     },
     {
       "id": "b07", "bloque": "Contador", "transicion": "baja",
-      "texto": "Y llenaba la red de publicidad: en una sola semana de dos mil uno, sus anuncios aparecieron treinta y siete millones de veces.",
-      "params": { "numero": 37, "sufijo": " M", "etiqueta": "ANUNCIOS EN UNA SEMANA", "icono": "ventana", "iconos": 20, "en": "treinta" }
+      "texto": "Treinta y siete millones de anuncios en una sola semana de dos mil uno. Así llenaba la red de publicidad.",
+      "params": { "numero": 37, "sufijo": " M", "etiqueta": "ANUNCIOS EN UNA SEMANA", "icono": "ventana", "iconos": 20, "en": "Treinta" }
     },
     {
       "id": "b08", "bloque": "Medio", "transicion": "izquierda",

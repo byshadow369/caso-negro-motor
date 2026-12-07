@@ -10,16 +10,26 @@ import type {BloqueProps} from '../tipos';
  * sombra en el piso y un borde de luz suave. Las capas con más «z» se mueven más (paralaje).
  *
  * params:
- *   items: [{img, x?, y?, alto?, z?, giro?, espejo?, en?}]   x, y en px desde el centro
+ *   items: [{img, x?, y?, alto?, z?, giro?, espejo?, en?, tinte?}]   x, y en px desde el centro
+ *   tinte: "morado" | "rojo" | "azul" | "verde" | "ambar" tiñe el recorte (p. ej. un personaje de color)
  *   fondo?: {img, formato?, x?, y?}   foto opcional DETRÁS (en tarjeta), para componer en capas
  * Recursos: "recorte": true en el storyboard quita el fondo en la nube (rembg); un PNG de Commons
  * que ya viene sin fondo se usa tal cual. Si la persona es real y tiene caras marcadas, se tapan.
  */
 const frena = Easing.bezier(0.16, 1, 0.3, 1);
 
+/** Tinte de color para un recorte (sepia da color a lo gris; hue-rotate lo lleva al tono). */
+const TINTES: Record<string, string> = {
+	morado: 'sepia(1) saturate(2.6) hue-rotate(225deg) brightness(1.05)',
+	rojo: 'sepia(1) saturate(3) hue-rotate(-30deg)',
+	azul: 'sepia(1) saturate(2.4) hue-rotate(170deg)',
+	verde: 'sepia(1) saturate(2.2) hue-rotate(60deg)',
+	ambar: 'sepia(1) saturate(2.2)',
+};
+
 export const Recorte: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
-	const items: {img: string; x?: number; y?: number; alto?: number; z?: number; giro?: number; espejo?: boolean; enFrame?: number}[] = p.params.items ?? [];
+	const items: {img: string; x?: number; y?: number; alto?: number; z?: number; giro?: number; espejo?: boolean; enFrame?: number; tinte?: string}[] = p.params.items ?? [];
 	const fondo = p.params.fondo as {img: string; formato?: string; x?: number; y?: number} | undefined;
 	const rf = fondo ? rec(ep, fondo.img) : undefined;
 	return (
@@ -82,7 +92,7 @@ export const Recorte: React.FC<BloqueProps> = ({p, ep}) => {
 											width: '100%',
 											height: '100%',
 											objectFit: 'contain',
-											filter: 'drop-shadow(0 0 1.5px rgba(255,255,255,0.55)) drop-shadow(0 0 14px rgba(255,255,255,0.12)) drop-shadow(18px 34px 30px rgba(0,0,0,0.55))',
+											filter: `${it.tinte ? TINTES[it.tinte] ?? '' : ''} drop-shadow(0 0 1.5px rgba(255,255,255,0.55)) drop-shadow(0 0 14px rgba(255,255,255,0.12)) drop-shadow(18px 34px 30px rgba(0,0,0,0.55))`,
 										}}
 									/>
 									{(r.caras ?? []).map((c, j) => (

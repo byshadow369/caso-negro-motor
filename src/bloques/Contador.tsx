@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Camara} from '../comun/Escena';
 import {GRIS} from '../comun/Estudio';
+import {aparece25} from '../comun/Losa';
 import {CL, iv} from '../comun/util';
 import {brillo, C, F} from '../marca';
 import type {BloqueProps} from '../tipos';
@@ -119,7 +120,10 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 	const zoomFinal = 1 + iv(f, [enFrame, enFrame + 34], [0, 0.1]) + golpe * 0.6;
 	const inicioFuga = Math.floor(dur * 0.5);
 	return (
-		<AbsoluteFill>
+		// Número y texto son UN SOLO BLOQUE: nada se ve hasta que la voz dice la cifra; entonces el
+		// bloque entero se levanta en 2.5D (ESTILO.md: el número no aparece antes de tiempo)
+		<AbsoluteFill style={{perspective: 1200, ...(f < enFrame - 8 ? {opacity: 0} : {})}}>
+			<AbsoluteFill style={{...aparece25(f - (enFrame - 8), 18), display: 'block'}}>
 			<Camara dur={dur} zoom={[1.02 * zoomFinal, 1.08 * zoomFinal]} rot={[-1, 1]}>
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
 					<div style={{display: 'flex', alignItems: 'center'}}>
@@ -163,6 +167,7 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 					</div>
 				</AbsoluteFill>
 			</Camara>
+			</AbsoluteFill>
 		</AbsoluteFill>
 	);
 };
