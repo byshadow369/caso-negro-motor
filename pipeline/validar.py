@@ -68,8 +68,8 @@ def validar(sb: dict) -> list[str]:
                     err.append(f"{pid}: '{it.get('img')}' no es PNG; pon \"recorte\": true en el recurso para quitarle el fondo")
         if b == "Notas" and not prm.get("notas"):
             err.append(f"{pid}: Notas necesita 'notas'")
-        if prm.get("pantallaCompleta") and not sb.get("legado"):
-            err.append(f"{pid}: nada a pantalla completa (ver ESTILO.md); quita 'pantallaCompleta'")
+        if "tarjeta" in prm and not isinstance(prm["tarjeta"], bool):
+            err.append(f"{pid}: 'tarjeta' es true (tarjeta flotante) o false (pantalla completa)")
         for r in refs:
             if r and r not in recursos:
                 err.append(f"{pid}: usa el recurso '{r}', que no está en 'recursos'")

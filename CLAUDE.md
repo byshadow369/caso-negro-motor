@@ -1,6 +1,6 @@
 # Motor de Caso Negro: instrucciones para Claude
 
-- **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, nada a pantalla completa, todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
+- **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
 - Este repo es **público**:
   - nunca subas claves (GEMINI_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
   - no subas material con derechos de otros (videos de YouTube, voces de otros creadores);

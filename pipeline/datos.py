@@ -15,6 +15,33 @@ ADELANTO = 0.12     # segundos de imagen antes de la voz
 PAUSA = 0.18        # aire después de cada plano (ritmo ágil)
 DUR_MIN = 1.6
 CLAVE_DURA = 1.9
+# Bloques que pueden ir EN TARJETA o A PANTALLA COMPLETA (ver ESTILO.md, «Tarjeta o pantalla completa»)
+ELEGIBLES = {"Medio", "FotoProfundidad", "MapaRuta", "MapaRed", "Archivo", "Barco3D", "Ordenador3D", "Rejilla3D"}
+# Bloques que siempre van en tarjeta o en el estudio (cuentan como «tarjeta» para alternar)
+SIEMPRE_TARJETA = {"Pizarra", "Carpeta", "FechaGrande", "TarjetasFlotantes", "Recorte", "Notas", "Contador",
+                   "Personas", "LineaTiempo", "Documento", "Galeria", "Ventanas"}
+
+
+def decidir_tarjeta(i: int, b: str, prm: dict, recursos: dict, modos: list) -> bool:
+    """True = tarjeta flotante; False = pantalla completa. La tarjeta se usa SOLO cuando hace falta:
+    foto chica, vertical o de archivo; texto al costado (lado); o para no repetir 3 pantallas completas.
+    Los videos de ambiente y las fotos grandes van a pantalla completa, y se alterna para que no
+    todo sean tarjetitas."""
+    if b == "Medio":
+        r = recursos.get(prm.get("video") or prm.get("img"), {})
+        if prm.get("lado"):
+            return True
+        if r.get("video"):
+            return modos[-2:] == ["p", "p"]
+        if r.get("w", 1600) < 1400 or r.get("h", 1000) > r.get("w", 1600) * 0.85 or prm.get("archivo"):
+            return True
+    if i == 0:
+        return False  # el gancho abre a pantalla completa
+    if modos[-2:] == ["t", "t"]:
+        return False
+    if modos[-2:] == ["p", "p"]:
+        return True
+    return b not in ("Barco3D", "FotoProfundidad", "Ordenador3D")  # el 3D luce más sin marco
 
 
 def _norm(w: str) -> str:
@@ -88,6 +115,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         }
 
     planos, voces, sfx, ducking, subs = [], [], [], [], []
+    modos = []  # "t" = tarjeta/estudio, "p" = pantalla completa (para alternar)
     def S(nombre, desde, vol=0.6, hasta=None):
         src = nombre if nombre.startswith("ep/") else f"ep/sonido/{nombre}.wav"
         sfx.append({"src": src, "desde": int(desde), "vol": round(vol, 3), **({"hasta": int(hasta)} if hasta else {})})
@@ -285,6 +313,14 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 notas.append(dict(nt, enFrame=fr))
                 S("chincheta" if prm.get("estilo") != "libreta" else "tecla", inicio + fr, 0.18)
             prm["notas"] = notas
+
+        # ¿Tarjeta o pantalla completa? (si el storyboard no lo dice, lo decide el motor)
+        if b in ELEGIBLES:
+            if "tarjeta" not in prm:
+                prm["tarjeta"] = False if prm.get("pantallaCompleta") else decidir_tarjeta(i, b, prm, recursos, modos)
+            modos.append("t" if prm["tarjeta"] else "p")
+        elif b in SIEMPRE_TARJETA:
+            modos.append("t")
 
         if texto:
             ini_voz = inicio + s2f(vd)

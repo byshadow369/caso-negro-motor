@@ -86,10 +86,10 @@ const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.Reac
  *  solo se mueven las tarjetas y el fondo queda quieto, como en la referencia. */
 const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta', 'Recorte', 'Notas', 'Medio']);
 
-/** Bloques que se dibujan a pantalla completa por dentro (mapas, pizarra, 3D, foto 2.5D…). Por
- *  regla del estilo NO se muestran a pantalla completa: van dentro de una tarjeta (Losa) que flota
- *  en el estudio gris. Un plano puede pedir pantalla completa con params.pantallaCompleta = true
- *  (solo para momentos de impacto, ver ESTILO.md). */
+/** Bloques que se dibujan a pantalla completa por dentro (mapas, pizarra, 3D, foto 2.5D…). Pueden
+ *  ir dentro de una tarjeta (Losa) que flota en el estudio gris o a pantalla completa: lo decide
+ *  params.tarjeta (true/false). Si el storyboard no lo dice, pipeline/datos.py elige según
+ *  ESTILO.md (tarjeta solo cuando hace falta, y alternando). */
 const EN_TARJETA = new Set(['FotoProfundidad', 'MapaRuta', 'MapaRed', 'Pizarra', 'Archivo', 'Barco3D', 'Ordenador3D', 'Rejilla3D', 'Carpeta', 'FechaGrande', 'TarjetasFlotantes']);
 
 const Marco: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
@@ -115,7 +115,7 @@ const Marco: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode
 
 const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const B = BLOQUES[p.bloque] ?? Falta;
-	const enTarjeta = EN_TARJETA.has(p.bloque) && p.params.pantallaCompleta !== true;
+	const enTarjeta = EN_TARJETA.has(p.bloque) && p.params.tarjeta !== false && p.params.pantallaCompleta !== true;
 	const fondoNegro = !ESTUDIO.has(p.bloque) && !enTarjeta;
 	return (
 		<AbsoluteFill style={{backgroundColor: fondoNegro ? C.negro : undefined, overflow: 'hidden'}}>

@@ -2,12 +2,28 @@
 
 Estas reglas salen de comparar cuadro por cuadro un documental de referencia con cinco versiones de un clon de estudio, y de las correcciones del dueño del canal. **Léelas antes de escribir o cambiar un storyboard, un bloque o una transición.** `pipeline/validar.py` revisa todas las que puede.
 
-## 1. El escenario
-- **HACER:** un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
-- **HACER:** cada tarjeta es una `Losa` (`src/comun/Losa.tsx`): borde blanco **apagado**, esquinas redondeadas y el canto (la profundidad) asomando **arriba y a la izquierda**.
-- **HACER:** usar formatos de tarjeta **16:9, 4:3 o 3:2**. Las fotos verticales pueden ir en 3:4 o 1:1.
-- **EVITAR:** la pantalla completa, como un documental clásico. Los bloques que se dibujan a pantalla completa (mapas, pizarra, 3D, fecha, carpeta…) se meten solos en una tarjeta flotante (`Marco` en `Episodio.tsx`). No uses `pantallaCompleta`: `validar` lo rechaza.
-- **EVITAR:** copias desenfocadas de la foto de fondo, tarjetas vecinas asomando al lado y bordes que brillen fuerte.
+## 1. El escenario: tarjeta o pantalla completa
+- **HACER:** usar un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
+- **HACER:** mezclar. **Algunas escenas van en tarjeta y otras a pantalla completa.** La tarjeta se usa **solo cuando hace falta**; no todo tiene que ser tarjetitas.
+- **Tarjeta** (`Losa`, `src/comun/Losa.tsx`) cuando:
+  - la foto es chica, vertical o de archivo (retratos viejos, documentos, recortes de diario);
+  - hay una frase al costado (`Medio` con `lado`);
+  - se presenta una pista concreta (una prueba, un objeto, un lugar puntual);
+  - van varias cosas a la vez (pizarra, notas, carpeta, fecha).
+- **Pantalla completa** (`"tarjeta": false`) cuando:
+  - es un video de ambiente (mar, ciudad, bosque);
+  - es una foto grande y horizontal que impresiona;
+  - es el 3D (barco, ordenador);
+  - es el gancho del principio, o un momento de tensión en el que la imagen tiene que llenar todo.
+- **Si el storyboard no lo dice, lo decide el motor** (`decidir_tarjeta` en `pipeline/datos.py`) con esas reglas, y nunca pone más de dos planos seguidos del mismo modo. Para forzar un modo, escribe `"tarjeta": true` o `"tarjeta": false` en los `params` del plano.
+- **HACER:** que la tarjeta tenga borde blanco **apagado**, esquinas redondeadas y el canto (la profundidad) asomando **arriba y a la izquierda**, en formato **16:9, 4:3 o 3:2** (`marco` o `formato`). Las fotos verticales pueden ir en 3:4 o 1:1.
+- **HACER:** que la pantalla completa lleve un Ken Burns más marcado, una viñeta y un degradado oscuro abajo para que se lea el texto.
+- **EVITAR:**
+  - todo en tarjeta o todo a pantalla completa;
+  - una foto chica o pixelada a pantalla completa;
+  - copias desenfocadas de la foto detrás;
+  - tarjetas vecinas asomando al lado;
+  - bordes que brillen fuerte.
 
 ## 2. Todo se mueve
 - **HACER:** que todo lo que se ve se mueva un poco siempre, deslizando e inclinándose despacio (`useFlota`), y que las fotos lleven un Ken Burns lento.
@@ -40,7 +56,7 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 
 | Tipo | Bloques | Para qué sirve |
 |---|---|---|
-| Foto o video en tarjeta | `Medio` (`img` o `video`) | El material real. `lado` deja sitio a una frase. |
+| Foto o video | `Medio` (`img` o `video`) | El material real, en tarjeta o a pantalla completa (`tarjeta`). `lado` deja sitio a una frase. |
 | Recorte 2.5D | `Recorte` | Personas u objetos **sin fondo** flotando en el estudio, con sombra. `fondo` añade una foto en una tarjeta detrás. |
 | Notas | `Notas` (`postit` o `libreta`) | Pistas, listas y teorías escritas a mano. |
 | Mapa | `MapaRuta`, `MapaRed` | Rutas y lugares. |

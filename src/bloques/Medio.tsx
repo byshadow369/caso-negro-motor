@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Loop, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Easing, Loop, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {Losa, medida, useFlota} from '../comun/Losa';
 import {Foto, iv, rec} from '../comun/util';
 import type {BloqueProps} from '../tipos';
@@ -11,7 +11,24 @@ import type {BloqueProps} from '../tipos';
  * lado: "izquierda" | "derecha" (la tarjeta se corre a ESE lado) y una clave con pos del lado contrario.
  * params: {img? | video?, formato?, lado?, ancho?, giro?, kb?: [zoomIni, zoomFin]}
  * El video se baja de Commons en la nube (recurso con "video": "Archivo.webm", "desde", "dura").
+ * tarjeta: false → SIN tarjeta, a pantalla completa (videos de ambiente, fotos grandes, momentos de
+ * tensión): Ken Burns más marcado, viñeta y degradado abajo para que se lea el texto.
  */
+const PantallaCompleta: React.FC<{p: BloqueProps['p']; children: React.ReactNode}> = ({p, children}) => {
+	const f = useCurrentFrame();
+	const largo = p.duracion + p.trans;
+	const [z0, z1] = (p.params.kb as number[]) ?? [1.06, 1.2];
+	const t = iv(f, [0, largo], [0, 1], Easing.inOut(Easing.sin));
+	const dir = p.id.length % 2 === 0 ? 1 : -1;
+	return (
+		<AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
+			<AbsoluteFill style={{transform: `scale(${z0 + (z1 - z0) * t}) translate(${dir * (t - 0.5) * 40}px, ${(0.5 - t) * 18}px)`}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />
+			<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.5) 100%)'}} />
+		</AbsoluteFill>
+	);
+};
+
 export const Medio: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const fl = useFlota(p.id.length * 1.3);
@@ -25,19 +42,19 @@ export const Medio: React.FC<BloqueProps> = ({p, ep}) => {
 	const [z0, z1] = (p.params.kb as number[]) ?? [1.03, 1.14];
 	const kb = iv(f, [0, largo], [z0, z1]);
 	const vidF = r?.video && r.dur ? Math.max(1, Math.round(r.dur * 30)) : 0;
+	const contenido = r?.video ? (
+		<Loop durationInFrames={vidF}>
+			<OffthreadVideo src={staticFile(r.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+		</Loop>
+	) : (
+		<Foto r={r} nombre={clave} />
+	);
+	if (p.params.tarjeta === false) return <PantallaCompleta p={p}>{contenido}</PantallaCompleta>;
 	return (
 		<AbsoluteFill style={{perspective: 1700, perspectiveOrigin: '50% 45%'}}>
 			<AbsoluteFill style={{transformStyle: 'preserve-3d', transform: `translate(${fl.x}px, ${fl.y}px) rotateX(${fl.rx}deg) rotateY(${fl.ry}deg)`}}>
 				<Losa w={w} h={h} x={x} y={-20} rx={4} ry={ry} rz={lado === 'izquierda' ? 1.5 : -1.5}>
-					<AbsoluteFill style={{transform: `scale(${kb})`}}>
-						{r?.video ? (
-							<Loop durationInFrames={vidF}>
-								<OffthreadVideo src={staticFile(r.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-							</Loop>
-						) : (
-							<Foto r={r} nombre={clave} />
-						)}
-					</AbsoluteFill>
+					<AbsoluteFill style={{transform: `scale(${kb})`}}>{contenido}</AbsoluteFill>
 				</Losa>
 			</AbsoluteFill>
 		</AbsoluteFill>
