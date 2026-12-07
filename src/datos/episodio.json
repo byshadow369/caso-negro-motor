@@ -1,445 +1,1532 @@
 {
- "id": "EP000_piloto",
- "caso": "Mary Celeste",
- "expediente": "001",
+ "id": "EP001_youareanidiot",
+ "caso": "You Are an Idiot",
+ "expediente": "002",
  "fps": 30,
  "ancho": 1920,
  "alto": 1080,
- "total": 2221,
+ "total": 2330,
  "estimado": true,
  "texturas": false,
  "planos": [
   {
-   "id": "p01",
-   "bloque": "FechaGrande",
-   "texto": "Es el cuatro de diciembre de mil ochocientos setenta y dos.",
+   "id": "h01",
+   "bloque": "Ordenador3D",
+   "texto": "Solo tenías que abrir un enlace.",
    "params": {
-    "dia": "4 DIC",
-    "anio": "1872",
-    "sub": "OCÉANO ATLÁNTICO"
+    "modo": "gancho",
+    "rig": false,
+    "ev": {
+     "cursor": 39,
+     "clic": 81,
+     "lag": 228,
+     "azul": 279,
+     "ventanas": [
+      86,
+      96,
+      106,
+      114,
+      121,
+      126,
+      132,
+      136,
+      140,
+      143,
+      146,
+      148,
+      151,
+      154,
+      157,
+      159,
+      162,
+      165,
+      167,
+      170,
+      173,
+      175,
+      178,
+      181,
+      184,
+      186,
+      189,
+      192,
+      194,
+      197,
+      200,
+      202,
+      205,
+      208,
+      211,
+      213,
+      216,
+      219,
+      221,
+      224
+     ]
+    }
    },
    "claves": [],
    "inicio": 0,
-   "duracion": 135,
-   "transicion": "barrido",
-   "trans": 14
-  },
-  {
-   "id": "p02",
-   "bloque": "MapaRuta",
-   "texto": "En mitad del océano, entre las Azores y Portugal, la tripulación de otro barco, el Dei Gratia, ve un velero que se mueve de forma extraña.",
-   "params": {
-    "desde": [
-     -74.0,
-     40.7
-    ],
-    "punto": [
-     -17.25,
-     38.3
-    ],
-    "hasta": [
-     8.93,
-     44.4
-    ],
-    "etiquetaPunto": "HALLADO AQUÍ",
-    "lugares": [
-     {
-      "t": "Nueva York",
-      "c": [
-       -74.0,
-       40.7
-      ]
-     },
-     {
-      "t": "Azores",
-      "c": [
-       -27.5,
-       38.6
-      ]
-     },
-     {
-      "t": "Portugal",
-      "c": [
-       -8.2,
-       39.6
-      ]
-     },
-     {
-      "t": "Génova",
-      "c": [
-       8.93,
-       44.4
-      ]
-     }
-    ]
-   },
-   "claves": [],
-   "inicio": 135,
-   "duracion": 299,
-   "transicion": "destello",
-   "trans": 12
-  },
-  {
-   "id": "p03",
-   "bloque": "Barco3D",
-   "texto": "Va a la deriva. Algunas velas están rotas, y en la cubierta no se ve a nadie.",
-   "params": {
-    "camara": "orbita"
-   },
-   "claves": [
-    {
-     "texto": "A LA DERIVA",
-     "frame": 24,
-     "hasta": 90,
-     "estilo": "caja"
-    }
-   ],
-   "inicio": 434,
-   "duracion": 200,
-   "transicion": "tinta",
-   "trans": 18
-  },
-  {
-   "id": "p04",
-   "bloque": "Archivo",
-   "texto": "Su nombre es Mary Celeste.",
-   "params": {
-    "img": "grabado",
-    "pie": "Grabado de la época"
-   },
-   "claves": [
-    {
-     "texto": "MARY CELESTE",
-     "frame": 32,
-     "hasta": 87,
-     "estilo": "titulo"
-    }
-   ],
-   "inicio": 634,
-   "duracion": 77,
+   "duracion": 309,
    "transicion": "glitch",
    "trans": 10
   },
   {
-   "id": "p05",
-   "bloque": "Barco3D",
-   "texto": "Le hacen señales. Nadie responde.",
+   "id": "h02",
+   "bloque": "PantallaAzul",
+   "texto": "Y tu computadora dejaba de ser tuya.",
+   "params": {},
+   "claves": [],
+   "inicio": 309,
+   "duracion": 84,
+   "transicion": "destello",
+   "trans": 12
+  },
+  {
+   "id": "h03",
+   "bloque": "Titulo3D",
+   "texto": "Esto es You Are an Idiot.",
    "params": {
-    "camara": "cerca"
+    "titulo": "YOU ARE AN IDIOT",
+    "sub": "EXPEDIENTE 002"
+   },
+   "claves": [],
+   "inicio": 393,
+   "duracion": 83,
+   "transicion": "latigo",
+   "trans": 10
+  },
+  {
+   "id": "h04",
+   "bloque": "Ordenador3D",
+   "texto": "No descargabas nada. Solo era una página con unas líneas de JavaScript.",
+   "params": {
+    "modo": "codigo",
+    "rig": false
    },
    "claves": [
     {
-     "texto": "NADIE RESPONDE",
-     "frame": 34,
-     "hasta": 88,
+     "texto": "SIN DESCARGAS",
+     "frame": 8,
+     "hasta": 65,
      "estilo": "caja"
     }
    ],
-   "inicio": 711,
-   "duracion": 74,
+   "inicio": 476,
+   "duracion": 138,
    "transicion": "zoom",
    "trans": 14
   },
   {
-   "id": "p06",
-   "bloque": "TarjetasFlotantes",
-   "texto": "Cuando suben a bordo, encuentran algo que no tiene ningún sentido.",
+   "id": "h05",
+   "bloque": "Ventanas",
+   "texto": "Cada ventana que cerrabas abría otras nuevas, y todas rebotaban por la pantalla.",
    "params": {
-    "imgs": [
-     "barco1861",
-     "escritorio",
-     "grabado",
-     "periodico"
-    ]
-   },
-   "claves": [],
-   "inicio": 785,
-   "duracion": 135,
-   "transicion": "barrido",
-   "trans": 14
-  },
-  {
-   "id": "p07",
-   "bloque": "Contador",
-   "texto": "La carga está intacta: mil setecientos un barriles de alcohol.",
-   "params": {
-    "numero": 1701,
-    "etiqueta": "BARRILES DE ALCOHOL",
-    "icono": "barril",
-    "iconos": 24,
-    "en": "mil",
-    "enFrame": 45
-   },
-   "claves": [],
-   "inicio": 920,
-   "duracion": 124,
-   "transicion": "destello",
-   "trans": 12
-  },
-  {
-   "id": "p08",
-   "bloque": "FotoProfundidad",
-   "texto": "Hay comida y agua para seis meses. Las cosas de la tripulación siguen en su sitio.",
-   "params": {
-    "img": "escritorio",
-    "pie": "Escritorio portátil del capitán Briggs"
-   },
-   "claves": [
-    {
-     "texto": "6 MESES DE COMIDA Y AGUA",
-     "frame": 13,
-     "hasta": 79,
-     "estilo": "caja"
-    }
-   ],
-   "inicio": 1044,
-   "duracion": 190,
-   "transicion": "iris",
-   "trans": 16
-  },
-  {
-   "id": "p09",
-   "bloque": "Pizarra",
-   "texto": "Pero no hay nadie. Ni el capitán, ni su esposa, ni su hija de dos años, ni los siete tripulantes.",
-   "params": {
-    "fotos": [
-     {
-      "img": "briggs",
-      "pie": "Cap. Benjamin Briggs",
-      "en": "capitán",
-      "enFrame": 61
-     },
-     {
-      "img": "sarah",
-      "pie": "Sarah Briggs",
-      "en": "esposa",
-      "enFrame": 94
-     },
-     {
-      "silueta": true,
-      "pie": "Sophia, 2 años",
-      "en": "hija",
-      "enFrame": 126
-     },
-     {
-      "img": "richardson",
-      "pie": "A. Richardson, 1.er oficial",
-      "en": "siete",
-      "enFrame": 182
-     }
+    "modo": "rebote",
+    "enClic": "cerrabas",
+    "rig": false,
+    "ventanas": [
+     8,
+     20,
+     31,
+     40,
+     48,
+     55,
+     60,
+     65,
+     69,
+     73,
+     77,
+     80,
+     84,
+     87,
+     91,
+     95,
+     98,
+     102,
+     105,
+     109,
+     113,
+     116,
+     120,
+     123,
+     127,
+     131,
+     134,
+     138
     ],
-    "sello": "DESAPARECIDOS",
-    "selloFrame": 188
+    "clic": 30
    },
    "claves": [],
-   "inicio": 1234,
-   "duracion": 233,
-   "transicion": "barrido",
-   "trans": 14
-  },
-  {
-   "id": "p10",
-   "bloque": "Contador",
-   "texto": "Diez personas. Y el único bote salvavidas ha desaparecido.",
-   "params": {
-    "numero": 10,
-    "etiqueta": "PERSONAS A BORDO",
-    "icono": "persona",
-    "iconos": 10,
-    "desaparecer": true,
-    "enFrame": 9
-   },
-   "claves": [
-    {
-     "texto": "FALTA EL BOTE",
-     "frame": 38,
-     "hasta": 104,
-     "estilo": "caja"
-    }
-   ],
-   "inicio": 1467,
-   "duracion": 113,
-   "transicion": "tinta",
-   "trans": 18
-  },
-  {
-   "id": "p11",
-   "bloque": "Documento",
-   "texto": "La última anotación del diario es del veinticinco de noviembre. Nueve días antes.",
-   "params": {
-    "tipo": "diario",
-    "titulo": "DIARIO DE A BORDO",
-    "lineas": [
-     "25 de noviembre de 1872, 8:00",
-     "Frente a la isla de Santa María (Azores)."
-    ],
-    "resaltar": 0,
-    "sello": "ÚLTIMA ANOTACIÓN",
-    "recreacion": true,
-    "selloFrame": 97
-   },
-   "claves": [
-    {
-     "texto": "9 DÍAS ANTES",
-     "frame": 117,
-     "hasta": 171,
-     "estilo": "caja"
-    }
-   ],
-   "inicio": 1580,
-   "duracion": 157,
-   "transicion": "barrido",
-   "trans": 14
-  },
-  {
-   "id": "p12",
-   "bloque": "Documento",
-   "texto": "La noticia dio la vuelta al mundo. Pero nadie supo explicar qué pasó a bordo.",
-   "params": {
-    "tipo": "periodico",
-    "img": "periodico",
-    "pie": "The New York Times, 26 de febrero de 1873"
-   },
-   "claves": [],
-   "inicio": 1737,
-   "duracion": 179,
+   "inicio": 614,
+   "duracion": 148,
    "transicion": "glitch",
    "trans": 10
   },
   {
-   "id": "p13",
-   "bloque": "Silueta",
-   "texto": "Ni entonces, ni más de ciento cincuenta años después.",
+   "id": "h06",
+   "bloque": "Galeria",
+   "texto": "A principios de los dos mil, internet sonaba así.",
    "params": {
-    "fondo": "rejilla"
+    "imgs": [
+     "modem",
+     "ciber",
+     "cubiculo",
+     "crt_casa"
+    ],
+    "pies": [
+     "Módem de 56k",
+     "Cibercafé",
+     "Oficina, hacia 2001",
+     "El ordenador de casa"
+    ],
+    "cortes": [
+     41,
+     82,
+     123
+    ]
    },
    "claves": [],
-   "inicio": 1916,
-   "duracion": 118,
+   "inicio": 762,
+   "duracion": 165,
+   "transicion": "cubo",
+   "trans": 18
+  },
+  {
+   "id": "h07",
+   "bloque": "Contador",
+   "texto": "Más del noventa por ciento usaba Internet Explorer, sin bloqueador de ventanas.",
+   "params": {
+    "numero": 90,
+    "prefijo": "+",
+    "sufijo": "%",
+    "etiqueta": "USABA INTERNET EXPLORER",
+    "icono": "ventana",
+    "iconos": 20,
+    "en": "noventa",
+    "enFrame": 14
+   },
+   "claves": [
+    {
+     "texto": "SIN BLOQUEADOR",
+     "frame": 90,
+     "hasta": 147,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 927,
+   "duracion": 138,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "h08",
+   "bloque": "MapaRed",
+   "texto": "Los enlaces viajaban por correo, chats y foros, disfrazados de bromas.",
+   "params": {
+    "etiquetas": [
+     {
+      "t": "CORREO",
+      "en": "correo",
+      "enFrame": 39
+     },
+     {
+      "t": "CHATS",
+      "en": "chats",
+      "enFrame": 56
+     },
+     {
+      "t": "FOROS",
+      "en": "foros",
+      "enFrame": 68
+     }
+    ]
+   },
+   "claves": [],
+   "inicio": 1065,
+   "duracion": 127,
    "transicion": "destello",
    "trans": 12
   },
   {
-   "id": "p14",
-   "bloque": "Carpeta",
-   "texto": "Esta es la historia del Mary Celeste.",
+   "id": "h09",
+   "bloque": "Personas",
+   "texto": "Cayeron estudiantes, oficinistas y cualquiera en un cibercafé.",
    "params": {
-    "img": "barco1861",
-    "estado": "CASO ABIERTO",
-    "abrirFrame": 10,
-    "selloFrame": 96
+    "personas": [
+     {
+      "img": "estudiantes",
+      "pie": "ESTUDIANTES",
+      "en": "estudiantes",
+      "enFrame": 13
+     },
+     {
+      "img": "oficinista",
+      "pie": "OFICINISTAS",
+      "en": "oficinistas",
+      "enFrame": 34
+     },
+     {
+      "img": "usuaria",
+      "pie": "CIBERCAFÉS",
+      "en": "cibercafé",
+      "enFrame": 71
+     }
+    ]
    },
    "claves": [],
-   "inicio": 2034,
-   "duracion": 187,
+   "inicio": 1192,
+   "duracion": 101,
+   "transicion": "tinta",
+   "trans": 18
+  },
+  {
+   "id": "h10",
+   "bloque": "Documento",
+   "texto": "En dos mil dos, ya lo registraban como troyano: Offiz.",
+   "params": {
+    "tipo": "diario",
+    "titulo": "BOLETÍN DE SEGURIDAD",
+    "lineas": [
+     "17 dic. 2002 · Trojan.JS.Offiz",
+     "Abre ventanas de Internet Explorer",
+     "que el usuario no puede cerrar."
+    ],
+    "resaltar": 0,
+    "sello": "TROYANO",
+    "recreacion": true,
+    "selloFrame": 71
+   },
+   "claves": [
+    {
+     "texto": "OFFIZ",
+     "frame": 93,
+     "hasta": 130,
+     "estilo": "glitch"
+    }
+   ],
+   "inicio": 1293,
+   "duracion": 116,
+   "transicion": "empuje",
+   "trans": 14
+  },
+  {
+   "id": "h11",
+   "bloque": "Ventanas",
+   "texto": "Y si pulsabas Alt efe cuatro para escapar, aparecía un mensaje.",
+   "params": {
+    "modo": "alerta",
+    "enTeclas": "Alt",
+    "enAlerta": "mensaje",
+    "rig": false,
+    "teclas": [
+     27,
+     34
+    ],
+    "alertas": [
+     100,
+     107,
+     114,
+     121,
+     128,
+     135
+    ]
+   },
+   "claves": [],
+   "inicio": 1409,
+   "duracion": 139,
+   "transicion": "glitch",
+   "trans": 10
+  },
+  {
+   "id": "h12",
+   "bloque": "LineaTiempo",
+   "texto": "Luego llegaron las caras y la canción. En dos mil cuatro, Windows trajo el bloqueador.",
+   "params": {
+    "hitos": [
+     {
+      "anio": "2002",
+      "t": "OFFIZ",
+      "d": "Ventanas que no se pueden cerrar",
+      "enFrame": 9
+     },
+     {
+      "anio": "DESPUÉS",
+      "t": "LAS CARAS Y LA CANCIÓN",
+      "d": "La versión que todos recuerdan",
+      "en": "caras",
+      "enFrame": 35
+     },
+     {
+      "anio": "2004",
+      "t": "WINDOWS XP SP2",
+      "d": "Llega el bloqueador de ventanas emergentes",
+      "en": "Windows",
+      "enFrame": 109
+     }
+    ]
+   },
+   "claves": [],
+   "inicio": 1548,
+   "duracion": 170,
+   "transicion": "iris",
+   "trans": 16
+  },
+  {
+   "id": "h13",
+   "bloque": "Pizarra",
+   "texto": "¿Quién lo creó? Nadie lo sabe. Se habla de un animador japonés, sin confirmar.",
+   "params": {
+    "fotos": [
+     {
+      "silueta": true,
+      "pie": "Creador: ¿?",
+      "en": "creó",
+      "enFrame": 17
+     },
+     {
+      "tarjeta": "YOUDONTKNOWWHOIAM .ORG",
+      "pie": "uno de los primeros dominios",
+      "en": "Nadie",
+      "enFrame": 33
+     },
+     {
+      "tarjeta": "YOUAREANIDIOT .ORG",
+      "pie": "el más famoso",
+      "en": "sabe",
+      "enFrame": 47
+     },
+     {
+      "tarjeta": "¿ANIMADOR JAPONÉS?",
+      "pie": "sin pruebas",
+      "en": "japonés",
+      "enFrame": 100
+     }
+    ],
+    "sello": "SIN CONFIRMAR",
+    "selloFrame": 120
+   },
+   "claves": [],
+   "inicio": 1718,
+   "duracion": 159,
+   "transicion": "barrido",
+   "trans": 14
+  },
+  {
+   "id": "h14",
+   "bloque": "Silueta",
+   "texto": "No robaba datos ni contraseñas. Solo quería reírse de ti.",
+   "params": {
+    "fondo": "rejilla"
+   },
+   "claves": [
+    {
+     "texto": "SOLO QUERÍA REÍRSE DE TI",
+     "frame": 63,
+     "hasta": 120,
+     "estilo": "caja"
+    }
+   ],
+   "inicio": 1877,
+   "duracion": 126,
+   "transicion": "zoom",
+   "trans": 14
+  },
+  {
+   "id": "h15",
+   "bloque": "Ordenador3D",
+   "texto": "Hoy cualquier navegador lo bloquea. Pero hubo un tiempo en que una página te quitaba el control.",
+   "params": {
+    "modo": "final",
+    "rig": false,
+    "apagarFrame": 161
+   },
+   "claves": [],
+   "inicio": 2003,
+   "duracion": 191,
+   "transicion": "tinta",
+   "trans": 18
+  },
+  {
+   "id": "h16",
+   "bloque": "Carpeta",
+   "texto": "Con un solo clic.",
+   "params": {
+    "img": "crt_casa",
+    "estado": "CASO ARCHIVADO",
+    "abrirFrame": 10,
+    "selloFrame": 58
+   },
+   "claves": [],
+   "inicio": 2194,
+   "duracion": 136,
    "transicion": "corte",
    "trans": 0
   }
  ],
  "recursos": {
-  "barco1861": {
+  "modem": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "grabado": {
+  "ciber": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "briggs": {
+  "cubiculo": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "sarah": {
+  "crt_casa": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "richardson": {
+  "estudiantes": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "periodico": {
+  "oficinista": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   },
-  "escritorio": {
+  "usuaria": {
    "src": null,
    "prof": null,
    "w": 1600,
-   "h": 1000
+   "h": 1000,
+   "caras": []
   }
  },
+ "subs": [
+  {
+   "frame": 13,
+   "hasta": 52,
+   "palabras": [
+    {
+     "t": "Solo",
+     "f": 15
+    },
+    {
+     "t": "tenías",
+     "f": 24
+    },
+    {
+     "t": "que",
+     "f": 36
+    },
+    {
+     "t": "abrir",
+     "f": 43
+    }
+   ]
+  },
+  {
+   "frame": 52,
+   "hasta": 83,
+   "palabras": [
+    {
+     "t": "un",
+     "f": 54
+    },
+    {
+     "t": "enlace",
+     "f": 58
+    }
+   ]
+  },
+  {
+   "frame": 311,
+   "hasta": 357,
+   "palabras": [
+    {
+     "t": "Y",
+     "f": 313
+    },
+    {
+     "t": "tu",
+     "f": 317
+    },
+    {
+     "t": "computadora",
+     "f": 322
+    },
+    {
+     "t": "dejaba",
+     "f": 346
+    }
+   ]
+  },
+  {
+   "frame": 357,
+   "hasta": 392,
+   "palabras": [
+    {
+     "t": "de",
+     "f": 359
+    },
+    {
+     "t": "ser",
+     "f": 364
+    },
+    {
+     "t": "tuya",
+     "f": 370
+    }
+   ]
+  },
+  {
+   "frame": 478,
+   "hasta": 519,
+   "palabras": [
+    {
+     "t": "No",
+     "f": 480
+    },
+    {
+     "t": "descargabas",
+     "f": 484
+    },
+    {
+     "t": "nada",
+     "f": 505
+    }
+   ]
+  },
+  {
+   "frame": 519,
+   "hasta": 550,
+   "palabras": [
+    {
+     "t": "Solo",
+     "f": 521
+    },
+    {
+     "t": "era",
+     "f": 529
+    },
+    {
+     "t": "una",
+     "f": 535
+    },
+    {
+     "t": "página",
+     "f": 540
+    }
+   ]
+  },
+  {
+   "frame": 550,
+   "hasta": 579,
+   "palabras": [
+    {
+     "t": "con",
+     "f": 552
+    },
+    {
+     "t": "unas",
+     "f": 558
+    },
+    {
+     "t": "líneas",
+     "f": 566
+    },
+    {
+     "t": "de",
+     "f": 577
+    }
+   ]
+  },
+  {
+   "frame": 579,
+   "hasta": 613,
+   "palabras": [
+    {
+     "t": "JavaScript",
+     "f": 581
+    }
+   ]
+  },
+  {
+   "frame": 616,
+   "hasta": 657,
+   "palabras": [
+    {
+     "t": "Cada",
+     "f": 618
+    },
+    {
+     "t": "ventana",
+     "f": 625
+    },
+    {
+     "t": "que",
+     "f": 638
+    },
+    {
+     "t": "cerrabas",
+     "f": 644
+    }
+   ]
+  },
+  {
+   "frame": 657,
+   "hasta": 694,
+   "palabras": [
+    {
+     "t": "abría",
+     "f": 659
+    },
+    {
+     "t": "otras",
+     "f": 668
+    },
+    {
+     "t": "nuevas",
+     "f": 677
+    }
+   ]
+  },
+  {
+   "frame": 694,
+   "hasta": 729,
+   "palabras": [
+    {
+     "t": "y",
+     "f": 696
+    },
+    {
+     "t": "todas",
+     "f": 700
+    },
+    {
+     "t": "rebotaban",
+     "f": 709
+    },
+    {
+     "t": "por",
+     "f": 726
+    }
+   ]
+  },
+  {
+   "frame": 729,
+   "hasta": 761,
+   "palabras": [
+    {
+     "t": "la",
+     "f": 731
+    },
+    {
+     "t": "pantalla",
+     "f": 735
+    }
+   ]
+  },
+  {
+   "frame": 764,
+   "hasta": 798,
+   "palabras": [
+    {
+     "t": "A",
+     "f": 766
+    },
+    {
+     "t": "principios",
+     "f": 770
+    },
+    {
+     "t": "de",
+     "f": 790
+    },
+    {
+     "t": "los",
+     "f": 794
+    }
+   ]
+  },
+  {
+   "frame": 798,
+   "hasta": 818,
+   "palabras": [
+    {
+     "t": "dos",
+     "f": 800
+    },
+    {
+     "t": "mil",
+     "f": 806
+    }
+   ]
+  },
+  {
+   "frame": 818,
+   "hasta": 866,
+   "palabras": [
+    {
+     "t": "internet",
+     "f": 820
+    },
+    {
+     "t": "sonaba",
+     "f": 836
+    },
+    {
+     "t": "así",
+     "f": 848
+    }
+   ]
+  },
+  {
+   "frame": 929,
+   "hasta": 957,
+   "palabras": [
+    {
+     "t": "Más",
+     "f": 931
+    },
+    {
+     "t": "del",
+     "f": 936
+    },
+    {
+     "t": "noventa",
+     "f": 941
+    },
+    {
+     "t": "por",
+     "f": 954
+    }
+   ]
+  },
+  {
+   "frame": 957,
+   "hasta": 1011,
+   "palabras": [
+    {
+     "t": "ciento",
+     "f": 959
+    },
+    {
+     "t": "usaba",
+     "f": 969
+    },
+    {
+     "t": "Internet",
+     "f": 978
+    },
+    {
+     "t": "Explorer",
+     "f": 992
+    }
+   ]
+  },
+  {
+   "frame": 1011,
+   "hasta": 1064,
+   "palabras": [
+    {
+     "t": "sin",
+     "f": 1013
+    },
+    {
+     "t": "bloqueador",
+     "f": 1018
+    },
+    {
+     "t": "de",
+     "f": 1035
+    },
+    {
+     "t": "ventanas",
+     "f": 1039
+    }
+   ]
+  },
+  {
+   "frame": 1067,
+   "hasta": 1102,
+   "palabras": [
+    {
+     "t": "Los",
+     "f": 1069
+    },
+    {
+     "t": "enlaces",
+     "f": 1074
+    },
+    {
+     "t": "viajaban",
+     "f": 1086
+    },
+    {
+     "t": "por",
+     "f": 1099
+    }
+   ]
+  },
+  {
+   "frame": 1102,
+   "hasta": 1119,
+   "palabras": [
+    {
+     "t": "correo",
+     "f": 1104
+    }
+   ]
+  },
+  {
+   "frame": 1119,
+   "hasta": 1146,
+   "palabras": [
+    {
+     "t": "chats",
+     "f": 1121
+    },
+    {
+     "t": "y",
+     "f": 1130
+    },
+    {
+     "t": "foros",
+     "f": 1133
+    }
+   ]
+  },
+  {
+   "frame": 1146,
+   "hasta": 1191,
+   "palabras": [
+    {
+     "t": "disfrazados",
+     "f": 1148
+    },
+    {
+     "t": "de",
+     "f": 1167
+    },
+    {
+     "t": "bromas",
+     "f": 1170
+    }
+   ]
+  },
+  {
+   "frame": 1194,
+   "hasta": 1224,
+   "palabras": [
+    {
+     "t": "Cayeron",
+     "f": 1196
+    },
+    {
+     "t": "estudiantes",
+     "f": 1206
+    }
+   ]
+  },
+  {
+   "frame": 1224,
+   "hasta": 1256,
+   "palabras": [
+    {
+     "t": "oficinistas",
+     "f": 1226
+    },
+    {
+     "t": "y",
+     "f": 1242
+    },
+    {
+     "t": "cualquiera",
+     "f": 1244
+    }
+   ]
+  },
+  {
+   "frame": 1256,
+   "hasta": 1286,
+   "palabras": [
+    {
+     "t": "en",
+     "f": 1258
+    },
+    {
+     "t": "un",
+     "f": 1261
+    },
+    {
+     "t": "cibercafé",
+     "f": 1264
+    }
+   ]
+  },
+  {
+   "frame": 1295,
+   "hasta": 1325,
+   "palabras": [
+    {
+     "t": "En",
+     "f": 1297
+    },
+    {
+     "t": "dos",
+     "f": 1301
+    },
+    {
+     "t": "mil",
+     "f": 1307
+    },
+    {
+     "t": "dos",
+     "f": 1313
+    }
+   ]
+  },
+  {
+   "frame": 1325,
+   "hasta": 1362,
+   "palabras": [
+    {
+     "t": "ya",
+     "f": 1327
+    },
+    {
+     "t": "lo",
+     "f": 1331
+    },
+    {
+     "t": "registraban",
+     "f": 1335
+    },
+    {
+     "t": "como",
+     "f": 1357
+    }
+   ]
+  },
+  {
+   "frame": 1362,
+   "hasta": 1384,
+   "palabras": [
+    {
+     "t": "troyano",
+     "f": 1364
+    }
+   ]
+  },
+  {
+   "frame": 1384,
+   "hasta": 1408,
+   "palabras": [
+    {
+     "t": "Offiz",
+     "f": 1386
+    }
+   ]
+  },
+  {
+   "frame": 1411,
+   "hasta": 1440,
+   "palabras": [
+    {
+     "t": "Y",
+     "f": 1413
+    },
+    {
+     "t": "si",
+     "f": 1417
+    },
+    {
+     "t": "pulsabas",
+     "f": 1421
+    },
+    {
+     "t": "Alt",
+     "f": 1437
+    }
+   ]
+  },
+  {
+   "frame": 1440,
+   "hasta": 1488,
+   "palabras": [
+    {
+     "t": "efe",
+     "f": 1442
+    },
+    {
+     "t": "cuatro",
+     "f": 1448
+    },
+    {
+     "t": "para",
+     "f": 1460
+    },
+    {
+     "t": "escapar",
+     "f": 1468
+    }
+   ]
+  },
+  {
+   "frame": 1488,
+   "hasta": 1535,
+   "palabras": [
+    {
+     "t": "aparecía",
+     "f": 1490
+    },
+    {
+     "t": "un",
+     "f": 1505
+    },
+    {
+     "t": "mensaje",
+     "f": 1509
+    }
+   ]
+  },
+  {
+   "frame": 1550,
+   "hasta": 1591,
+   "palabras": [
+    {
+     "t": "Luego",
+     "f": 1552
+    },
+    {
+     "t": "llegaron",
+     "f": 1562
+    },
+    {
+     "t": "las",
+     "f": 1577
+    },
+    {
+     "t": "caras",
+     "f": 1583
+    }
+   ]
+  },
+  {
+   "frame": 1591,
+   "hasta": 1621,
+   "palabras": [
+    {
+     "t": "y",
+     "f": 1593
+    },
+    {
+     "t": "la",
+     "f": 1597
+    },
+    {
+     "t": "canción",
+     "f": 1601
+    }
+   ]
+  },
+  {
+   "frame": 1621,
+   "hasta": 1656,
+   "palabras": [
+    {
+     "t": "En",
+     "f": 1623
+    },
+    {
+     "t": "dos",
+     "f": 1626
+    },
+    {
+     "t": "mil",
+     "f": 1632
+    },
+    {
+     "t": "cuatro",
+     "f": 1638
+    }
+   ]
+  },
+  {
+   "frame": 1656,
+   "hasta": 1717,
+   "palabras": [
+    {
+     "t": "Windows",
+     "f": 1658
+    },
+    {
+     "t": "trajo",
+     "f": 1672
+    },
+    {
+     "t": "el",
+     "f": 1681
+    },
+    {
+     "t": "bloqueador",
+     "f": 1685
+    }
+   ]
+  },
+  {
+   "frame": 1720,
+   "hasta": 1750,
+   "palabras": [
+    {
+     "t": "¿Quién",
+     "f": 1722
+    },
+    {
+     "t": "lo",
+     "f": 1732
+    },
+    {
+     "t": "creó?",
+     "f": 1736
+    }
+   ]
+  },
+  {
+   "frame": 1750,
+   "hasta": 1779,
+   "palabras": [
+    {
+     "t": "Nadie",
+     "f": 1752
+    },
+    {
+     "t": "lo",
+     "f": 1761
+    },
+    {
+     "t": "sabe",
+     "f": 1765
+    }
+   ]
+  },
+  {
+   "frame": 1779,
+   "hasta": 1801,
+   "palabras": [
+    {
+     "t": "Se",
+     "f": 1781
+    },
+    {
+     "t": "habla",
+     "f": 1785
+    },
+    {
+     "t": "de",
+     "f": 1795
+    },
+    {
+     "t": "un",
+     "f": 1799
+    }
+   ]
+  },
+  {
+   "frame": 1801,
+   "hasta": 1838,
+   "palabras": [
+    {
+     "t": "animador",
+     "f": 1803
+    },
+    {
+     "t": "japonés",
+     "f": 1819
+    }
+   ]
+  },
+  {
+   "frame": 1838,
+   "hasta": 1876,
+   "palabras": [
+    {
+     "t": "sin",
+     "f": 1840
+    },
+    {
+     "t": "confirmar",
+     "f": 1846
+    }
+   ]
+  },
+  {
+   "frame": 1879,
+   "hasta": 1909,
+   "palabras": [
+    {
+     "t": "No",
+     "f": 1881
+    },
+    {
+     "t": "robaba",
+     "f": 1885
+    },
+    {
+     "t": "datos",
+     "f": 1897
+    },
+    {
+     "t": "ni",
+     "f": 1907
+    }
+   ]
+  },
+  {
+   "frame": 1909,
+   "hasta": 1939,
+   "palabras": [
+    {
+     "t": "contraseñas",
+     "f": 1911
+    }
+   ]
+  },
+  {
+   "frame": 1939,
+   "hasta": 1974,
+   "palabras": [
+    {
+     "t": "Solo",
+     "f": 1941
+    },
+    {
+     "t": "quería",
+     "f": 1948
+    },
+    {
+     "t": "reírse",
+     "f": 1960
+    },
+    {
+     "t": "de",
+     "f": 1972
+    }
+   ]
+  },
+  {
+   "frame": 1974,
+   "hasta": 1992,
+   "palabras": [
+    {
+     "t": "ti",
+     "f": 1976
+    }
+   ]
+  },
+  {
+   "frame": 2005,
+   "hasta": 2049,
+   "palabras": [
+    {
+     "t": "Hoy",
+     "f": 2007
+    },
+    {
+     "t": "cualquier",
+     "f": 2013
+    },
+    {
+     "t": "navegador",
+     "f": 2032
+    }
+   ]
+  },
+  {
+   "frame": 2049,
+   "hasta": 2077,
+   "palabras": [
+    {
+     "t": "lo",
+     "f": 2051
+    },
+    {
+     "t": "bloquea",
+     "f": 2056
+    }
+   ]
+  },
+  {
+   "frame": 2077,
+   "hasta": 2111,
+   "palabras": [
+    {
+     "t": "Pero",
+     "f": 2079
+    },
+    {
+     "t": "hubo",
+     "f": 2087
+    },
+    {
+     "t": "un",
+     "f": 2096
+    },
+    {
+     "t": "tiempo",
+     "f": 2100
+    }
+   ]
+  },
+  {
+   "frame": 2111,
+   "hasta": 2141,
+   "palabras": [
+    {
+     "t": "en",
+     "f": 2113
+    },
+    {
+     "t": "que",
+     "f": 2117
+    },
+    {
+     "t": "una",
+     "f": 2123
+    },
+    {
+     "t": "página",
+     "f": 2130
+    }
+   ]
+  },
+  {
+   "frame": 2141,
+   "hasta": 2193,
+   "palabras": [
+    {
+     "t": "te",
+     "f": 2143
+    },
+    {
+     "t": "quitaba",
+     "f": 2147
+    },
+    {
+     "t": "el",
+     "f": 2162
+    },
+    {
+     "t": "control",
+     "f": 2166
+    }
+   ]
+  },
+  {
+   "frame": 2196,
+   "hasta": 2245,
+   "palabras": [
+    {
+     "t": "Con",
+     "f": 2198
+    },
+    {
+     "t": "un",
+     "f": 2206
+    },
+    {
+     "t": "solo",
+     "f": 2211
+    },
+    {
+     "t": "clic",
+     "f": 2221
+    }
+   ]
+  }
+ ],
  "audio": {
   "voces": [],
   "musica": null,
   "sfx": [],
   "ducking": [
    [
-    4,
-    124
+    15,
+    79
    ],
    [
-    139,
-    423
+    313,
+    388
    ],
    [
-    438,
-    623
+    397,
+    461
    ],
    [
-    638,
-    693
+    480,
+    609
    ],
    [
-    715,
-    770
+    618,
+    757
    ],
    [
-    789,
-    909
+    766,
+    862
    ],
    [
-    924,
-    1033
+    931,
+    1060
    ],
    [
-    1048,
-    1223
+    1069,
+    1187
    ],
    [
-    1238,
-    1456
+    1196,
+    1282
    ],
    [
-    1471,
-    1569
+    1297,
+    1404
    ],
    [
-    1584,
-    1726
+    1413,
+    1531
    ],
    [
-    1741,
-    1905
+    1552,
+    1713
    ],
    [
-    1920,
-    2018
+    1722,
+    1872
    ],
    [
-    2038,
-    2114
+    1881,
+    1988
+   ],
+   [
+    2007,
+    2189
+   ],
+   [
+    2198,
+    2241
    ]
   ]
  }

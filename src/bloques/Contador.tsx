@@ -29,31 +29,101 @@ const Persona: React.FC<{color: string; hueca?: boolean}> = ({color, hueca}) => 
 	</svg>
 );
 
+const Ventanita: React.FC = () => (
+	<svg viewBox="0 0 60 46" width={74} height={57}>
+		<rect x={1} y={1} width={58} height={44} rx={3} fill="#e9edf2" stroke="#9aa6b2" strokeWidth={2} />
+		<rect x={1} y={1} width={58} height={10} rx={3} fill="#2f6fd1" />
+		<rect x={47} y={3} width={9} height={6} rx={1} fill="#d9453a" />
+		<circle cx={30} cy={28} r={9} fill={C.ambar} />
+		<circle cx={27} cy={26} r={1.4} fill="#222" />
+		<circle cx={33} cy={26} r={1.4} fill="#222" />
+		<path d="M25 30 Q30 35 35 30" stroke="#222" strokeWidth={1.6} fill="none" />
+	</svg>
+);
+
+/** Odómetro: cada dígito es una cinta 3D que gira hasta su número. */
+const Odometro: React.FC<{valor: number; final: number; golpe: number}> = ({valor, final, golpe}) => {
+	const texto = miles(final);
+	const digitos = texto.replace(/\./g, '').length;
+	let resto = valor;
+	const cifras: number[] = [];
+	for (let k = 0; k < digitos; k++) {
+		const pot = 10 ** (digitos - 1 - k);
+		cifras.push(resto / pot);
+		resto = resto % pot;
+	}
+	let d = 0;
+	return (
+		<div style={{display: 'flex', perspective: 900, transform: `scale(${1 + golpe})`}}>
+			{Array.from(texto).map((ch, i) => {
+				if (ch === '.') {
+					return (
+						<span key={i} style={{fontFamily: F.titulo, fontSize: 300, color: C.ambar, lineHeight: 1}}>
+							.
+						</span>
+					);
+				}
+				const v = cifras[d++] % 10;
+				const giro = v * 36;
+				return (
+					<div key={i} style={{position: 'relative', width: 150, height: 300, transformStyle: 'preserve-3d'}}>
+						{new Array(10).fill(0).map((_, n) => {
+							const ang = n * 36 - giro;
+							const vis = Math.cos((ang * Math.PI) / 180);
+							return (
+								<div
+									key={n}
+									style={{
+										position: 'absolute',
+										inset: 0,
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										fontFamily: F.titulo,
+										fontSize: 300,
+										lineHeight: 1,
+										color: C.ambar,
+										textShadow: brillo('rgba(255,176,0,0.4)', 30),
+										transform: `rotateX(${-ang}deg) translateZ(230px)`,
+										backfaceVisibility: 'hidden',
+										opacity: Math.max(0, vis) ** 2,
+									}}
+								>
+									{n}
+								</div>
+							);
+						})}
+					</div>
+				);
+			})}
+		</div>
+	);
+};
+
 /** Cifra que rueda hasta el número final + íconos en cascada (que pueden desaparecer uno a uno). */
 export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const dur = p.duracion;
-	const {numero = 0, etiqueta = '', icono = 'persona', iconos = 10, desaparecer = false, enFrame = 8} = p.params;
+	const {numero = 0, etiqueta = '', icono = 'persona', iconos = 10, desaparecer = false, enFrame = 8, prefijo = '', sufijo = ''} = p.params;
 	const prog = interpolate(f, [enFrame, enFrame + 34], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
-	const golpe = f >= enFrame + 34 ? Math.exp(-(f - enFrame - 34) / 6) * 0.12 : 0;
+	const golpe = f >= enFrame + 34 ? Math.exp(-(f - enFrame - 34) / 6) * 0.14 : 0;
+	// Zoom de cámara: se acerca mientras rueda y da un golpe cuando llega
+	const zoomFinal = 1 + iv(f, [enFrame, enFrame + 34], [0, 0.1]) + golpe * 0.6;
 	const inicioFuga = Math.floor(dur * 0.5);
 	return (
 		<AbsoluteFill>
 			<Fondo ep={ep} tipo="niebla" dur={dur} />
-			<Camara dur={dur} zoom={[1.0, 1.06]}>
+			<Camara dur={dur} zoom={[1.02 * zoomFinal, 1.08 * zoomFinal]} rot={[-1, 1]}>
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-					<div
-						style={{
-							fontFamily: F.titulo,
-							fontSize: 300,
-							lineHeight: 0.9,
-							color: C.ambar,
-							textShadow: brillo('rgba(255,176,0,0.4)', 36),
-							transform: `scale(${1 + golpe})`,
-						}}
-					>
-						{miles(Math.round(numero * prog))}
+					<div style={{display: 'flex', alignItems: 'center'}}>
+						{prefijo && <span style={{fontFamily: F.titulo, fontSize: 220, color: C.hueso, marginRight: 14}}>{prefijo}</span>}
+						<Odometro valor={numero * prog} final={numero} golpe={golpe} />
+						{sufijo && (
+							<span style={{fontFamily: F.titulo, fontSize: 220, color: C.hueso, marginLeft: 14, opacity: iv(f, [enFrame + 20, enFrame + 34], [0, 1])}}>
+								{sufijo}
+							</span>
+						)}
 					</div>
 					<div
 						style={{
@@ -74,7 +144,7 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 							return (
 								<div key={i} style={{transform: `scale(${s})`, position: 'relative'}}>
 									<div style={{opacity: 1 - fuga * 0.9}}>
-										{icono === 'barril' ? <Barril color="#a8743a" /> : <Persona color={C.hueso} />}
+										{icono === 'barril' ? <Barril color="#a8743a" /> : icono === 'ventana' ? <Ventanita /> : <Persona color={C.hueso} />}
 									</div>
 									{fuga > 0 && icono !== 'barril' && (
 										<div style={{position: 'absolute', inset: 0, opacity: fuga}}>

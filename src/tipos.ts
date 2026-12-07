@@ -18,7 +18,9 @@ export type PlanoData = {
 	trans: number;
 };
 
-export type Recurso = {src: string | null; prof: string | null; w: number; h: number};
+export type Recurso = {src: string | null; prof: string | null; w: number; h: number; caras?: number[][]};
+
+export type Subtitulo = {frame: number; hasta: number; palabras: {t: string; f: number}[]};
 
 export type Episodio = {
 	id: string;
@@ -32,6 +34,7 @@ export type Episodio = {
 	texturas: boolean;
 	planos: PlanoData[];
 	recursos: Record<string, Recurso>;
+	subs?: Subtitulo[];
 	audio: {
 		voces: {src: string; desde: number}[];
 		musica: string | null;

@@ -1,0 +1,350 @@
+{
+  "id": "EP001_youareanidiot",
+  "caso": "You Are an Idiot",
+  "expediente": "002",
+  "formato": {
+    "ancho": 1920,
+    "alto": 1080,
+    "fps": 30
+  },
+  "voz": {
+    "motor": "gemini",
+    "gemini": "Charon",
+    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo ágil y con tensión",
+    "modelo": "es_MX-claude-high",
+    "velocidad": 1.0,
+    "grave": 0.95
+  },
+  "vocesExtra": {
+    "idiota": {
+      "texto": "You are an idiot! <laugh> Ha ha ha ha ha!",
+      "voz": "Puck",
+      "estilo": "high-pitched, mocking, cartoonish sing-song voice, laughing at the listener"
+    }
+  },
+  "musica": {
+    "estilo": "digital"
+  },
+  "fuentes": [
+    "https://threats.kaspersky.com/en/threat/Trojan.JS.Offiz",
+    "https://scan.netsecurity.ne.jp/article/2002/12/19/7852.html",
+    "https://knowyourmeme.com/memes/you-are-an-idiot",
+    "https://en.wikipedia.org/wiki/Windows_XP#Service_Pack_2"
+  ],
+  "recursos": {
+    "modem": {
+      "openverse": "ee1335f4-e39f-4b5c-83ec-282996f244f4"
+    },
+    "ciber": {
+      "openverse": "ae9c740f-8d12-4172-a2b8-b6e1dc92b8d8"
+    },
+    "cubiculo": {
+      "openverse": "a0b00230-ff2d-451e-ab43-e3707ccfb463"
+    },
+    "crt_casa": {
+      "openverse": "983c152d-9785-4a2b-8de6-815486960f16"
+    },
+    "estudiantes": {
+      "openverse": "23f627fd-f9b6-40c7-8120-0916a340c574",
+      "caras": true
+    },
+    "oficinista": {
+      "openverse": "1abf2e51-a3d0-4abe-969b-34b63fc91f29",
+      "caras": true
+    },
+    "usuaria": {
+      "openverse": "ea7e72bd-117f-4167-8f65-109b09b3762a",
+      "caras": true
+    }
+  },
+  "planos": [
+    {
+      "id": "h01",
+      "texto": "Solo tenías que abrir un enlace.",
+      "bloque": "Ordenador3D",
+      "params": {
+        "modo": "gancho",
+        "rig": false
+      },
+      "vozDesde": 0.5,
+      "duracionMin": 10.3,
+      "transicion": "glitch"
+    },
+    {
+      "id": "h02",
+      "texto": "Y tu computadora dejaba de ser tuya.",
+      "bloque": "PantallaAzul",
+      "params": {},
+      "transicion": "destello"
+    },
+    {
+      "id": "h03",
+      "texto": "Esto es You Are an Idiot.",
+      "bloque": "Titulo3D",
+      "params": {
+        "titulo": "YOU ARE AN IDIOT",
+        "sub": "EXPEDIENTE 002"
+      },
+      "subs": false,
+      "pausa": 0.5,
+      "transicion": "latigo"
+    },
+    {
+      "id": "h04",
+      "texto": "No descargabas nada. Solo era una página con unas líneas de JavaScript.",
+      "bloque": "Ordenador3D",
+      "params": {
+        "modo": "codigo",
+        "rig": false
+      },
+      "claves": [
+        {
+          "texto": "SIN DESCARGAS",
+          "en": "descargabas"
+        }
+      ],
+      "transicion": "zoom"
+    },
+    {
+      "id": "h05",
+      "texto": "Cada ventana que cerrabas abría otras nuevas, y todas rebotaban por la pantalla.",
+      "bloque": "Ventanas",
+      "params": {
+        "modo": "rebote",
+        "enClic": "cerrabas",
+        "rig": false
+      },
+      "transicion": "glitch"
+    },
+    {
+      "id": "h06",
+      "texto": "A principios de los dos mil, internet sonaba así.",
+      "bloque": "Galeria",
+      "params": {
+        "imgs": [
+          "modem",
+          "ciber",
+          "cubiculo",
+          "crt_casa"
+        ],
+        "pies": [
+          "Módem de 56k",
+          "Cibercafé",
+          "Oficina, hacia 2001",
+          "El ordenador de casa"
+        ]
+      },
+      "sfx": [
+        {
+          "s": "modem",
+          "en": "así",
+          "mas": 0.35,
+          "vol": 0.8
+        }
+      ],
+      "extra": 2.0,
+      "transicion": "cubo"
+    },
+    {
+      "id": "h07",
+      "texto": "Más del noventa por ciento usaba Internet Explorer, sin bloqueador de ventanas.",
+      "bloque": "Contador",
+      "params": {
+        "numero": 90,
+        "prefijo": "+",
+        "sufijo": "%",
+        "etiqueta": "USABA INTERNET EXPLORER",
+        "icono": "ventana",
+        "iconos": 20,
+        "en": "noventa"
+      },
+      "claves": [
+        {
+          "texto": "SIN BLOQUEADOR",
+          "en": "bloqueador"
+        }
+      ],
+      "transicion": "barrido"
+    },
+    {
+      "id": "h08",
+      "texto": "Los enlaces viajaban por correo, chats y foros, disfrazados de bromas.",
+      "bloque": "MapaRed",
+      "params": {
+        "etiquetas": [
+          {
+            "t": "CORREO",
+            "en": "correo"
+          },
+          {
+            "t": "CHATS",
+            "en": "chats"
+          },
+          {
+            "t": "FOROS",
+            "en": "foros"
+          }
+        ]
+      },
+      "transicion": "destello"
+    },
+    {
+      "id": "h09",
+      "texto": "Cayeron estudiantes, oficinistas y cualquiera en un cibercafé.",
+      "bloque": "Personas",
+      "params": {
+        "personas": [
+          {
+            "img": "estudiantes",
+            "pie": "ESTUDIANTES",
+            "en": "estudiantes"
+          },
+          {
+            "img": "oficinista",
+            "pie": "OFICINISTAS",
+            "en": "oficinistas"
+          },
+          {
+            "img": "usuaria",
+            "pie": "CIBERCAFÉS",
+            "en": "cibercafé"
+          }
+        ]
+      },
+      "pausa": 0.4,
+      "transicion": "tinta"
+    },
+    {
+      "id": "h10",
+      "texto": "En dos mil dos, ya lo registraban como troyano: Offiz.",
+      "bloque": "Documento",
+      "params": {
+        "tipo": "diario",
+        "titulo": "BOLETÍN DE SEGURIDAD",
+        "lineas": [
+          "17 dic. 2002 · Trojan.JS.Offiz",
+          "Abre ventanas de Internet Explorer",
+          "que el usuario no puede cerrar."
+        ],
+        "resaltar": 0,
+        "sello": "TROYANO",
+        "recreacion": true
+      },
+      "claves": [
+        {
+          "texto": "OFFIZ",
+          "en": "Offiz",
+          "estilo": "glitch"
+        }
+      ],
+      "transicion": "empuje"
+    },
+    {
+      "id": "h11",
+      "texto": "Y si pulsabas Alt efe cuatro para escapar, aparecía un mensaje.",
+      "bloque": "Ventanas",
+      "params": {
+        "modo": "alerta",
+        "enTeclas": "Alt",
+        "enAlerta": "mensaje",
+        "rig": false
+      },
+      "pausa": 0.6,
+      "transicion": "glitch"
+    },
+    {
+      "id": "h12",
+      "texto": "Luego llegaron las caras y la canción. En dos mil cuatro, Windows trajo el bloqueador.",
+      "bloque": "LineaTiempo",
+      "params": {
+        "hitos": [
+          {
+            "anio": "2002",
+            "t": "OFFIZ",
+            "d": "Ventanas que no se pueden cerrar"
+          },
+          {
+            "anio": "DESPUÉS",
+            "t": "LAS CARAS Y LA CANCIÓN",
+            "d": "La versión que todos recuerdan",
+            "en": "caras"
+          },
+          {
+            "anio": "2004",
+            "t": "WINDOWS XP SP2",
+            "d": "Llega el bloqueador de ventanas emergentes",
+            "en": "Windows"
+          }
+        ]
+      },
+      "transicion": "iris"
+    },
+    {
+      "id": "h13",
+      "texto": "¿Quién lo creó? Nadie lo sabe. Se habla de un animador japonés, sin confirmar.",
+      "bloque": "Pizarra",
+      "params": {
+        "fotos": [
+          {
+            "silueta": true,
+            "pie": "Creador: ¿?",
+            "en": "creó"
+          },
+          {
+            "tarjeta": "YOUDONTKNOWWHOIAM .ORG",
+            "pie": "uno de los primeros dominios",
+            "en": "Nadie"
+          },
+          {
+            "tarjeta": "YOUAREANIDIOT .ORG",
+            "pie": "el más famoso",
+            "en": "sabe"
+          },
+          {
+            "tarjeta": "¿ANIMADOR JAPONÉS?",
+            "pie": "sin pruebas",
+            "en": "japonés"
+          }
+        ],
+        "sello": "SIN CONFIRMAR"
+      },
+      "transicion": "barrido"
+    },
+    {
+      "id": "h14",
+      "texto": "No robaba datos ni contraseñas. Solo quería reírse de ti.",
+      "bloque": "Silueta",
+      "params": {
+        "fondo": "rejilla"
+      },
+      "claves": [
+        {
+          "texto": "SOLO QUERÍA REÍRSE DE TI",
+          "en": "Solo"
+        }
+      ],
+      "pausa": 0.5,
+      "transicion": "zoom"
+    },
+    {
+      "id": "h15",
+      "texto": "Hoy cualquier navegador lo bloquea. Pero hubo un tiempo en que una página te quitaba el control.",
+      "bloque": "Ordenador3D",
+      "params": {
+        "modo": "final",
+        "rig": false
+      },
+      "transicion": "tinta"
+    },
+    {
+      "id": "h16",
+      "texto": "Con un solo clic.",
+      "bloque": "Carpeta",
+      "params": {
+        "img": "crt_casa",
+        "estado": "CASO ARCHIVADO"
+      },
+      "extra": 2.8
+    }
+  ]
+}

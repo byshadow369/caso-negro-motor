@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {linearTiming, TransitionSeries} from '@remotion/transitions';
 import {Archivo} from './bloques/Archivo';
 import {Barco3D} from './bloques/Barco3D';
@@ -12,6 +12,15 @@ import {MapaRuta} from './bloques/MapaRuta';
 import {Pizarra} from './bloques/Pizarra';
 import {Rejilla3D, Silueta} from './bloques/Rejilla3D';
 import {TarjetasFlotantes} from './bloques/TarjetasFlotantes';
+import {Ordenador3D} from './bloques/Ordenador3D';
+import {PantallaAzul} from './bloques/PantallaAzul';
+import {Titulo3D} from './bloques/Titulo3D';
+import {Ventanas} from './bloques/Ventanas';
+import {Galeria} from './bloques/Galeria';
+import {MapaRed} from './bloques/MapaRed';
+import {Personas} from './bloques/Personas';
+import {LineaTiempo} from './bloques/LineaTiempo';
+import {Subtitulos} from './comun/Subtitulos';
 import {Claves} from './comun/Claves';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
@@ -32,6 +41,14 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Rejilla3D,
 	Silueta,
 	TarjetasFlotantes,
+	Ordenador3D,
+	PantallaAzul,
+	Titulo3D,
+	Ventanas,
+	Galeria,
+	MapaRed,
+	Personas,
+	LineaTiempo,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -40,11 +57,37 @@ const Falta: React.FC<BloqueProps> = ({p}) => (
 	</AbsoluteFill>
 );
 
-const Plano: React.FC<BloqueProps> = ({p, ep}) => {
+/** Cámara viva encima de cada bloque: deriva lenta (alterna acercar/alejar), golpe de zoom en cada
+ *  palabra clave y una sacudida corta. Un bloque la apaga con params.rig = false. */
+const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
+	const f = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	if (p.params.rig === false) return <>{children}</>;
+	const largo = p.duracion + p.trans;
+	const deriva = i % 2 === 0 ? interpolate(f, [0, largo], [1.0, 1.06], CL) : interpolate(f, [0, largo], [1.06, 1.0], CL);
+	let golpe = 0;
+	let sacudida = 0;
+	for (const c of p.claves) {
+		if (f >= c.frame) {
+			golpe += 0.045 * spring({frame: f - c.frame, fps, config: {damping: 16, stiffness: 160}});
+			sacudida += 9 * Math.exp(-(f - c.frame) / 4);
+		}
+	}
+	const dx = Math.sin(f * 1.7) * sacudida + Math.sin(f * 0.045 + i) * 6;
+	const dy = Math.cos(f * 2.3) * sacudida * 0.7 + Math.cos(f * 0.037 + i) * 4;
+	const giro = Math.sin(f * 0.02 + i * 1.3) * 0.35;
+	return (
+		<AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva + golpe}) rotate(${giro}deg)`}}>{children}</AbsoluteFill>
+	);
+};
+
+const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const B = BLOQUES[p.bloque] ?? Falta;
 	return (
-		<AbsoluteFill style={{backgroundColor: C.negro}}>
-			<B p={p} ep={ep} />
+		<AbsoluteFill style={{backgroundColor: C.negro, overflow: 'hidden'}}>
+			<CamaraViva p={p} i={i}>
+				<B p={p} ep={ep} />
+			</CamaraViva>
 			<Claves claves={p.claves} />
 		</AbsoluteFill>
 	);
@@ -85,7 +128,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 					const ultimo = i === n - 1;
 					const items = [
 						<TransitionSeries.Sequence key={p.id} durationInFrames={p.duracion + (ultimo ? 0 : p.trans)}>
-							<Plano p={p} ep={ep} />
+							<Plano p={p} ep={ep} i={i} />
 						</TransitionSeries.Sequence>,
 					];
 					if (!ultimo && p.trans > 0) {
@@ -101,6 +144,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 				})}
 			</TransitionSeries>
 			<Grano ep={ep} />
+			{ep.subs && <Subtitulos subs={ep.subs} />}
 			<AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />
 			{ep.estimado && (
 				<div style={{position: 'absolute', top: 20, left: 20, fontFamily: F.texto, fontSize: 22, color: '#f55'}}>

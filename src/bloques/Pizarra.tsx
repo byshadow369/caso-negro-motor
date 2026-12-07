@@ -5,7 +5,7 @@ import {CL, Foto, iv, rec} from '../comun/util';
 import {C, F} from '../marca';
 import type {BloqueProps} from '../tipos';
 
-type FotoP = {img?: string; silueta?: boolean; pie: string; enFrame: number};
+type FotoP = {img?: string; silueta?: boolean; tarjeta?: string; pie: string; enFrame: number};
 
 // Posiciones en un tablero de 2400×1350 (más grande que la pantalla)
 const POS = [
@@ -84,6 +84,13 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 	const cx = cam('x');
 	const cy = cam('y');
 	const z = cam('z');
+	// velocidad de cámara -> desenfoque de movimiento y leve giro (como una cámara en mano que barre)
+	const vel = Math.hypot(cam('x') - (frs.length > 1 ? interpolate(f - 1, frs, marcas.map((m) => m.x), curva) : cx), cam('y') - (frs.length > 1 ? interpolate(f - 1, frs, marcas.map((m) => m.y), curva) : cy));
+	const desenfoque = Math.min(6, vel / 9);
+	const giro = Math.sin(f * 0.03) * 1.2 + Math.min(3, vel / 25) * (Math.floor(f / 40) % 2 ? 1 : -1);
+	const golpeSello = f >= selloF ? Math.exp(-(f - selloF) / 5) : 0;
+	const sx = Math.sin(f * 2.1) * 14 * golpeSello;
+	const sy = Math.cos(f * 2.7) * 10 * golpeSello;
 
 	const pins = fotos.map((_, i) => [POS[i][0], POS[i][1] - 215]);
 	const hiloDesde = fotos[1]?.enFrame ?? 10;
@@ -92,7 +99,13 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
-			<AbsoluteFill style={{transform: `translate(${W / 2}px,${H / 2}px) scale(${z}) translate(${-cx}px,${-cy}px)`, transformOrigin: '0 0'}}>
+			<AbsoluteFill
+				style={{
+					transform: `translate(${W / 2 + sx}px,${H / 2 + sy}px) rotate(${giro}deg) scale(${z * (1 + golpeSello * 0.04)}) translate(${-cx}px,${-cy}px)`,
+					transformOrigin: '0 0',
+					filter: desenfoque > 0.4 ? `blur(${desenfoque}px)` : undefined,
+				}}
+			>
 				<div style={{position: 'absolute', width: TAB_W, height: TAB_H}}>
 					<Fondo ep={ep} tipo="corcho" dur={dur} />
 				</div>
@@ -115,7 +128,14 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 							}}
 						>
 							<div style={{position: 'relative', width: 344, height: 380, overflow: 'hidden', background: '#2a2a2a'}}>
-								{ft.silueta ? (
+								{ft.tarjeta ? (
+									<AbsoluteFill style={{background: '#efe9d8', alignItems: 'center', justifyContent: 'center', padding: 24}}>
+										<div style={{fontFamily: F.impacto, fontSize: ft.tarjeta.length > 14 ? 40 : 58, lineHeight: 1.1, color: '#1d1a16', textAlign: 'center', wordBreak: 'break-word'}}>
+											{ft.tarjeta}
+										</div>
+										<div style={{position: 'absolute', bottom: 26, left: 30, right: 30, height: 4, background: '#b8201a', transform: 'rotate(-2deg)'}} />
+									</AbsoluteFill>
+								) : ft.silueta ? (
 									<AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-end'}}>
 										<svg viewBox="0 0 100 120" width={260}>
 											<circle cx={50} cy={38} r={22} fill="#111" />
@@ -128,6 +148,8 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 								)}
 							</div>
 							<div style={{fontFamily: F.maquina, fontSize: 27, color: '#222', textAlign: 'center', marginTop: 16}}>{ft.pie}</div>
+							{/* flash de cámara al clavarla */}
+							<div style={{position: 'absolute', inset: 0, background: '#fff', opacity: iv(f, [ft.enFrame - 4, ft.enFrame - 1, ft.enFrame + 7], [0, 0.85, 0])}} />
 						</div>
 					);
 				})}
@@ -160,6 +182,7 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 							border: `10px solid ${C.ambar}`,
 							padding: '10px 40px 0',
 							transform: `rotate(-8deg) scale(${2.2 - 1.2 * sello})`,
+							boxShadow: `0 0 ${40 * golpeSello}px rgba(255,176,0,0.6)`,
 							opacity: Math.min(1, sello * 1.4) * 0.92,
 							background: 'rgba(14,15,17,0.55)',
 						}}

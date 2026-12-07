@@ -6,48 +6,61 @@ on:
       episodio:
         description: "Carpeta dentro de episodios/"
         required: true
-        default: "EP000_piloto"
+        default: "EP001_youareanidiot"
       calidad:
-        description: "final = 1080p · borrador = 540p (4 veces más rápido)"
+        description: "final = 1080p · borrador = 540p · fotos = solo cuadros sueltos para revisar"
         required: true
         default: "final"
         type: choice
-        options: [final, borrador]
+        options: [final, borrador, fotos]
+      fotogramas:
+        description: "Solo para 'fotos': cuadros separados por comas (vacío = uno en medio de cada plano)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
+env:
+  EP: ${{ inputs.episodio }}
+  PARTES: 4
+
 jobs:
-  render:
+  preparar:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 60
     env:
-      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-      EP: ${{ inputs.episodio }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pipeline/requisitos.txt
-
       - name: ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
-      - name: Caché de modelos (voz Piper y profundidad)
+      - name: Caché de modelos (Piper, Whisper, profundidad)
         uses: actions/cache@v4
         with:
           path: |
-            .cache
+            .cache/piper
+            .cache/piper.tar.gz
+            .cache/voces
             ~/.cache/huggingface
-          key: modelos-v1
+          key: modelos-v2
+
+      - name: Caché de voces ya generadas (no gastar cuota de Gemini dos veces)
+        uses: actions/cache@v4
+        with:
+          path: .cache/tts
+          key: tts-${{ hashFiles('episodios/**/storyboard.json') }}
+          restore-keys: tts-
 
       - name: Dependencias de Python
         run: |
@@ -59,30 +72,128 @@ jobs:
           npm ci --no-audit --no-fund
           npx remotion browser ensure
 
-      - name: Preparar episodio (imágenes, profundidad, voz, texturas, sonido)
+      - name: Preparar episodio (imágenes, caras, profundidad, voz, sincronía, texturas, sonido)
         run: python pipeline/enigma.py preparar "$EP"
 
-      - name: Render
+      - name: Audio completo del episodio
+        if: inputs.calidad != 'fotos'
+        run: |
+          mkdir -p out
+          npx remotion render Episodio out/audio.wav --codec=wav
+
+      - name: Cuadros sueltos para revisar
+        if: inputs.calidad == 'fotos'
+        run: |
+          mkdir -p out/fotos
+          npx remotion bundle src/index.ts --out-dir build
+          FR="${{ inputs.fotogramas }}"
+          if [ -z "$FR" ]; then
+            FR=$(python -c "import json;e=json.load(open('src/datos/episodio.json'));print(','.join(str(p['inicio']+p['duracion']//2) for p in e['planos']))")
+          fi
+          for n in ${FR//,/ }; do
+            npx remotion still build Episodio "out/fotos/$(printf %05d $n).jpg" --frame=$n --gl=swangle --scale=0.5 --jpeg-quality=85
+          done
+          python pipeline/enigma.py fotos out/fotos out/hoja_fotos.jpg
+
+      - name: Guardar lo preparado
+        uses: actions/upload-artifact@v4
+        with:
+          name: preparado
+          path: |
+            public/ep
+            src/datos/episodio.json
+            episodios/${{ inputs.episodio }}/creditos.json
+            out
+          retention-days: 3
+
+      - name: Subir cuadros de revisión
+        if: inputs.calidad == 'fotos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.episodio }}-fotos
+          path: |
+            out/fotos
+            out/hoja_fotos.jpg
+            src/datos/episodio.json
+          retention-days: 7
+
+  render:
+    needs: preparar
+    if: inputs.calidad != 'fotos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      matrix:
+        parte: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Dependencias de Node y navegador
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - uses: actions/download-artifact@v4
+        with:
+          name: preparado
+          path: .
+      - name: Render de la parte ${{ matrix.parte }}
         run: |
           ESCALA=1; [ "${{ inputs.calidad }}" = "borrador" ] && ESCALA=0.5
-          mkdir -p out
-          npx remotion render Episodio out/crudo.mp4 --gl=swangle --concurrency=4 --scale=$ESCALA
+          TOTAL=$(node -e "console.log(require('./src/datos/episodio.json').total)")
+          A=$(( TOTAL * ${{ matrix.parte }} / PARTES ))
+          B=$(( TOTAL * (${{ matrix.parte }} + 1) / PARTES - 1 ))
+          echo "cuadros $A-$B de $TOTAL"
+          mkdir -p partes
+          npx remotion render Episodio partes/parte${{ matrix.parte }}.mp4 --frames=$A-$B --muted --gl=swangle --concurrency=4 --scale=$ESCALA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte${{ matrix.parte }}
+          path: partes/
+          retention-days: 2
 
-      - name: Volumen final (-14 LUFS, estándar de YouTube)
-        run: ffmpeg -v error -y -i out/crudo.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/final.mp4 && rm out/crudo.mp4
-
+  unir:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: preparado
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte*
+          path: partes
+          merge-multiple: true
+      - name: Unir partes, audio y volumen final (-14 LUFS)
+        run: |
+          for i in $(seq 0 $((PARTES - 1))); do echo "file 'parte$i.mp4'" >> partes/lista.txt; done
+          ffmpeg -v error -y -f concat -safe 0 -i partes/lista.txt -c copy out/video.mp4
+          ffmpeg -v error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy \
+            -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest out/final.mp4
+          rm out/video.mp4 out/audio.wav
       - name: Hoja de control y créditos
         run: |
           python pipeline/enigma.py hoja out/final.mp4 out/hoja_control.jpg --cada 3
           cp "episodios/$EP/creditos.json" out/ || true
           cp src/datos/episodio.json out/ || true
-
+          cp public/ep/voz/motor.json out/ || true
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.episodio }}-${{ inputs.calidad }}
           path: out/
           retention-days: 14
-
       - name: Copiar a Google Drive (si RCLONE_CONF está configurado)
         if: env.RCLONE_CONF != ''
         run: |

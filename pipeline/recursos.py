@@ -56,6 +56,38 @@ def _info_commons(nombre: str) -> dict:
     }
 
 
+OPENVERSE = "https://api.openverse.org/v1/images"
+
+
+def _info_openverse(ident: str) -> dict:
+    """Openverse (fotos de Flickr y Wikimedia con licencia abierta)."""
+    d = json.loads(_get(f"{OPENVERSE}/{ident}/"))
+    lic = d.get("license", "")
+    ver = d.get("license_version") or ""
+    nombre = {"cc0": "CC0", "pdm": "Public domain", "by": f"CC BY {ver}".strip()}.get(lic, f"CC {lic.upper()} {ver}")
+    return {"url": d["url"], "pagina": d.get("foreign_landing_url") or d.get("detail_url"),
+            "licencia": nombre, "autor": d.get("creator") or "Desconocido"}
+
+
+def _caras(img) -> list[list[float]]:
+    """Caras detectadas (x, y, ancho, alto normalizados) para taparlas con una barra negra."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        return []
+    gris = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2GRAY)
+    W, H = img.size
+    halladas = []
+    for cascada in ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml"):
+        det = cv2.CascadeClassifier(cv2.data.haarcascades + cascada)
+        for (x, y, w, h) in det.detectMultiScale(gris, scaleFactor=1.08, minNeighbors=6,
+                                                  minSize=(max(24, W // 40), max(24, W // 40))):
+            if all(abs(x - c[0] * W) > w * 0.5 or abs(y - c[1] * H) > h * 0.5 for c in halladas):
+                halladas.append([x / W, y / H, w / W, h / H])
+    return [[round(v, 4) for v in c] for c in halladas]
+
+
 def descargar(ep_dir):
     from PIL import Image  # solo en la nube
 
@@ -64,15 +96,25 @@ def descargar(ep_dir):
     dest.mkdir(parents=True, exist_ok=True)
     meta, creditos = {}, []
     for clave, r in sb.get("recursos", {}).items():
-        if "commons" not in r:
+        if "commons" in r:
+            info = _info_commons(r["commons"])
+            archivo = r["commons"]
+        elif "openverse" in r:
+            info = _info_openverse(r["openverse"])
+            archivo = r["openverse"]
+        else:
             continue
-        info = _info_commons(r["commons"])
         if not licencia_ok(info["licencia"]):
             raise SystemExit(f"{clave}: licencia '{info['licencia']}' no sirve para monetizar. Cambia la imagen.")
         img = Image.open(io.BytesIO(_get(info["url"]))).convert("RGB")
+        if max(img.size) > 2600:
+            img.thumbnail((2600, 2600))
         img.save(dest / f"{clave}.jpg", quality=92)
         meta[clave] = {"w": img.width, "h": img.height}
-        creditos.append({"recurso": clave, "archivo": r["commons"], "autor": info["autor"],
+        if r.get("caras"):
+            meta[clave]["caras"] = r["caras"] if isinstance(r["caras"], list) else _caras(img)
+            print(f"  caras en {clave}: {len(meta[clave]['caras'])}")
+        creditos.append({"recurso": clave, "archivo": archivo, "autor": info["autor"],
                          "licencia": info["licencia"], "fuente": info["pagina"]})
         print(f"imagen {clave}: {img.width}x{img.height} · {info['licencia']}")
         time.sleep(1.5)

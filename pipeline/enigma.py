@@ -39,7 +39,7 @@ def cmd_preparar(ep):
     texturas.generar()
     sonido.efectos()
     d = datos.construir(ep)
-    sonido.musica(d["total"] / d["fps"] + 1)
+    sonido.musica(d["total"] / d["fps"] + 1, leer_storyboard(ep).get("musica", {}).get("estilo", "tension"))
     datos.construir(ep)  # otra vez, ya con la música presente
 
 
@@ -49,6 +49,27 @@ def cmd_hoja(video, salida, cada=3):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
                     f"fps=1/{cada},scale=384:-1,tile=5x5:padding=4", "-frames:v", "1", salida], check=True)
     print("hoja:", salida)
+
+
+def cmd_fotos(carpeta, salida):
+    """Junta los cuadros sueltos (render de revisión) en una hoja con el número de cuadro."""
+    from PIL import Image, ImageDraw
+    fotos = sorted(Path(carpeta).glob("*.jpg"))
+    if not fotos:
+        sys.exit("no hay cuadros")
+    w, h = 480, 270
+    cols = 4
+    filas = (len(fotos) + cols - 1) // cols
+    hoja = Image.new("RGB", (w * cols, h * filas), "black")
+    d = ImageDraw.Draw(hoja)
+    for i, ruta in enumerate(fotos):
+        im = Image.open(ruta).convert("RGB").resize((w, h))
+        x, y = (i % cols) * w, (i // cols) * h
+        hoja.paste(im, (x, y))
+        d.rectangle([x, y, x + 70, y + 22], fill="black")
+        d.text((x + 4, y + 4), ruta.stem.lstrip("0") or "0", fill="yellow")
+    hoja.save(salida, quality=88)
+    print("hoja de cuadros:", salida)
 
 
 def main():
@@ -63,6 +84,9 @@ def main():
     h.add_argument("video")
     h.add_argument("salida")
     h.add_argument("--cada", type=float, default=3)
+    fo = sub.add_parser("fotos")
+    fo.add_argument("carpeta")
+    fo.add_argument("salida")
     a = ap.parse_args()
 
     if a.cmd == "validar":
@@ -72,6 +96,8 @@ def main():
         datos.construir(carpeta_episodio(a.episodio), estimar=a.estimar)
     elif a.cmd == "preparar":
         cmd_preparar(carpeta_episodio(a.episodio))
+    elif a.cmd == "fotos":
+        cmd_fotos(a.carpeta, a.salida)
     elif a.cmd == "hoja":
         cmd_hoja(a.video, a.salida, a.cada)
 

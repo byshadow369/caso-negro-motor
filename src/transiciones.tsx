@@ -70,6 +70,55 @@ const Zoom: React.FC<Props> = ({children, presentationDirection, presentationPro
 	);
 };
 
+/** Cubo 3D: la escena gira como la cara de un cubo y entra la siguiente. */
+const Cubo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const sale = presentationDirection === 'exiting';
+	const ang = sale ? -90 * p : 90 * (1 - p);
+	const z = -540 * Math.sin(Math.PI * p);
+	return (
+		<AbsoluteFill style={{perspective: 1800, overflow: 'hidden', background: '#000'}}>
+			<AbsoluteFill
+				style={{
+					transformOrigin: sale ? '100% 50%' : '0% 50%',
+					transform: `translateZ(${z}px) rotateY(${ang}deg)`,
+					filter: `brightness(${1 - 0.6 * Math.abs(ang) / 90})`,
+					backfaceVisibility: 'hidden',
+				}}
+			>
+				{children}
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** Látigo: paneo rapidísimo con desenfoque de movimiento. */
+const Latigo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const sale = presentationDirection === 'exiting';
+	const curva = (x: number) => x * x * (3 - 2 * x);
+	const x = sale ? -curva(p) * 2200 : (1 - curva(p)) * 2200;
+	const borroso = Math.sin(Math.PI * p) * 28;
+	return (
+		<AbsoluteFill style={{transform: `translateX(${x}px) skewX(${(sale ? -1 : 1) * borroso * 0.3}deg)`, filter: `blur(${borroso}px)`}}>
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** Destello con zoom: la escena salta hacia la cámara en un fogonazo blanco. */
+const Destello: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const sale = presentationDirection === 'exiting';
+	if (sale) {
+		return <AbsoluteFill style={{transform: `scale(${1 + p * p * 0.5})`}}>{children}</AbsoluteFill>;
+	}
+	const blanco = p < 0.5 ? iv(p, [0.15, 0.5], [0, 1]) : iv(p, [0.5, 1], [1, 0]);
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{transform: `scale(${1.25 - 0.25 * iv(p, [0.5, 1], [0, 1])})`, opacity: p >= 0.5 ? 1 : 0}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{background: '#fff8e8', opacity: blanco}} />
+		</AbsoluteFill>
+	);
+};
+
 const propia = (component: React.FC<Props>): TransitionPresentation<Sin> => ({component, props: {}});
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -78,7 +127,13 @@ export const presentacion = (nombre: string, ancho: number, alto: number): Trans
 		case 'barrido':
 			return wipe({direction: 'from-left'});
 		case 'destello':
+			return propia(Destello);
+		case 'corteblanco':
 			return pushCut({flashColor: '#ffffff', flashOpacity: 0.85});
+		case 'cubo':
+			return propia(Cubo);
+		case 'latigo':
+			return propia(Latigo);
 		case 'tinta':
 			return propia(Tinta);
 		case 'glitch':

@@ -12,11 +12,16 @@ CACHE = RAIZ / ".cache"
 BLOQUES = {
     "FechaGrande", "MapaRuta", "Barco3D", "Archivo", "TarjetasFlotantes", "Contador",
     "FotoProfundidad", "Pizarra", "Documento", "Silueta", "Carpeta", "Rejilla3D",
+    "Ordenador3D", "PantallaAzul", "Titulo3D", "Ventanas", "Galeria", "MapaRed", "Personas", "LineaTiempo",
 }
-BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D"}
+BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D", "Ordenador3D", "Titulo3D", "MapaRed",
+              "LineaTiempo", "Galeria"}
+# Bloques que pueden durar más de 9 s
+BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
+                  "LineaTiempo", "Personas"}
 # Transición -> cuadros que dura (0 = corte seco)
 TRANSICIONES = {"corte": 0, "barrido": 14, "destello": 12, "tinta": 18, "glitch": 10,
-                "zoom": 14, "iris": 16, "empuje": 14, "fundido": 16}
+                "zoom": 14, "iris": 16, "empuje": 14, "fundido": 16, "cubo": 18, "latigo": 10}
 
 
 def carpeta_episodio(arg: str) -> Path:
