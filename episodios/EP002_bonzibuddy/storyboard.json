@@ -6,7 +6,7 @@
   "voz": {
     "motor": "gemini",
     "gemini": "Charon",
-    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo ágil y con tensión",
+    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo rápido y ágil, sin pausas largas, con tensión",
     "modelo": "es_MX-claude-high",
     "velocidad": 0.95,
     "grave": 0.95
@@ -31,7 +31,7 @@
   "planos": [
     {
       "id": "b01", "bloque": "Medio", "transicion": "sube",
-      "texto": "A finales de los noventa, millones de personas instalaron un nuevo amigo en su computadora. Hablaba, cantaba… y nunca dejaba de mirar.",
+      "texto": "A finales de los noventa, millones de personas instalaron un nuevo amigo. Hablaba, cantaba… y nunca dejaba de mirar.",
       "params": { "video": "teclado" },
       "claves": [{ "texto": "nunca dejaba de mirar", "en": "nunca", "rojo": ["mirar"] }]
     },
@@ -62,7 +62,7 @@
     },
     {
       "id": "b05", "bloque": "Notas", "transicion": "sube",
-      "texto": "Contaba chistes, cantaba canciones, leía tus correos en voz alta y buscaba ofertas por ti. Y lo mejor: era gratis.",
+      "texto": "Contaba chistes, cantaba canciones, leía tus correos en voz alta y buscaba ofertas por ti. Y era gratis.",
       "params": {
         "estilo": "postit",
         "notas": [
@@ -101,13 +101,13 @@
     },
     {
       "id": "b10", "bloque": "Medio", "transicion": "derecha",
-      "texto": "En dos mil cuatro, la Comisión Federal de Comercio lo multó: miles de niños se habían registrado sin permiso de sus padres.",
+      "texto": "En dos mil cuatro, la Comisión Federal de Comercio lo multó: miles de niños se registraban sin permiso de sus padres.",
       "params": { "img": "ftc", "formato": "3:2" },
       "claves": [{ "texto": "sin permiso de sus padres", "en": "sin", "rojo": ["padres"] }]
     },
     {
       "id": "b11", "bloque": "Carpeta", "transicion": "corte",
-      "texto": "Poco después, el gorila morado desapareció. Hoy lo recuerdan como el amigo más simpático… y uno de los mayores engaños de internet.",
+      "texto": "Poco después, el gorila desapareció. Hoy lo recuerdan como uno de los mayores engaños de internet.",
       "params": { "img": "crt_casa", "estado": "CASO CERRADO" }
     }
   ]

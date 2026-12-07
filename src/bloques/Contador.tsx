@@ -47,12 +47,14 @@ const Ventanita: React.FC = () => (
 const Odometro: React.FC<{valor: number; final: number; golpe: number; velocidad: number}> = ({valor, final, golpe, velocidad}) => {
 	const texto = miles(final);
 	const digitos = texto.replace(/\./g, '').length;
-	let resto = valor;
+	// Como un odómetro real: cada dígito queda en un número entero y solo gira cuando el de su
+	// derecha pasa de 9 a 0 (antes usaba valor/pot y el 37 se quedaba en «3,7» = medio 4).
 	const cifras: number[] = [];
 	for (let k = 0; k < digitos; k++) {
 		const pot = 10 ** (digitos - 1 - k);
-		cifras.push(resto / pot);
-		resto = resto % pot;
+		const base = Math.floor(valor / pot);
+		const giro = pot === 1 ? valor - Math.floor(valor) : Math.min(1, Math.max(0, (valor % pot) - (pot - 1)));
+		cifras.push(base + giro);
 	}
 	let d = 0;
 	const ALTO = 300;
