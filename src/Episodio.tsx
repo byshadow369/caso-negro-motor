@@ -23,6 +23,9 @@ import {LineaTiempo} from './bloques/LineaTiempo';
 import {Recorte} from './bloques/Recorte';
 import {Notas} from './bloques/Notas';
 import {Medio} from './bloques/Medio';
+import {Personaje} from './bloques/Personaje';
+import {Navegador} from './bloques/Navegador';
+import {Anios} from './bloques/Anios';
 import {Losa, medida, useFlota} from './comun/Losa';
 import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
@@ -56,6 +59,9 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Recorte,
 	Notas,
 	Medio,
+	Personaje,
+	Navegador,
+	Anios,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -84,7 +90,7 @@ const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.Reac
 
 /** Bloques que se dibujan sobre el estudio gris común (sin fondo propio): así, al cambiar de plano,
  *  solo se mueven las tarjetas y el fondo queda quieto, como en la referencia. */
-const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta', 'Recorte', 'Notas', 'Medio']);
+const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta', 'Recorte', 'Notas', 'Medio', 'Personaje', 'Navegador', 'Anios']);
 
 /** Bloques que se dibujan a pantalla completa por dentro (mapas, pizarra, 3D, foto 2.5D…). Pueden
  *  ir dentro de una tarjeta (Losa) que flota en el estudio gris o a pantalla completa: lo decide

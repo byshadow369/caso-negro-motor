@@ -2,6 +2,7 @@
 PNG con transparencia se conservan; "recorte": true quita el fondo (rembg); "video" baja solo un trozo.
 Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo dice."""
 import io
+from pathlib import Path
 import json
 import re
 import time
@@ -131,6 +132,50 @@ def _recortar_video(url: str, salida, desde: float, dura: float) -> float:
 
 _SESION_REMBG = None
 
+# ---------- material de USO JUSTO (comentario/crítica): capturas de época, el personaje original ----------
+# Solo con "usoJusto": true en el recurso. Se baja en la nube al renderizar (nunca se sube al repo)
+# y queda en creditos.json como «Uso justo». Usarlo poco, corto y siempre con la voz comentando.
+
+CLIPPY = "https://raw.githubusercontent.com/smore-inc/clippy.js/master/agents/{}/{}"
+
+
+def _chrome():
+    import glob
+    import shutil
+    from comun import RAIZ
+    for n in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        if shutil.which(n):
+            return shutil.which(n)
+    hall = glob.glob(str(RAIZ / "node_modules" / ".remotion" / "**" / "chrome-headless-shell*"), recursive=True)
+    hall = [h for h in hall if Path(h).is_file()]
+    if hall:
+        return hall[0]
+    raise SystemExit("No hay navegador para capturar páginas (instala google-chrome)")
+
+
+def _captura_web(r, salida):
+    """Captura de una página antigua desde Wayback Machine (sin la barra de Wayback: modo if_)."""
+    import subprocess
+    fecha = r.get("fecha", "2001")
+    url = f"https://web.archive.org/web/{fecha}if_/{r['web']}"
+    ancho, alto = r.get("ancho", 1024), r.get("alto", 768)
+    subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
+                    f"--window-size={ancho},{alto}", "--virtual-time-budget=20000",
+                    f"--screenshot={salida}", url], check=True, timeout=180, capture_output=True)
+    return url
+
+
+def _agente(nombre, dest):
+    """Sprites originales de un personaje de Microsoft Agent (mapa + animaciones) vía clippy.js."""
+    import json as _json
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{nombre}.png").write_bytes(_get(CLIPPY.format(nombre, "map.png")))
+    js = _get(CLIPPY.format(nombre, "agent.js")).decode("utf-8")
+    datos = _json.loads(js[js.index("{"):js.rindex("}") + 1])
+    (dest / f"{nombre}.json").write_text(_json.dumps({"framesize": datos["framesize"], "animations": datos["animations"]}), encoding="utf-8")
+    return datos["framesize"]
+
+
 
 def _quitar_fondo(img):
     """Recorte sin fondo (rembg, modelo isnet-general-use, MIT/Apache). Devuelve RGBA."""
@@ -159,6 +204,37 @@ def descargar(ep_dir):
     dest.mkdir(parents=True, exist_ok=True)
     meta, creditos = {}, []
     for clave, r in sb.get("recursos", {}).items():
+        if any(k in r for k in ("web", "agente", "url")):
+            if not r.get("usoJusto"):
+                raise SystemExit(f"{clave}: material con derechos; marca \"usoJusto\": true si es comentario y va corto")
+            if "web" in r:
+                png = dest / f"{clave}.png"
+                fuente = _captura_web(r, png)
+                img = Image.open(png).convert("RGB")
+                img.save(dest / f"{clave}.jpg", quality=92)
+                png.unlink()
+                meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg"}
+                archivo = r["web"]
+            elif "agente" in r:
+                w, h = _agente(r["agente"], PUBLIC_EP / "agente")
+                meta[clave] = {"w": w, "h": h, "ext": "png", "agente": r["agente"]}
+                fuente = "https://github.com/smore-inc/clippy.js"
+                archivo = f"{r['agente']} (Microsoft Agent)"
+            else:
+                img = Image.open(io.BytesIO(_get(r["url"])))
+                alfa = "A" in img.convert("RGBA").getbands() and img.mode in ("RGBA", "LA", "P")
+                if r.get("recorte"):
+                    img, alfa = _quitar_fondo(img.convert("RGB")), True
+                img = img.convert("RGBA" if alfa else "RGB")
+                ext = "png" if alfa else "jpg"
+                img.save(dest / f"{clave}.{ext}", **({} if alfa else {"quality": 92}))
+                meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
+                fuente = archivo = r["url"]
+            creditos.append({"recurso": clave, "archivo": archivo, "autor": r.get("autor", "Sus dueños"),
+                             "licencia": "Uso justo (comentario y crítica)", "fuente": fuente})
+            print(f"uso justo {clave}: {meta[clave]['w']}x{meta[clave]['h']}")
+            time.sleep(1.5)
+            continue
         if "video" in r:
             info = _video_commons(r["video"])
             archivo = r["video"]

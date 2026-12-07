@@ -318,3 +318,52 @@ def efectos():
     rele = np.sin(_barrido(160, 60, 1.0, 0.3)) * _env(t, 0.001, 25)
     _guardar("apagado.wav", *_reverb(whine + rele, 0.7, 0.2, 10))
     print("efectos: ok")
+
+
+# ---------- música real con licencia (Kevin MacLeod, incompetech.com, CC BY 4.0) ----------
+
+INCOMPETECH = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/{}.mp3"
+
+
+def musica_pista(segundos, pistas, ep_dir):
+    """Baja una o varias pistas de incompetech (CC BY 4.0, se acredita), las encadena con fundido,
+    las repite si hace falta y deja ep/sonido/musica.wav del largo del episodio.
+    La música sintetizada con código sonaba «rancia»: para episodios nuevos usar esto."""
+    import json
+    import subprocess
+    import urllib.parse
+    import urllib.request
+
+    if isinstance(pistas, str):
+        pistas = [pistas]
+    dest = PUBLIC_EP / "sonido"
+    dest.mkdir(parents=True, exist_ok=True)
+    entradas = []
+    for k, nombre in enumerate(pistas):
+        mp3 = dest / f"pista{k}.mp3"
+        url = INCOMPETECH.format(urllib.parse.quote(nombre))
+        req = urllib.request.Request(url, headers={"User-Agent": "caso-negro-motor/0.2 (https://github.com/byshadow369/caso-negro-motor)"})
+        mp3.write_bytes(urllib.request.urlopen(req, timeout=120).read())
+        entradas += ["-stream_loop", "-1" if k == len(pistas) - 1 else "0", "-i", str(mp3)]
+    n = len(pistas)
+    # encadenar con fundido cruzado de 3 s; la última se repite hasta cubrir el episodio
+    if n == 1:
+        filtro = "[0:a]anull[m]"
+    else:
+        filtro, prev = "", "[0:a]"
+        for k in range(1, n):
+            filtro += f"{prev}[{k}:a]acrossfade=d=3[x{k}];"
+            prev = f"[x{k}]"
+        filtro += f"{prev}anull[m]"
+    filtro += f";[m]atrim=0:{segundos:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, segundos - 3):.2f}:d=3,loudnorm=I=-20:TP=-2[o]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *entradas, "-filter_complex", filtro, "-map", "[o]",
+                    "-ar", str(SR), "-ac", "2", str(dest / "musica.wav")], check=True)
+    for k in range(n):
+        (dest / f"pista{k}.mp3").unlink()
+    f_cred = ep_dir / "creditos.json"
+    creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
+    for nombre in pistas:
+        creditos.append({"recurso": "musica", "archivo": f"{nombre} (incompetech.com)", "autor": "Kevin MacLeod",
+                         "licencia": "CC BY 4.0", "fuente": "https://incompetech.com"})
+    f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"música: {', '.join(pistas)} (Kevin MacLeod, CC BY 4.0) · {segundos:.1f} s")

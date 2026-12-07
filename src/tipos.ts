@@ -34,6 +34,8 @@ export type Recurso = {
 	dur?: number;
 	/** PNG con transparencia (recorte sin fondo) */
 	alfa?: boolean;
+	/** personaje animado: ruta base de sus sprites (ep/agente/Nombre → .png y .json) */
+	agente?: string;
 };
 
 export type Subtitulo = {frame: number; hasta: number; palabras: {t: string; f: number}[]};

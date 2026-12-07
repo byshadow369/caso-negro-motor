@@ -6,12 +6,12 @@
   "voz": {
     "motor": "gemini",
     "gemini": "Charon",
-    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo rápido y ágil, sin pausas largas, con tensión",
+    "estilo": "narrador de documental de misterio en español latino neutro, como un buen canal de YouTube: voz grave y cercana, contando un secreto; ritmo ágil, con pausas cortas y dramáticas antes de las revelaciones; un toque de ironía en las partes del gorila simpático",
     "modelo": "es_MX-claude-high",
     "velocidad": 0.95,
     "grave": 0.95
   },
-  "musica": { "estilo": "digital" },
+  "musica": { "pista": ["Investigations"] },
   "subtitulos": false,
   "fuentes": [
     "https://www.ftc.gov/news-events/news/press-releases/2004/02/ugm-and-bonzi-software-pay-total-400000-settle-ftcs-first-copparelated-cases-involving-software",
@@ -21,94 +21,96 @@
     "https://en.wikipedia.org/wiki/BonziBuddy"
   ],
   "recursos": {
-    "teclado": { "video": "Speed typing with dvorak.webm", "desde": 5, "dura": 10 },
-    "gorila": { "commons": "Silverback Gorilla 02.jpg", "recorte": true },
+    "bonzi": { "agente": "Bonzi", "usoJusto": true, "autor": "Bonzi Software" },
+    "webhome": { "web": "http://bonzi.com/", "fecha": "20000510073809", "alto": 1100, "usoJusto": true, "autor": "Bonzi Software (Wayback Machine)" },
+    "webchistes": { "web": "http://www.bonzi.com/bonzibuddy/bb2jokeaddonmain.asp", "fecha": "20000302055221", "alto": 1100, "usoJusto": true, "autor": "Bonzi Software (Wayback Machine)" },
     "mazo": { "commons": "Legal Gavel (27571702173).jpg", "recorte": true },
-    "ftc": { "commons": "Federal Trade Commission Building.jpg" },
-    "crt_casa": { "openverse": "983c152d-9785-4a2b-8de6-815486960f16" },
-    "ciber": { "openverse": "ae9c740f-8d12-4172-a2b8-b6e1dc92b8d8" }
+    "ftc": { "commons": "Federal Trade Commission Building.jpg" }
   },
   "planos": [
     {
-      "id": "b01", "bloque": "Medio", "transicion": "sube",
-      "texto": "A finales de los noventa, millones de personas instalaron un nuevo amigo en su computadora. Hablaba, cantaba, contaba chistes… y nunca dejaba de mirar.",
-      "params": { "video": "teclado" },
-      "claves": [{ "texto": "nunca dejaba de mirar", "en": "nunca", "rojo": ["mirar"] }]
+      "id": "b01", "bloque": "Anios", "transicion": "sube",
+      "texto": "Mil novecientos noventa y nueve. Dos mil. Dos mil cuatro.",
+      "params": { "anios": [{ "t": "1999", "en": "Mil" }, { "t": "2000", "en": "Dos" }, { "t": "2004", "en": "cuatro" }] }
     },
     {
-      "id": "b02", "bloque": "Titulo3D", "transicion": "derecha",
-      "texto": "Esta es la historia de BonziBuddy.",
-      "duracionMin": 3.2,
-      "params": { "titulo": "BONZIBUDDY", "sub": "EL MAYOR ENGAÑO DE INTERNET" }
-    },
-    {
-      "id": "b03", "bloque": "Recorte", "transicion": "baja",
-      "texto": "Un gorila morado que vivía en tu escritorio y prometía ayudarte a navegar por internet.",
+      "id": "b02", "bloque": "Personaje", "transicion": "derecha",
+      "texto": "Durante cinco años, algo vivió dentro de millones de computadoras. Algo que hablaba, que cantaba… y que sonreía todo el tiempo: un gorila morado.",
       "params": {
-        "items": [{ "img": "gorila", "en": "gorila", "x": -360, "y": 60, "alto": 860, "z": 60, "tinte": "morado" }],
-        "fondo": { "img": "crt_casa", "x": 300, "y": -70 }
-      },
-      "claves": [{ "texto": "un gorila morado", "en": "gorila", "rojo": ["morado"], "pos": "derecha" }]
-    },
-    {
-      "id": "b04", "bloque": "LineaTiempo", "transicion": "izquierda",
-      "texto": "Bonzi Software lo lanzó en mil novecientos noventa y nueve con un loro. Un año después, el loro se volvió gorila.",
-      "params": {
-        "hitos": [
-          { "anio": "1999", "t": "BONZI SOFTWARE", "d": "Lanza su asistente con un loro", "en": "lanzó" },
-          { "anio": "2000", "t": "EL GORILA MORADO", "d": "Reemplaza al loro", "en": "después" }
-        ]
+        "agente": "bonzi", "silueta": true, "revelarEn": "gorila",
+        "acciones": [{ "anim": "Show" }, { "anim": "Idle1_1", "en": "hablaba" }, { "anim": "Pleased", "en": "gorila" }]
       }
     },
     {
-      "id": "b05", "bloque": "Notas", "transicion": "sube",
-      "texto": "Contaba chistes, cantaba canciones, leía tus correos en voz alta y buscaba ofertas por ti. Y lo mejor: era gratis.",
+      "id": "b03", "bloque": "Navegador", "transicion": "izquierda",
+      "texto": "Te llamaba por tu nombre, te contaba chistes, te leía los correos y prometía ser tu mejor amigo en internet.",
       "params": {
-        "estilo": "postit",
-        "notas": [
-          { "texto": "Chistes y canciones", "en": "chistes", "color": "amarillo" },
-          { "texto": "Leía tus correos", "en": "leía", "color": "celeste" },
-          { "texto": "Buscaba ofertas", "en": "buscaba", "color": "rosa" }
-        ]
-      },
-      "claves": [{ "texto": "era gratis", "en": "era", "rojo": ["gratis"] }]
-    },
-    {
-      "id": "b06", "bloque": "MapaRed", "transicion": "derecha",
-      "texto": "Pero nada es gratis en internet. Mientras te hacía reír, por detrás recopilaba tu nombre, tu correo, tu edad y lo que hacías en la red.",
-      "params": {
-        "etiquetas": [{ "t": "NOMBRE", "en": "nombre" }, { "t": "CORREO", "en": "correo" }, { "t": "EDAD", "en": "edad" }]
+        "img": "webchistes", "url": "http://www.bonzi.com/bonzibuddy/bb2jokeaddonmain.asp", "titulo": "BonziBUDDY - 250 Joke Add-Ons - Microsoft Internet Explorer",
+        "scrollDesde": 0.15, "scroll": 0.45, "agente": "bonzi",
+        "acciones": [{ "anim": "Wave" }, { "anim": "Explain", "en": "chistes" }, { "anim": "Congratulate", "en": "mejor" }]
       }
     },
     {
-      "id": "b07", "bloque": "Contador", "transicion": "baja",
-      "texto": "Treinta y siete millones de anuncios en una sola semana de dos mil uno. Así llenaba la red de publicidad.",
-      "params": { "numero": 37, "sufijo": " M", "etiqueta": "ANUNCIOS EN UNA SEMANA", "icono": "ventana", "iconos": 20, "en": "Treinta" }
-    },
-    {
-      "id": "b08", "bloque": "Medio", "transicion": "izquierda",
-      "texto": "Muchos imitaban un aviso de Windows: tu computadora está transmitiendo tu dirección IP. Era falso, pero funcionaba.",
-      "params": { "img": "ciber" },
-      "claves": [{ "texto": "tu computadora está transmitiendo tu IP", "en": "tu", "rojo": ["IP"] }]
-    },
-    {
-      "id": "b09", "bloque": "Recorte", "transicion": "sube",
-      "texto": "En dos mil dos llegó una demanda colectiva por publicidad engañosa. Bonzi tuvo que marcar sus anuncios como lo que eran: anuncios.",
+      "id": "b04", "bloque": "Personaje", "transicion": "baja",
+      "texto": "Se llamaba BonziBuddy. Millones de personas lo instalaron gratis… sin saber que no era su amigo.",
       "params": {
-        "items": [{ "img": "mazo", "en": "demanda", "x": 0, "y": 20, "alto": 520, "giro": -8 }]
+        "agente": "bonzi", "rotulo": "BonziBuddy", "escala": 3.9, "desintegrarEn": "amigo",
+        "acciones": [{ "anim": "Search", "repetir": true }]
       },
+      "claves": [{ "texto": "no era su amigo", "en": "no", "rojo": ["amigo"], "hastaFin": true }]
+    },
+    {
+      "id": "b05", "bloque": "Navegador", "transicion": "derecha",
+      "texto": "Bastaba con entrar a su página y hacer clic en descargar. Desde ese momento, el gorila empezaba a trabajar para otros.",
+      "params": {
+        "img": "webhome", "url": "http://www.bonzi.com/", "titulo": "BONZI Software - Leader in Online Internet Utilities - Microsoft Internet Explorer",
+        "scroll": 0.15, "dialogoEn": "descargar", "archivo": "BonziBUDDY.exe", "giro": 12
+      },
+      "claves": [{ "texto": "trabajar para otros", "en": "trabajar", "rojo": ["otros"] }]
+    },
+    {
+      "id": "b06", "bloque": "MapaRed", "transicion": "sube",
+      "texto": "Guardaba tu nombre, tu correo, tu edad y las páginas que visitabas. Y cambiaba la página de inicio de tu navegador sin pedir permiso.",
+      "params": {
+        "etiquetas": [{ "t": "NOMBRE", "en": "nombre" }, { "t": "CORREO", "en": "correo" }, { "t": "EDAD", "en": "edad" }, { "t": "PÁGINAS", "en": "páginas" }],
+        "tarjeta": false
+      }
+    },
+    {
+      "id": "b07", "bloque": "Navegador", "transicion": "izquierda",
+      "texto": "Sus anuncios imitaban avisos de Windows: tu computadora está transmitiendo tu dirección IP. Era mentira… pero funcionaba.",
+      "params": {
+        "img": "webhome", "url": "http://www.bonzi.com/", "titulo": "BONZI Software - Internet ALERT '99 - Microsoft Internet Explorer", "scrollDesde": 0.62, "scroll": 0.8,
+        "alerta": "Your computer is broadcasting an Internet IP address. Click OK to protect your PC.", "alertaEn": "computadora", "giro": -10
+      },
+      "claves": [{ "texto": "era mentira", "en": "mentira", "rojo": ["mentira"] }]
+    },
+    {
+      "id": "b08", "bloque": "Contador", "transicion": "baja",
+      "texto": "Treinta y siete millones de anuncios en una sola semana.",
+      "params": { "numero": 37, "sufijo": " M", "etiqueta": "ANUNCIOS EN UNA SEMANA · 2001", "icono": "ventana", "iconos": 20, "en": "Treinta" }
+    },
+    {
+      "id": "b09", "bloque": "Recorte", "transicion": "derecha",
+      "texto": "En dos mil dos llegó la primera demanda por publicidad engañosa.",
+      "params": { "items": [{ "img": "mazo", "en": "demanda", "x": 0, "y": 20, "alto": 520, "giro": -8 }] },
       "claves": [{ "texto": "publicidad engañosa", "en": "publicidad", "rojo": ["engañosa"] }]
     },
     {
-      "id": "b10", "bloque": "Medio", "transicion": "derecha",
-      "texto": "En dos mil cuatro, la Comisión Federal de Comercio lo multó con setenta y cinco mil dólares: miles de niños se registraban sin permiso de sus padres.",
-      "params": { "img": "ftc", "formato": "3:2" },
-      "claves": [{ "texto": "sin permiso de sus padres", "en": "sin", "rojo": ["padres"] }]
+      "id": "b10", "bloque": "Medio", "transicion": "sube",
+      "texto": "Y en dos mil cuatro, la Comisión Federal de Comercio lo multó con setenta y cinco mil dólares: había reunido datos de miles de niños sin permiso de sus padres.",
+      "params": { "img": "ftc", "tarjeta": false },
+      "claves": [{ "texto": "datos de miles de niños", "en": "datos", "rojo": ["niños"] }]
     },
     {
-      "id": "b11", "bloque": "Carpeta", "transicion": "corte",
-      "texto": "Poco después, el gorila desapareció. Hoy lo recuerdan como el amigo más simpático… y uno de los mayores engaños de internet.",
-      "params": { "img": "crt_casa", "estado": "CASO CERRADO" }
+      "id": "b11", "bloque": "Personaje", "transicion": "corte",
+      "texto": "Ese mismo año, el gorila se despidió para siempre. Pero internet nunca olvidó al amigo que nos espiaba.",
+      "duracionMin": 6,
+      "params": {
+        "agente": "bonzi", "escala": 4,
+        "acciones": [{ "anim": "Wave" }, { "anim": "Hide", "en": "Pero" }]
+      },
+      "claves": [{ "texto": "el amigo que nos espiaba", "en": "amigo", "rojo": ["espiaba"], "hastaFin": true }]
     }
   ]
 }

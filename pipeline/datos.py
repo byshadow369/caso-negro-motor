@@ -112,6 +112,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             "video": f"ep/vid/{k}.mp4" if m and m.get("video") else None,
             "dur": (m or {}).get("dur", 0),
             "alfa": ext == "png",
+            # personaje animado (sprites de Microsoft Agent): mapa + animaciones
+            **({"agente": f"ep/agente/{m['agente']}"} if m and m.get("agente") else {}),
         }
 
     planos, voces, sfx, ducking, subs = [], [], [], [], []
@@ -306,6 +308,34 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 items.append(dict(it, enFrame=fr))
                 S("aire", inicio + fr - 6, 0.16)
             prm["items"] = items
+        elif b == "Personaje":
+            prm["acciones"] = [dict(a, enFrame=ancla(a["en"]) if a.get("en") else s2f(a.get("t", 0)))
+                               for a in prm.get("acciones", [])]
+            if prm.get("revelarEn"):
+                prm["revelarFrame"] = ancla(prm["revelarEn"])
+                S("boom", inicio + prm["revelarFrame"], 0.4)
+                S("subida", inicio + prm["revelarFrame"] - s2f(0.8), 0.14)
+            if prm.get("desintegrarEn"):
+                prm["desintegrarFrame"] = ancla(prm["desintegrarEn"])
+                S("boom", inicio + prm["desintegrarFrame"], 0.5)
+                S("aire", inicio + prm["desintegrarFrame"], 0.35)
+        elif b == "Navegador":
+            prm["acciones"] = [dict(a, enFrame=ancla(a["en"]) if a.get("en") else s2f(a.get("t", 0)))
+                               for a in prm.get("acciones", [])]
+            if prm.get("dialogoEn"):
+                prm["dialogoFrame"] = ancla(prm["dialogoEn"])
+                S("pop", inicio + prm["dialogoFrame"], 0.22)
+                S("clic", inicio + prm["dialogoFrame"] + 30, 0.4)
+            if prm.get("alertaEn"):
+                prm["alertaFrame"] = ancla(prm["alertaEn"])
+                S("error", inicio + prm["alertaFrame"], 0.35)
+        elif b == "Anios":
+            anios = []
+            for k, a in enumerate(prm.get("anios", [])):
+                fr = ancla(a["en"]) if a.get("en") else s2f(0.2 + 0.9 * k)
+                anios.append(dict(a, enFrame=fr))
+                S("golpe_suave", inicio + fr, 0.22 + 0.06 * k)
+            prm["anios"] = anios
         elif b == "Notas":
             notas = []
             for k, nt in enumerate(prm.get("notas", [])):

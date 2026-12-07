@@ -39,7 +39,11 @@ def cmd_preparar(ep):
     texturas.generar()
     sonido.efectos()
     d = datos.construir(ep)
-    sonido.musica(d["total"] / d["fps"] + 1, leer_storyboard(ep).get("musica", {}).get("estilo", "tension"))
+    mus = leer_storyboard(ep).get("musica", {})
+    if mus.get("pista"):
+        sonido.musica_pista(d["total"] / d["fps"] + 1, mus["pista"], ep)
+    else:
+        sonido.musica(d["total"] / d["fps"] + 1, mus.get("estilo", "tension"))
     datos.construir(ep)  # otra vez, ya con la música presente
 
 

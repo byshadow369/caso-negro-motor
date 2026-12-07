@@ -23,8 +23,10 @@ def validar(sb: dict) -> list[str]:
     for k, r in recursos.items():
         if "video" in r and not (0 < r.get("dura", 8) <= 20):
             err.append(f"recurso {k}: 'dura' del video entre 1 y 20 s")
-        if not any(x in r for x in ("commons", "openverse", "video")):
-            err.append(f"recurso {k}: falta 'commons', 'openverse' o 'video'")
+        if not any(x in r for x in ("commons", "openverse", "video", "web", "agente", "url")):
+            err.append(f"recurso {k}: falta 'commons', 'openverse', 'video', 'web', 'agente' o 'url'")
+        if any(x in r for x in ("web", "agente", "url")) and not r.get("usoJusto"):
+            err.append(f"recurso {k}: material con derechos; pon \"usoJusto\": true (solo comentario, corto)")
 
     t = 0.0
     ultimo_3d = 0.0
@@ -50,7 +52,7 @@ def validar(sb: dict) -> list[str]:
         prm = p.get("params", {})
         refs = ([prm.get("img"), prm.get("video"), (prm["fondo"].get("img") if isinstance(prm.get("fondo"), dict) else None)] + list(prm.get("imgs", []))
                 + [f.get("img") for f in prm.get("fotos", [])] + [g.get("img") for g in prm.get("personas", [])]
-                + [it.get("img") for it in prm.get("items", [])])
+                + [it.get("img") for it in prm.get("items", [])] + [prm.get("agente")])
         for campo in ("marco", "formato"):
             if prm.get(campo) and prm[campo] not in FORMATOS:
                 err.append(f"{pid}: {campo} '{prm[campo]}' no vale; usa {', '.join(sorted(FORMATOS))}")
@@ -66,6 +68,11 @@ def validar(sb: dict) -> list[str]:
                 nom = rr.get("commons", "") or rr.get("openverse", "")
                 if rr and not rr.get("recorte") and not nom.lower().endswith(".png"):
                     err.append(f"{pid}: '{it.get('img')}' no es PNG; pon \"recorte\": true en el recurso para quitarle el fondo")
+        for campo in ("revelarEn", "desintegrarEn", "dialogoEn", "alertaEn"):
+            if prm.get(campo) and buscar_ancla(texto, prm[campo]) < 0:
+                err.append(f"{pid}: {campo}='{prm[campo]}' no está en el texto")
+        if b in ("Personaje",) and "agente" not in recursos.get(prm.get("agente"), {}):
+            err.append(f"{pid}: Personaje necesita 'agente' = un recurso con \"agente\": \"Bonzi\"")
         if b == "Notas" and not prm.get("notas"):
             err.append(f"{pid}: Notas necesita 'notas'")
         if "tarjeta" in prm and not isinstance(prm["tarjeta"], bool):
@@ -73,7 +80,7 @@ def validar(sb: dict) -> list[str]:
         for r in refs:
             if r and r not in recursos:
                 err.append(f"{pid}: usa el recurso '{r}', que no está en 'recursos'")
-        for lista in ("fotos", "personas", "hitos", "etiquetas", "items", "notas"):
+        for lista in ("fotos", "personas", "hitos", "etiquetas", "items", "notas", "acciones", "anios"):
             for f in prm.get(lista, []):
                 if f.get("en") and buscar_ancla(texto, f["en"]) < 0:
                     err.append(f"{pid}: {lista} con en='{f['en']}', que no está en el texto")
