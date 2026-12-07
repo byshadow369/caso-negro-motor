@@ -66,7 +66,7 @@ export const Personas: React.FC<BloqueProps> = ({p, ep}) => {
 						width: 0,
 						height: 0,
 						transformStyle: 'preserve-3d',
-						transform: `translateX(${-enfoqueX * golpe * 0.6}px) scale(${1 + golpe * 0.22 + iv(f, [0, dur], [0, 0.05])}) translateY(-30px)`,
+						transform: `translateX(${-enfoqueX * golpe * 0.6}px) scale(${1 + golpe * 0.22 + iv(f, [0, dur], [0, 0.05])}) translateY(-95px)`,
 					}}
 				>
 					{gente.map((g, i) => {
@@ -93,7 +93,7 @@ export const Personas: React.FC<BloqueProps> = ({p, ep}) => {
 									<div style={{position: 'absolute', left: 16, top: 14, fontFamily: F.mono, fontSize: 22, color: C.cian, letterSpacing: 2}}>ID: DESCONOCIDO</div>
 									<div style={{position: 'absolute', inset: 0, background: '#fff', opacity: iv(f, [g.enFrame - 3, g.enFrame, g.enFrame + 8], [0, 0.9, 0])}} />
 								</div>
-								<div style={{marginTop: 22, fontFamily: F.impacto, fontSize: 58, letterSpacing: 3, color: C.hueso, textAlign: 'center'}}>{g.pie.slice(0, letras)}</div>
+								<div style={{marginTop: 16, fontFamily: F.impacto, fontSize: 50, letterSpacing: 3, color: C.hueso, textAlign: 'center'}}>{g.pie.slice(0, letras)}</div>
 								<div style={{margin: '8px auto 0', height: 5, width: iv(f, [g.enFrame + 4, g.enFrame + 16], [0, PW * 0.6]), background: C.ambar}} />
 							</div>
 						);

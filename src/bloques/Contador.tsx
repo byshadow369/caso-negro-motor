@@ -41,8 +41,8 @@ const Ventanita: React.FC = () => (
 	</svg>
 );
 
-/** Odómetro: cada dígito es una cinta 3D que gira hasta su número. */
-const Odometro: React.FC<{valor: number; final: number; golpe: number}> = ({valor, final, golpe}) => {
+/** Odómetro: cada dígito es una cinta que rueda (con desenfoque de movimiento) hasta su número. */
+const Odometro: React.FC<{valor: number; final: number; golpe: number; velocidad: number}> = ({valor, final, golpe, velocidad}) => {
 	const texto = miles(final);
 	const digitos = texto.replace(/\./g, '').length;
 	let resto = valor;
@@ -53,8 +53,9 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number}> = ({valo
 		resto = resto % pot;
 	}
 	let d = 0;
+	const ALTO = 300;
 	return (
-		<div style={{display: 'flex', perspective: 900, transform: `scale(${1 + golpe})`}}>
+		<div style={{display: 'flex', transform: `scale(${1 + golpe}) perspective(900px) rotateX(8deg)`}}>
 			{Array.from(texto).map((ch, i) => {
 				if (ch === '.') {
 					return (
@@ -64,18 +65,15 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number}> = ({valo
 					);
 				}
 				const v = cifras[d++] % 10;
-				const giro = v * 36;
+				const desenfoque = Math.min(10, velocidad * (d === 1 ? 0.3 : 3));
 				return (
-					<div key={i} style={{position: 'relative', width: 150, height: 300, transformStyle: 'preserve-3d'}}>
-						{new Array(10).fill(0).map((_, n) => {
-							const ang = n * 36 - giro;
-							const vis = Math.cos((ang * Math.PI) / 180);
-							return (
+					<div key={i} style={{position: 'relative', width: 160, height: ALTO, overflow: 'hidden'}}>
+						<div style={{position: 'absolute', left: 0, right: 0, top: -v * ALTO, filter: `blur(${desenfoque}px)`}}>
+							{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n, k) => (
 								<div
-									key={n}
+									key={k}
 									style={{
-										position: 'absolute',
-										inset: 0,
+										height: ALTO,
 										display: 'flex',
 										alignItems: 'center',
 										justifyContent: 'center',
@@ -84,15 +82,13 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number}> = ({valo
 										lineHeight: 1,
 										color: C.ambar,
 										textShadow: brillo('rgba(255,176,0,0.4)', 30),
-										transform: `rotateX(${-ang}deg) translateZ(230px)`,
-										backfaceVisibility: 'hidden',
-										opacity: Math.max(0, vis) ** 2,
 									}}
 								>
 									{n}
 								</div>
-							);
-						})}
+							))}
+						</div>
+						<div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,14,18,0.85) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(10,14,18,0.85) 100%)'}} />
 					</div>
 				);
 			})}
@@ -118,7 +114,7 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
 					<div style={{display: 'flex', alignItems: 'center'}}>
 						{prefijo && <span style={{fontFamily: F.titulo, fontSize: 220, color: C.hueso, marginRight: 14}}>{prefijo}</span>}
-						<Odometro valor={numero * prog} final={numero} golpe={golpe} />
+						<Odometro valor={numero * prog} final={numero} golpe={golpe} velocidad={f >= enFrame && f < enFrame + 34 ? (1 - prog) * 4 : 0} />
 						{sufijo && (
 							<span style={{fontFamily: F.titulo, fontSize: 220, color: C.hueso, marginLeft: 14, opacity: iv(f, [enFrame + 20, enFrame + 34], [0, 1])}}>
 								{sufijo}

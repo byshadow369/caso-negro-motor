@@ -20,7 +20,7 @@ export const PantallaAzul: React.FC<BloqueProps> = ({p}) => {
 				style={{
 					background: '#0000aa',
 					transform: `scale(${zoom}) translateX(${dx}px)`,
-					transformOrigin: '30% 22%',
+					transformOrigin: '4% 24%',
 					filter: `brightness(${parpadeo}) contrast(1.1)`,
 					padding: '70px 64px',
 				}}

@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "EP001_youareanidiot",
   "caso": "You Are an Idiot",
   "expediente": "002",
@@ -10,9 +10,9 @@
   "voz": {
     "motor": "gemini",
     "gemini": "Charon",
-    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo ágil y con tensión",
+    "estilo": "narrador de documental de misterio en espaÃ±ol latino neutro; voz grave, segura e intrigante; ritmo Ã¡gil y con tensiÃ³n",
     "modelo": "es_MX-claude-high",
-    "velocidad": 1.0,
+    "velocidad": 0.9,
     "grave": 0.95
   },
   "vocesExtra": {
@@ -129,7 +129,7 @@
   "planos": [
     {
       "id": "h01",
-      "texto": "Solo tenías que abrir un enlace.",
+      "texto": "Solo tenÃ­as que abrir un enlace.",
       "bloque": "Ordenador3D",
       "params": {
         "modo": "gancho",
@@ -160,7 +160,7 @@
     },
     {
       "id": "h04",
-      "texto": "No descargabas nada. Solo era una página con unas líneas de JavaScript.",
+      "texto": "No descargabas nada. Solo era una pÃ¡gina con unas lÃ­neas de JavaScript.",
       "bloque": "Ordenador3D",
       "params": {
         "modo": "codigo",
@@ -176,7 +176,7 @@
     },
     {
       "id": "h05",
-      "texto": "Cada ventana que cerrabas abría otras nuevas, y todas rebotaban por la pantalla.",
+      "texto": "Cada ventana que cerrabas abrÃ­a otras nuevas, y todas rebotaban por la pantalla.",
       "bloque": "Ventanas",
       "params": {
         "modo": "rebote",
@@ -187,7 +187,7 @@
     },
     {
       "id": "h06",
-      "texto": "A principios de los dos mil, internet sonaba así.",
+      "texto": "A principios de los dos mil, internet sonaba asÃ­.",
       "bloque": "Galeria",
       "params": {
         "imgs": [
@@ -197,8 +197,8 @@
           "crt_casa"
         ],
         "pies": [
-          "Módem de 56k",
-          "Cibercafé",
+          "MÃ³dem de 56k",
+          "CibercafÃ©",
           "Oficina, hacia 2001",
           "El ordenador de casa"
         ]
@@ -206,7 +206,7 @@
       "sfx": [
         {
           "s": "modem",
-          "en": "así",
+          "en": "asÃ­",
           "mas": 0.35,
           "vol": 0.8
         }
@@ -216,7 +216,7 @@
     },
     {
       "id": "h07",
-      "texto": "Más del noventa por ciento usaba Internet Explorer, sin bloqueador de ventanas.",
+      "texto": "MÃ¡s del noventa por ciento usaba Internet Explorer, sin bloqueador de ventanas.",
       "bloque": "Contador",
       "params": {
         "numero": 90,
@@ -259,7 +259,7 @@
     },
     {
       "id": "h09",
-      "texto": "Cayeron estudiantes, oficinistas y cualquiera en un cibercafé.",
+      "texto": "Cayeron estudiantes, oficinistas y cualquiera en un cibercafÃ©.",
       "bloque": "Personas",
       "params": {
         "personas": [
@@ -275,8 +275,8 @@
           },
           {
             "img": "usuaria",
-            "pie": "CIBERCAFÉS",
-            "en": "cibercafé"
+            "pie": "CIBERCAFÃ‰S",
+            "en": "cibercafÃ©"
           }
         ]
       },
@@ -289,9 +289,9 @@
       "bloque": "Documento",
       "params": {
         "tipo": "diario",
-        "titulo": "BOLETÍN DE SEGURIDAD",
+        "titulo": "BOLETÃN DE SEGURIDAD",
         "lineas": [
-          "17 dic. 2002 · Trojan.JS.Offiz",
+          "17 dic. 2002 Â· Trojan.JS.Offiz",
           "Abre ventanas de Internet Explorer",
           "que el usuario no puede cerrar."
         ],
@@ -310,7 +310,7 @@
     },
     {
       "id": "h11",
-      "texto": "Y si pulsabas Alt efe cuatro para escapar, aparecía un mensaje.",
+      "texto": "Y si pulsabas Alt efe cuatro para escapar, aparecÃ­a un mensaje.",
       "bloque": "Ventanas",
       "params": {
         "modo": "alerta",
@@ -323,7 +323,7 @@
     },
     {
       "id": "h12",
-      "texto": "Luego llegaron las caras y la canción. En dos mil cuatro, Windows trajo el bloqueador.",
+      "texto": "Luego llegaron las caras y la canciÃ³n. En dos mil cuatro, Windows trajo el bloqueador.",
       "bloque": "LineaTiempo",
       "params": {
         "hitos": [
@@ -333,9 +333,9 @@
             "d": "Ventanas que no se pueden cerrar"
           },
           {
-            "anio": "DESPUÉS",
-            "t": "LAS CARAS Y LA CANCIÓN",
-            "d": "La versión que todos recuerdan",
+            "anio": "DESPUÃ‰S",
+            "t": "LAS CARAS Y LA CANCIÃ“N",
+            "d": "La versiÃ³n que todos recuerdan",
             "en": "caras"
           },
           {
@@ -350,14 +350,14 @@
     },
     {
       "id": "h13",
-      "texto": "¿Quién lo creó? Nadie lo sabe. Se habla de un animador japonés, sin confirmar.",
+      "texto": "Â¿QuiÃ©n lo creÃ³? Nadie lo sabe. Se habla de un animador japonÃ©s, sin confirmar.",
       "bloque": "Pizarra",
       "params": {
         "fotos": [
           {
             "silueta": true,
-            "pie": "Creador: ¿?",
-            "en": "creó"
+            "pie": "Creador: Â¿?",
+            "en": "creÃ³"
           },
           {
             "tarjeta": "YOUDONTKNOWWHOIAM .ORG",
@@ -366,13 +366,13 @@
           },
           {
             "tarjeta": "YOUAREANIDIOT .ORG",
-            "pie": "el más famoso",
+            "pie": "el mÃ¡s famoso",
             "en": "sabe"
           },
           {
-            "tarjeta": "¿ANIMADOR JAPONÉS?",
+            "tarjeta": "Â¿ANIMADOR JAPONÃ‰S?",
             "pie": "sin pruebas",
-            "en": "japonés"
+            "en": "japonÃ©s"
           }
         ],
         "sello": "SIN CONFIRMAR"
@@ -381,14 +381,14 @@
     },
     {
       "id": "h14",
-      "texto": "No robaba datos ni contraseñas. Solo quería reírse de ti.",
+      "texto": "No robaba datos ni contraseÃ±as. Solo querÃ­a reÃ­rse de ti.",
       "bloque": "Silueta",
       "params": {
         "fondo": "rejilla"
       },
       "claves": [
         {
-          "texto": "SOLO QUERÍA REÍRSE DE TI",
+          "texto": "SOLO QUERÃA REÃRSE DE TI",
           "en": "Solo"
         }
       ],
@@ -397,7 +397,7 @@
     },
     {
       "id": "h15",
-      "texto": "Hoy cualquier navegador lo bloquea. Pero hubo un tiempo en que una página te quitaba el control.",
+      "texto": "Hoy cualquier navegador lo bloquea. Pero hubo un tiempo en que una pÃ¡gina te quitaba el control.",
       "bloque": "Ordenador3D",
       "params": {
         "modo": "final",
