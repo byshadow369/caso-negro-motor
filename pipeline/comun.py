@@ -34,7 +34,7 @@ def carpeta_episodio(arg: str) -> Path:
 
 
 def leer_storyboard(ep: Path) -> dict:
-    return json.loads((ep / "storyboard.json").read_text(encoding="utf-8"))
+    return json.loads((ep / "storyboard.json").read_text(encoding="utf-8-sig"))
 
 
 def escribir_json(ruta: Path, datos) -> None:
