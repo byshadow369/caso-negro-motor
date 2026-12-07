@@ -83,13 +83,17 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         }
 
     planos, voces, sfx, ducking, subs = [], [], [], [], []
-    def S(nombre, desde, vol=0.6):
+    def S(nombre, desde, vol=0.6, hasta=None):
         src = nombre if nombre.startswith("ep/") else f"ep/sonido/{nombre}.wav"
-        sfx.append({"src": src, "desde": int(desde), "vol": vol})
+        sfx.append({"src": src, "desde": int(desde), "vol": round(vol, 3), **({"hasta": int(hasta)} if hasta else {})})
     inicio = 0
+    musica_desde = 0
+    desde_plano = sb.get("musica", {}).get("desdePlano")
     n = len(sb["planos"])
     for i, p in enumerate(sb["planos"]):
         texto = p.get("texto", "")
+        if p["id"] == desde_plano:
+            musica_desde = inicio
         dv = dur_voz.get(p["id"], palabras(texto) / PALABRAS_POR_SEG if texto else 0.0)
         vd = p.get("vozDesde", ADELANTO)
         seg = (vd + dv + p.get("pausa", PAUSA)) if texto else 0.0
@@ -114,56 +118,69 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         claves = []
         for c in p.get("claves", []):
             f0 = ancla(c["en"])
-            estilo = c.get("estilo", "caja")
-            hasta = dur + tr if estilo == "titulo" else min(f0 + s2f(c.get("dura", CLAVE_DURA)), dur + tr)
-            claves.append({"texto": c["texto"], "frame": f0, "hasta": hasta, "estilo": estilo})
-            if estilo == "titulo":
-                S("reversa", inicio + f0 - s2f(1.3), 0.45)
-                S("impacto", inicio + f0, 0.7)
-            else:
-                S("golpe", inicio + f0, 0.5)
-                S("whoosh2", inicio + f0 - 3, 0.25)
+            estilo = {"caja": "frase", "glitch": "rojo"}.get(c.get("estilo", "frase"), c.get("estilo", "frase"))
+            rojas = {_norm(x) for x in (c.get("rojo") or [])}
+            # palabra por palabra: cada palabra del texto aparece cuando la voz la dice (si la dice)
+            pal, j, f_prev = [], 0, f0
+            i0 = next((k for k, w in enumerate(ws) if s2f(vd + w["a"]) >= f0 - 1), len(ws))
+            j = i0
+            for k, t in enumerate(c["texto"].split()):
+                fw = None
+                for m in range(j, min(len(ws), j + 6)):
+                    if _norm(ws[m]["orig"]) and _norm(ws[m]["orig"]).startswith(_norm(t)[:5] or "#"):
+                        fw, j = s2f(vd + ws[m]["a"]), m + 1
+                        break
+                fw = f0 if k == 0 else (fw if fw is not None and fw >= f_prev else f_prev + 4)
+                pal.append({"t": t, "f": fw, "rojo": _norm(t) in rojas})
+                f_prev = fw
+            dura = s2f(c.get("dura", 1.4 if estilo == "frase" else CLAVE_DURA))
+            hasta = dur + tr if c.get("hastaFin") else min(f_prev + dura, dur + tr)
+            claves.append({"texto": c["texto"], "frame": f0, "hasta": hasta, "estilo": estilo, "palabras": pal,
+                           "pos": c.get("pos", "abajo" if estilo == "frase" else "centro"), **({"tam": c["tam"]} if c.get("tam") else {})})
+            if estilo in ("titulo", "rojo"):
+                S("golpe_suave", inicio + f0, 0.35)
+        # una frase no pisa a la siguiente
+        claves.sort(key=lambda c: c["frame"])
+        for a_, b_ in zip(claves, claves[1:]):
+            a_["hasta"] = min(a_["hasta"], b_["frame"] - 1)
 
         # sonidos pedidos a mano en el storyboard: {"s": "modem", "en": "así" | "t": 1.2, "vol": 0.7}
         for e in p.get("sfx", []):
             f0 = ancla(e["en"]) + s2f(e.get("mas", 0)) if e.get("en") else s2f(e.get("t", 0))
             S(e["s"], inicio + f0, e.get("vol", 0.6))
 
+        # SONIDO (reglas medidas en la referencia): pocos efectos, graves y limpios; la voz siempre encima.
         prm = dict(p.get("params", {}))
         b = p["bloque"]
         if b == "Contador":
             prm["enFrame"] = ancla(prm["en"]) if prm.get("en") else s2f(0.3)
-            S("subida", inicio + prm["enFrame"] - s2f(0.6), 0.3)
-            S("impacto", inicio + prm["enFrame"] + 34, 0.55)
+            S("subida", inicio + prm["enFrame"] - s2f(0.5), 0.18)
+            S("boom", inicio + prm["enFrame"] + 34, 0.45)
         elif b == "Pizarra":
             fotos = []
             for f in prm.get("fotos", []):
                 fr = ancla(f["en"]) if f.get("en") else s2f(0.2)
                 fotos.append(dict(f, enFrame=fr))
-                S("chincheta", inicio + fr, 0.55)
-                if f.get("img") or f.get("silueta"):
-                    S("obturador", inicio + fr - 2, 0.5)
-                S("whoosh2", inicio + fr - 10, 0.25)
+                S("chincheta", inicio + fr, 0.3)
             prm["fotos"] = fotos
             prm["selloFrame"] = dur - s2f(1.3)
-            S("sello", inicio + prm["selloFrame"], 0.85)
-            S("impacto", inicio + prm["selloFrame"], 0.45)
+            S("sello", inicio + prm["selloFrame"], 0.55)
+            S("boom", inicio + prm["selloFrame"], 0.3)
         elif b == "Documento" and prm.get("tipo") != "periodico":
             prm["selloFrame"] = int(dur * 0.62)
-            S("tecleo", inicio + 10, 0.55)
-            S("sello", inicio + prm["selloFrame"], 0.85)
+            S("tecleo", inicio + 10, 0.25)
+            S("sello", inicio + prm["selloFrame"], 0.55)
         elif b == "Carpeta":
             prm["abrirFrame"] = s2f(0.35)
             prm["selloFrame"] = s2f(vd + dv + 0.4)
-            S("subida", inicio - s2f(1.2), 0.5)
-            S("whoosh", inicio + prm["abrirFrame"], 0.5)
-            S("sello", inicio + prm["selloFrame"], 0.9)
-            S("impacto", inicio + prm["selloFrame"], 0.5)
+            S("aire", inicio + prm["abrirFrame"] - 6, 0.3)
+            S("sello", inicio + prm["selloFrame"], 0.6)
+            S("boom", inicio + prm["selloFrame"], 0.45)
         elif b == "Archivo":
-            S("proyector", inicio, 0.35)
+            S("proyector", inicio, 0.25)
         elif b == "Ordenador3D":
             modo = prm.get("modo", "gancho")
-            S("zumbido", inicio, 0.35)
+            S("zumbido", inicio, 0.12, hasta=inicio + dur + tr)
             if modo == "gancho":
                 ev = {"cursor": s2f(1.3), "clic": s2f(2.7), "lag": s2f(7.6), "azul": s2f(9.3)}
                 # ventanas: cada vez más seguidas (como el virus real)
@@ -173,41 +190,41 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                     t += max(0.09, 0.42 * 0.86 ** len(vents))
                 ev["ventanas"] = vents
                 prm["ev"] = ev
-                S("cancion", inicio + s2f(0.2), 0.32)
-                S("cancion", inicio + s2f(0.2) + s2f(6.3), 0.4)
+                # la canción suena seguida y se CORTA en seco con la pantalla azul
+                S("cancion", inicio + s2f(0.15), 0.42, hasta=inicio + ev["azul"])
                 if (PUBLIC_EP / "voz" / "extra_idiota.wav").exists():
-                    S("ep/voz/extra_idiota.wav", inicio + s2f(3.1), 0.8)
-                    S("ep/voz/extra_idiota.wav", inicio + s2f(5.6), 0.6)
-                S("clic", inicio + ev["clic"], 0.9)
-                for k, fv in enumerate(vents[:22]):
-                    S("ventana", inicio + fv, 0.35 + 0.015 * k)
-                for k in range(5):
-                    S("glitch", inicio + ev["lag"] + s2f(0.32 * k), 0.5)
-                S("crash", inicio + ev["azul"], 0.75)
-                S("impacto", inicio + ev["azul"], 0.6)
+                    S("ep/voz/extra_idiota.wav", inicio + ev["clic"] + s2f(0.35), 0.85)
+                    S("ep/voz/extra_idiota.wav", inicio + ev["clic"] + s2f(2.6), 0.6)
+                S("clic", inicio + ev["clic"], 0.55)
+                # un «pop» suave por ventana, sin pisarse (mínimo 3 cuadros entre uno y otro)
+                ult, cuenta = -99, 0
+                for k, fv in enumerate(vents):
+                    if fv - ult >= 5 and fv < ev["lag"] and cuenta < 14:
+                        S("pop", inicio + fv, 0.16 + 0.008 * cuenta)
+                        ult, cuenta = fv, cuenta + 1
+                S("trabado", inicio + ev["lag"], 0.35, hasta=inicio + ev["azul"])
+                S("boom", inicio + ev["azul"], 0.85)
+                S("apagon", inicio + ev["azul"], 0.4)
             elif modo == "codigo":
-                S("tecleo", inicio + 8, 0.4)
-                S("tecleo", inicio + 8 + s2f(2.3), 0.4)
+                S("tecleo", inicio + 8, 0.22)
             elif modo == "final":
                 prm["apagarFrame"] = dur - s2f(1.0)
-                S("estatica", inicio + prm["apagarFrame"], 0.5)
-                S("golpe", inicio + prm["apagarFrame"], 0.5)
+                S("apagado", inicio + prm["apagarFrame"], 0.5)
         elif b == "PantallaAzul":
-            S("crash", inicio, 0.35)
+            S("zumbido", inicio, 0.08, hasta=inicio + dur)
         elif b == "Titulo3D":
-            S("reversa", inicio - s2f(1.2), 0.5)
-            S("impacto", inicio + 4, 0.8)
-            S("glitch", inicio + 2, 0.4)
+            S("subida", inicio - s2f(1.0), 0.22)
+            S("boom", inicio + 3, 0.6)
         elif b == "Ventanas":
             if prm.get("modo") == "alerta":
                 teclas = [ancla(prm.get("enTeclas", "Alt")), ancla(prm.get("enTeclas", "Alt")) + 7]
                 prm["teclas"] = teclas
                 for ft in teclas:
-                    S("tecla", inicio + ft, 0.8)
+                    S("tecla", inicio + ft, 0.45)
                 alertas = [ancla(prm.get("enAlerta", "mensaje"), por_defecto=dur / fps * 0.6) + k * 7 for k in range(6)]
                 prm["alertas"] = alertas
-                for k, fa in enumerate(alertas):
-                    S("error", inicio + fa, 0.55 if k == 0 else 0.3)
+                S("error", inicio + alertas[0], 0.4)
+                S("error", inicio + alertas[3], 0.2)
             else:
                 vents, t = [], 0.25
                 while t < dur / fps - 0.3:
@@ -215,62 +232,62 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                     t += max(0.12, 0.5 * 0.85 ** len(vents))
                 prm["ventanas"] = vents
                 prm["clic"] = ancla(prm.get("enClic", "cerrabas"))
-                S("clic", inicio + prm["clic"], 0.8)
-                for k, fv in enumerate(vents[:18]):
-                    if prm["clic"] + 3 + fv < dur:
-                        S("ventana", inicio + prm["clic"] + 3 + fv, 0.3)
+                S("clic", inicio + prm["clic"], 0.5)
+                ult, cuenta = -99, 0
+                for k, fv in enumerate(vents):
+                    fa = prm["clic"] + 3 + fv
+                    if fa < dur and fa - ult >= 5 and cuenta < 14:
+                        S("pop", inicio + fa, 0.15 + 0.007 * cuenta)
+                        ult, cuenta = fa, cuenta + 1
         elif b == "Galeria":
             imgs = prm.get("imgs", [])
             cortes = [int(dur * k / len(imgs)) for k in range(1, len(imgs))] if imgs else []
             prm["cortes"] = cortes
             for c in cortes:
-                S("whoosh", inicio + c - 8, 0.45)
+                S("aire", inicio + c - 10, 0.22)
         elif b == "MapaRed":
             prm["etiquetas"] = [dict(e, enFrame=ancla(e["en"])) for e in prm.get("etiquetas", [])]
             for e in prm["etiquetas"]:
-                S("golpe", inicio + e["enFrame"], 0.35)
-            for k in range(14):
-                S("blip", inicio + s2f(0.5 + k * (dur / fps - 1) / 14), 0.18)
-            S("whoosh", inicio, 0.4)
+                S("tic", inicio + e["enFrame"], 0.3)
+            S("aire", inicio, 0.25)
         elif b == "Personas":
             gente = []
             for g in prm.get("personas", []):
                 fr = ancla(g["en"]) if g.get("en") else s2f(0.3)
                 gente.append(dict(g, enFrame=fr))
-                S("flash", inicio + fr - 3, 0.4)
-                S("obturador", inicio + fr, 0.6)
-                S("golpe", inicio + fr, 0.3)
+                S("obturador", inicio + fr, 0.3)
+                S("golpe_suave", inicio + fr, 0.25)
             prm["personas"] = gente
         elif b == "LineaTiempo":
             hitos = []
             for h in prm.get("hitos", []):
                 fr = ancla(h["en"]) if h.get("en") else s2f(0.3)
                 hitos.append(dict(h, enFrame=fr))
-                S("whoosh2", inicio + fr - 8, 0.35)
-                S("golpe", inicio + fr, 0.4)
-                S("tick", inicio + fr + 4, 0.5)
+                S("aire", inicio + fr - 10, 0.2)
+                S("golpe_suave", inicio + fr, 0.3)
             prm["hitos"] = hitos
 
         if texto:
             ini_voz = inicio + s2f(vd)
             voces.append({"src": f"ep/voz/{p['id']}.wav", "desde": ini_voz})
             ducking.append([ini_voz, ini_voz + s2f(dv)])
-            if p.get("subs", True):
+            if p.get("subs", True) and sb.get("subtitulos", False):
                 for tz in _trozos_subtitulo(ws):
                     subs.append({
                         "frame": ini_voz + s2f(tz[0]["a"]) - 2,
                         "hasta": ini_voz + s2f(tz[-1]["b"]) + 4,
                         "palabras": [{"t": w["txt"], "f": ini_voz + s2f(w["a"])} for w in tz],
                     })
-        # sonido de la transición, centrado en el corte
+        # sonido de la transición (referencia: golpe grave + aire suave; los cortes secos llevan golpe
+        # solo si el storyboard lo pide con "golpeCorte": true)
         corte = inicio + dur
-        if tr > 0 or tr_nombre == "corte" and i < n - 1:
-            sonido_tr = {"barrido": ("whoosh", 0.45, 10), "empuje": ("whoosh", 0.45, 10), "iris": ("whoosh2", 0.4, 6),
-                         "destello": ("impacto", 0.4, 2), "glitch": ("glitch", 0.55, 4), "zoom": ("reversa", 0.45, 30),
-                         "tinta": ("golpe", 0.35, 0), "cubo": ("whoosh", 0.45, 10), "latigo": ("latigo", 0.6, 4),
-                         "fundido": ("whoosh2", 0.2, 6), "corte": ("golpe", 0.25, 0)}.get(tr_nombre)
-            if sonido_tr:
-                S(sonido_tr[0], corte - sonido_tr[2], sonido_tr[1])
+        if i < n - 1:
+            sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
+                         "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
+                         "luz": [("aire", 0.2, 8)], "disuelve": [],
+                         "corte": [("golpe_suave", 0.3, 0)] if p.get("golpeCorte") else []}.get(tr_nombre, [("aire", 0.25, 6)])
+            for nombre, vol, antes in sonido_tr:
+                S(nombre, corte - antes, vol)
 
         planos.append({"id": p["id"], "bloque": b, "texto": texto, "params": prm, "claves": claves,
                        "inicio": inicio, "duracion": dur, "transicion": tr_nombre, "trans": tr})
@@ -292,6 +309,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         "audio": {
             "voces": voces if not estimar else [],
             "musica": "ep/sonido/musica.wav" if sonido else None,
+            "musicaDesde": musica_desde,
             "sfx": [s for s in sfx if 0 <= s["desde"] < total] if sonido else [],
             "ducking": ducking,
         },

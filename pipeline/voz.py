@@ -27,7 +27,8 @@ from comun import CACHE, PUBLIC_EP, escribir_json, leer_storyboard
 
 PIPER_URL = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz"
 VOCES_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
-PERMITIDAS = {"es_MX-claude-high", "es_MX-ald-medium", "es_ES-davefx-medium"}
+PERMITIDAS = {"es_MX-claude-high", "es_MX-ald-medium", "es_ES-davefx-medium",
+              "en_US-ljspeech-high"}  # LJSpeech: dataset de dominio público
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_MODELO = "gemini-3.8-flash-tts"
 GEMINI_VOZ = "Charon"
@@ -265,13 +266,74 @@ def _por_piper(sb, planos) -> dict:
     return res
 
 
+def _leer_mono(ruta):
+    import numpy as np
+    with wave.open(str(ruta)) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+        if w.getnchannels() == 2:
+            x = x.reshape(-1, 2).mean(1)
+    return x, sr
+
+
+def _sin_silencios(x, umbral=0.02):
+    import numpy as np
+    idx = np.where(np.abs(x) > umbral)[0]
+    return x[idx[0]: idx[-1] + 1] if len(idx) else x
+
+
+def _tono(x, k):
+    """Sube el tono k veces (y acelera), como una voz de caricatura."""
+    import numpy as np
+    n = max(1, int(len(x) / k))
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+def _burla_piper(cfg, destino):
+    """Sin Gemini: frase y risa cantada con Piper (LJSpeech, dominio público), con el tono subido."""
+    import numpy as np
+    exe, onnx = _preparar_piper("en_US-ljspeech-high")
+    texto = re.sub(r"<[^>]+>", " ", cfg["texto"])
+    frase = texto.split("!")[0].strip() + "!"
+    risas = max(3, len(re.findall(r"\bha\b", texto, re.I)))
+    trozos = {}
+    for clave, t in (("frase", frase), ("ja", "Ha!")):
+        crudo = CACHE / f"burla_{clave}.wav"
+        subprocess.run([str(exe), "-m", str(onnx), "--length_scale", "0.85", "-f", str(crudo)],
+                       input=t.encode("utf-8"), check=True, capture_output=True)
+        trozos[clave] = _leer_mono(crudo)
+    (fr, sr), (ja, _) = trozos["frase"], trozos["ja"]
+    fr = _tono(_sin_silencios(fr), 1.42)
+    ja = _sin_silencios(ja)
+    hueco = np.zeros(int(sr * 0.1), np.float32)
+    partes = [fr, hueco]
+    # risa que sube y baja como una cancioncita: ha-ha-ha-ha-HA-ha-ha
+    melodia = [1.55, 1.68, 1.55, 1.42, 1.85, 1.68, 1.55, 1.42][:risas + 1]
+    for k in melodia:
+        r = _tono(ja, k)
+        r = r[: int(sr * 0.14)] * np.hanning(min(len(r), int(sr * 0.14)) * 2)[min(len(r), int(sr * 0.14)):]
+        partes += [r, np.zeros(int(sr * 0.05), np.float32)]
+    x = np.concatenate(partes)
+    x = x / max(1e-6, np.abs(x).max()) * 0.9
+    tmp = CACHE / "burla_mezcla.wav"
+    with wave.open(str(tmp), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    _ffmpeg("-i", tmp, "-af", "highpass=f=180,equalizer=f=2500:t=q:w=1:g=3,aecho=0.8:0.5:40:0.25,"
+            "acompressor=threshold=-18dB:ratio=3", "-ar", 44100, "-ac", 1, destino)
+
+
 def _extras(sb, motor):
     """Voces sueltas fuera de la narración (p. ej. la burla del virus)."""
     for nombre, cfg in sb.get("vocesExtra", {}).items():
         destino = SALIDA / f"extra_{nombre}.wav"
         try:
             if motor != "gemini":
-                raise RuntimeError("sin Gemini")
+                _burla_piper(cfg, destino)
+                print(f"voz extra {nombre} (Piper): {_dur(destino):.2f} s")
+                continue
             crudo = CACHE / f"extra_{nombre}.wav"
             crudo.write_bytes(_gemini(cfg["texto"], cfg.get("voz", "Puck"), cfg.get("estilo", ""), GEMINI_MODELO))
             _ffmpeg("-i", crudo, "-af", "highpass=f=90,acompressor=threshold=-18dB:ratio=3", "-ar", 44100, "-ac", 1, destino)

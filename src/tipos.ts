@@ -2,7 +2,11 @@ export type Clave = {
 	texto: string;
 	frame: number;
 	hasta: number;
-	estilo: 'caja' | 'titulo' | string;
+	estilo: 'frase' | 'titulo' | 'rojo' | string;
+	/** palabra por palabra, con el cuadro (relativo al plano) en que la voz la dice */
+	palabras?: {t: string; f: number; rojo?: boolean}[];
+	pos?: 'abajo' | 'centro' | 'arriba' | 'izquierda';
+	tam?: number;
 };
 
 export type PlanoData = {
@@ -38,7 +42,8 @@ export type Episodio = {
 	audio: {
 		voces: {src: string; desde: number}[];
 		musica: string | null;
-		sfx: {src: string; desde: number; vol: number}[];
+		musicaDesde?: number;
+		sfx: {src: string; desde: number; vol: number; hasta?: number}[];
 		ducking: number[][];
 	};
 };

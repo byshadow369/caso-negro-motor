@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Camara, Fondo, Vineta} from '../comun/Escena';
+import {Camara} from '../comun/Escena';
 import {Foto, iv, rec, tex} from '../comun/util';
 import {C, F} from '../marca';
 import type {BloqueProps} from '../tipos';
@@ -23,7 +23,6 @@ const Diario: React.FC<BloqueProps> = ({p, ep}) => {
 	const papel = tex(ep, 'papel.png');
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="mesa" dur={dur} />
 			<Camara dur={dur} zoom={[1.04, 1.18]} y={[10, -24]} rot={[-1, 0.4]}>
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
 					<div
@@ -87,7 +86,6 @@ const Diario: React.FC<BloqueProps> = ({p, ep}) => {
 				</AbsoluteFill>
 			</Camara>
 			{recreacion && <Etiqueta texto="RECREACIÓN" />}
-			<Vineta fuerza={0.8} />
 		</AbsoluteFill>
 	);
 };
@@ -101,7 +99,6 @@ const Periodico: React.FC<BloqueProps> = ({p, ep}) => {
 	const sube = Math.max(0, alto - 900) * 0.6;
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="mesa" dur={dur} />
 			<Camara dur={dur} zoom={[1.05, 1.22]} temblor={0.6}>
 				<AbsoluteFill style={{alignItems: 'center'}}>
 					<div
@@ -127,7 +124,6 @@ const Periodico: React.FC<BloqueProps> = ({p, ep}) => {
 				</AbsoluteFill>
 			</Camara>
 			{p.params.pie && <Pie texto={p.params.pie} />}
-			<Vineta fuerza={0.75} />
 		</AbsoluteFill>
 	);
 };

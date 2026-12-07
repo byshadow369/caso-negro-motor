@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Fondo, Vineta} from '../comun/Escena';
+import {GRIS} from '../comun/Estudio';
 import {iv, rec} from '../comun/util';
 import {C, F} from '../marca';
 import type {BloqueProps, Recurso} from '../tipos';
@@ -58,7 +58,6 @@ export const Personas: React.FC<BloqueProps> = ({p, ep}) => {
 	const enfoqueX = ultima >= 0 ? slotX(ultima) : 0;
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="gris" dur={dur} polvo />
 			<AbsoluteFill style={{perspective: 1700, alignItems: 'center', justifyContent: 'center'}}>
 				<div
 					style={{
@@ -91,17 +90,14 @@ export const Personas: React.FC<BloqueProps> = ({p, ep}) => {
 									<FotoAnonima r={rec(ep, g.img)} f={f - g.enFrame} i={i} />
 									<div style={{position: 'absolute', left: 0, right: 0, top: barrido - 100, height: 100, background: 'linear-gradient(180deg, transparent, rgba(63,193,201,0.18), transparent)'}} />
 									<div style={{position: 'absolute', left: 16, top: 14, fontFamily: F.mono, fontSize: 22, color: C.cian, letterSpacing: 2}}>ID: DESCONOCIDO</div>
-									<div style={{position: 'absolute', inset: 0, background: '#fff', opacity: iv(f, [g.enFrame - 3, g.enFrame, g.enFrame + 8], [0, 0.9, 0])}} />
 								</div>
 								<div style={{marginTop: 16, fontFamily: F.impacto, fontSize: 50, letterSpacing: 3, color: C.hueso, textAlign: 'center'}}>{g.pie.slice(0, letras)}</div>
-								<div style={{margin: '8px auto 0', height: 5, width: iv(f, [g.enFrame + 4, g.enFrame + 16], [0, PW * 0.6]), background: C.ambar}} />
+								<div style={{margin: '8px auto 0', height: 5, width: iv(f, [g.enFrame + 4, g.enFrame + 16], [0, PW * 0.6]), background: GRIS.rojo}} />
 							</div>
 						);
 					})}
 				</div>
 			</AbsoluteFill>
-			<AbsoluteFill style={{background: '#fff', opacity: ultima >= 0 ? iv(f, [gente[ultima].enFrame - 2, gente[ultima].enFrame, gente[ultima].enFrame + 5], [0, 0.45, 0]) : 0}} />
-			<Vineta fuerza={0.75} />
 			<div style={{position: 'absolute', left: W / 2 - 300, width: 600, bottom: 0}} />
 		</AbsoluteFill>
 	);

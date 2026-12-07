@@ -63,6 +63,10 @@ def _guardar(nombre, izq, der=None, pico=0.89):
     der = izq if der is None else der
     n = min(len(izq), len(der))
     st = np.stack([izq[:n], der[:n]], -1)
+    # fundido de 3 ms al entrar y 25 ms al salir: ningún efecto empieza ni termina con chasquido
+    fi, fo = min(n, int(SR * 0.003)), min(n, int(SR * 0.025))
+    st[:fi] *= np.linspace(0, 1, fi)[:, None]
+    st[n - fo:] *= np.linspace(1, 0, fo)[:, None]
     st = st / max(1e-6, np.abs(st).max()) * pico
     (PUBLIC_EP / "sonido").mkdir(parents=True, exist_ok=True)
     with wave.open(str(PUBLIC_EP / "sonido" / nombre), "wb") as w:
@@ -223,7 +227,8 @@ def efectos():
     _guardar("crash.wav", _paso_bajo(crash, 3))
     # Zumbido de monitor CRT (hum de red + silbido agudo)
     t = _t(6.0)
-    hum = 0.5 * np.sin(2 * np.pi * 60 * t) + 0.25 * np.sin(2 * np.pi * 120 * t) + 0.06 * np.sin(2 * np.pi * 15734 * t)
+    # (sin el pitido de 15,7 kHz del tubo: molesta en auriculares)
+    hum = 0.5 * np.sin(2 * np.pi * 60 * t) + 0.25 * np.sin(2 * np.pi * 120 * t)
     hum += _paso_bajo(_ruido(6.0, 18), 40) * 0.3
     _guardar("zumbido.wav", hum * np.minimum(1, t / 0.4) * np.minimum(1, (6 - t) / 0.4), pico=0.5)
     # Módem de marcación: tono de línea, marcado, chirridos y ruido de portadora
@@ -247,21 +252,69 @@ def efectos():
     p = (np.sin(2 * np.pi * 24 * t) > 0.6) * _paso_bajo(_ruido(4.0), 12) * 2 + 0.02 * _ruido(4.0)
     _guardar("proyector.wav", p * np.minimum(1, t / 0.3) * np.minimum(1, (4 - t) / 0.8))
 
-    # Melodía 8-bit original y burlona (no es la canción del virus): 4 compases en bucle
+    # Melodía 8-bit original y burlona (no es la canción del virus): lead + bajo + batería, 2 vueltas
     tempo = 152
     negra = 60 / tempo
     mel = [(784, 1), (659, 1), (784, 1), (659, 1), (880, 0.5), (784, 0.5), (659, 1), (523, 1),
-           (587, 1), (659, 1), (587, 1), (494, 1), (523, 2), (0, 2)]
+           (587, 1), (659, 1), (587, 1), (494, 1), (523, 2), (0, 2)] * 2
     tot = sum(d for _, d in mel) * negra
     t = _t(tot)
     canc = np.zeros_like(t)
     pos = 0.0
     for f, d in mel:
-        n0, n1 = int(pos * SR), int((pos + d * negra * 0.9) * SR)
+        n0, n1 = int(pos * SR), int((pos + d * negra * 0.88) * SR)
         if f:
             tt = np.arange(n1 - n0) / SR
-            canc[n0:n1] += _cuadrada(2 * np.pi * f * tt, 0.25) * _env(tt, 0.005, 2.5) * 0.5
+            vib = 1 + 0.004 * np.sin(2 * np.pi * 6 * tt) * (tt > 0.12)
+            canc[n0:n1] += (_cuadrada(2 * np.pi * f * tt * vib, 0.25) * 0.42 + _cuadrada(2 * np.pi * f * 2.003 * tt, 0.5) * 0.08) * _env(tt, 0.004, 2.2)
         pos += d * negra
-    bajo = _cuadrada(2 * np.pi * np.where((t / (2 * negra)) % 2 < 1, 130.8, 98.0) * t, 0.5) * 0.18 * (((t / negra) % 1) < 0.5)
-    _guardar("cancion.wav", *_reverb(_paso_bajo(canc + bajo, 2), 0.5, 0.15))
+    raiz = np.where((t / (2 * negra)) % 2 < 1, 130.8, 98.0)
+    bajo = _cuadrada(2 * np.pi * raiz * t, 0.5) * 0.16 * (((t / negra) % 1) < 0.45)
+    bat = np.zeros_like(t)
+    tb = _t(0.12)
+    bombo = np.sin(_barrido(140, 45, 0.12, 0.5)) * _env(tb, 0.001, 30)
+    plato = _paso_alto(_ruido(0.05, 31), 2) * _env(_t(0.05), 0.0005, 90)
+    for k, t0 in enumerate(np.arange(0, tot - 0.2, negra / 2)):
+        i = int(t0 * SR)
+        trozo = bombo if k % 4 == 0 else plato * (0.5 if k % 2 else 0.8)
+        bat[i:i + len(trozo)] += trozo[: len(bat[i:i + len(trozo)])] * (0.55 if k % 4 == 0 else 0.12)
+    mezcla = _paso_bajo(canc + bajo, 2) + bat
+    _guardar("cancion.wav", *_reverb(mezcla, 0.5, 0.15))
+
+    # --- reglas de la referencia: pocos efectos, graves y limpios ---
+    # BOOM: caída de sub-grave (~60→32 Hz) de 0,6 s, el golpe de las transiciones grandes
+    t = _t(1.2)
+    boom = np.sin(_barrido(62, 30, 1.2, 0.35)) * _env(t, 0.006, 3.2)
+    boom += _paso_bajo(_ruido(1.2, 41), 60) * _env(t, 0.002, 18) * 1.5
+    _guardar("boom.wav", *_reverb(boom, 1.4, 0.18, 30))
+    # AIRE: whoosh suave y oscuro (sin agudos), sube y baja en 0,45 s
+    t = _t(0.55)
+    r = _ruido(0.55, 42)
+    aire = (_paso_bajo(r, 18) * 2.2 + _paso_bajo(_paso_alto(r, 6), 4) * 0.25) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) ** 2.5
+    pan = np.clip(t / 0.5, 0, 1)
+    _guardar("aire.wav", aire * (1.1 - pan * 0.6), aire * (0.5 + pan * 0.6))
+    # POP de ventana: «blup» corto y redondo (nada de pitidos agudos)
+    t = _t(0.12)
+    pop = np.sin(_barrido(520, 980, 0.12, 0.4)) * _env(t, 0.002, 38)
+    _guardar("pop.wav", *_reverb(pop, 0.35, 0.12, 12))
+    # TIC: marca suave para etiquetas
+    t = _t(0.08)
+    _guardar("tic.wav", *_reverb(np.sin(2 * np.pi * 1700 * t) * _env(t, 0.001, 70) * 0.7, 0.4, 0.2))
+    # GOLPE SUAVE: bombo apagado para textos y personas
+    t = _t(0.4)
+    gs = np.sin(_barrido(110, 48, 0.4, 0.4)) * _env(t, 0.003, 11)
+    _guardar("golpe_suave.wav", *_reverb(gs, 0.6, 0.15, 20))
+    # TRABADO: el sonido se «congela» (un trocito de la canción repetido, cada vez más grave)
+    trozo = mezcla[int(SR * 0.3): int(SR * 0.3) + int(SR * 0.07)]
+    rep = np.concatenate([_paso_bajo(trozo, 1 + k // 3) * (0.92 ** k) for k in range(26)])
+    _guardar("trabado.wav", *_reverb(rep, 0.3, 0.1), pico=0.7)
+    # APAGÓN (pantalla azul): chasquido eléctrico grave que cae y se apaga
+    t = _t(0.6)
+    ap = np.sin(_barrido(900, 40, 0.6, 0.25)) * _env(t, 0.001, 7) * 0.6 + _paso_bajo(_ruido(0.6, 43), 8) * _env(t, 0.001, 30)
+    _guardar("apagon.wav", *_reverb(ap, 0.8, 0.2, 14))
+    # APAGADO DEL CRT: silbido que baja + «tuc» del relé
+    t = _t(1.0)
+    whine = np.sin(_barrido(3200, 200, 1.0, 0.5)) * _env(t, 0.01, 4) * 0.25
+    rele = np.sin(_barrido(160, 60, 1.0, 0.3)) * _env(t, 0.001, 25)
+    _guardar("apagado.wav", *_reverb(whine + rele, 0.7, 0.2, 10))
     print("efectos: ok")

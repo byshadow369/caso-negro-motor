@@ -52,17 +52,15 @@ export const Rejilla3D: React.FC<BloqueProps> = ({p}) => (
 	</AbsoluteFill>
 );
 
-/** Lo desconocido: silueta que respira sobre la rejilla 3D y un «?» que parpadea. */
+/** Lo desconocido: silueta negra sobre el estudio gris y un «?» rojo con brillo (estilo de la referencia). */
 export const Silueta: React.FC<BloqueProps> = ({p}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const resp = 1 + 0.012 * Math.sin((f / fps) * 2.2);
-	const parpadeo = random(`q${Math.floor(f / 2)}`) > 0.93 ? 0.35 : 1;
+	const parpadeo = 0.85 + 0.15 * Math.sin(f * 0.25);
 	const entra = iv(f, [0, 14], [0, 1]);
 	return (
-		<AbsoluteFill style={{background: '#050607'}}>
-			<RejillaFondo dur={p.duracion} />
-			<AbsoluteFill style={{background: 'linear-gradient(0deg, rgba(5,6,7,0.95) 0%, rgba(5,6,7,0) 45%)'}} />
+		<AbsoluteFill>
 			<AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row', paddingRight: 260}}>
 				<svg
 					viewBox="0 0 100 130"
@@ -71,7 +69,7 @@ export const Silueta: React.FC<BloqueProps> = ({p}) => {
 						transform: `scale(${resp})`,
 						transformOrigin: 'bottom center',
 						alignSelf: 'flex-end',
-						filter: 'drop-shadow(0 0 30px rgba(255,176,0,0.25))',
+						filter: 'drop-shadow(0 0 30px rgba(255,255,255,0.12)) drop-shadow(0 30px 40px rgba(0,0,0,0.6))',
 						opacity: entra,
 					}}
 				>
@@ -80,11 +78,12 @@ export const Silueta: React.FC<BloqueProps> = ({p}) => {
 				</svg>
 				<div
 					style={{
-						fontFamily: F.titulo,
-						fontSize: 560,
+						fontFamily: 'Arial, Helvetica, sans-serif',
+						fontWeight: 900,
+						fontSize: 480,
 						lineHeight: 1,
-						color: C.ambar,
-						textShadow: brillo('rgba(255,176,0,0.5)', 50),
+						color: '#ff1a1a',
+						textShadow: '0 0 30px rgba(255,30,30,0.9), 0 0 90px rgba(255,0,0,0.5)',
 						opacity: entra * parpadeo,
 						marginLeft: 60,
 						transform: `translateY(${iv(f, [0, p.duracion], [10, -10])}px)`,
@@ -93,7 +92,7 @@ export const Silueta: React.FC<BloqueProps> = ({p}) => {
 					?
 				</div>
 			</AbsoluteFill>
-			<Vineta fuerza={0.8} />
+			
 		</AbsoluteFill>
 	);
 };

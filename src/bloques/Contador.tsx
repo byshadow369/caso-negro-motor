@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Camara, Fondo, Vineta} from '../comun/Escena';
+import {Camara} from '../comun/Escena';
+import {GRIS} from '../comun/Estudio';
 import {CL, iv} from '../comun/util';
 import {brillo, C, F} from '../marca';
 import type {BloqueProps} from '../tipos';
@@ -34,7 +35,7 @@ const Ventanita: React.FC = () => (
 		<rect x={1} y={1} width={58} height={44} rx={3} fill="#e9edf2" stroke="#9aa6b2" strokeWidth={2} />
 		<rect x={1} y={1} width={58} height={10} rx={3} fill="#2f6fd1" />
 		<rect x={47} y={3} width={9} height={6} rx={1} fill="#d9453a" />
-		<circle cx={30} cy={28} r={9} fill={C.ambar} />
+		<circle cx={30} cy={28} r={9} fill={GRIS.rojo} />
 		<circle cx={27} cy={26} r={1.4} fill="#222" />
 		<circle cx={33} cy={26} r={1.4} fill="#222" />
 		<path d="M25 30 Q30 35 35 30" stroke="#222" strokeWidth={1.6} fill="none" />
@@ -59,7 +60,7 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number; velocidad
 			{Array.from(texto).map((ch, i) => {
 				if (ch === '.') {
 					return (
-						<span key={i} style={{fontFamily: F.titulo, fontSize: 300, color: C.ambar, lineHeight: 1}}>
+						<span key={i} style={{fontFamily: F.titulo, fontSize: 300, color: GRIS.rojo, lineHeight: 1}}>
 							.
 						</span>
 					);
@@ -67,7 +68,18 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number; velocidad
 				const v = cifras[d++] % 10;
 				const desenfoque = Math.min(10, velocidad * (d === 1 ? 0.3 : 3));
 				return (
-					<div key={i} style={{position: 'relative', width: 160, height: ALTO, overflow: 'hidden'}}>
+					<div
+						key={i}
+						style={{
+							position: 'relative',
+							width: 160,
+							height: ALTO,
+							overflow: 'hidden',
+							// los bordes se desvanecen en transparencia (sin caja oscura sobre el gris)
+							WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%)',
+							maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%)',
+						}}
+					>
 						<div style={{position: 'absolute', left: 0, right: 0, top: -v * ALTO, filter: `blur(${desenfoque}px)`}}>
 							{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n, k) => (
 								<div
@@ -80,15 +92,14 @@ const Odometro: React.FC<{valor: number; final: number; golpe: number; velocidad
 										fontFamily: F.titulo,
 										fontSize: 300,
 										lineHeight: 1,
-										color: C.ambar,
-										textShadow: brillo('rgba(255,176,0,0.4)', 30),
+										color: GRIS.rojo,
+										textShadow: brillo('rgba(255,30,30,0.4)', 30),
 									}}
 								>
 									{n}
 								</div>
 							))}
 						</div>
-						<div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,14,18,0.85) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(10,14,18,0.85) 100%)'}} />
 					</div>
 				);
 			})}
@@ -109,7 +120,6 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 	const inicioFuga = Math.floor(dur * 0.5);
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="niebla" dur={dur} />
 			<Camara dur={dur} zoom={[1.02 * zoomFinal, 1.08 * zoomFinal]} rot={[-1, 1]}>
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
 					<div style={{display: 'flex', alignItems: 'center'}}>
@@ -144,7 +154,7 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 									</div>
 									{fuga > 0 && icono !== 'barril' && (
 										<div style={{position: 'absolute', inset: 0, opacity: fuga}}>
-											<Persona color={C.ambar} hueca />
+											<Persona color={GRIS.rojo} hueca />
 										</div>
 									)}
 								</div>
@@ -153,7 +163,6 @@ export const Contador: React.FC<BloqueProps> = ({p, ep}) => {
 					</div>
 				</AbsoluteFill>
 			</Camara>
-			<Vineta />
 		</AbsoluteFill>
 	);
 };

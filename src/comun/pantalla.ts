@@ -376,3 +376,32 @@ export const dibujarCRT = (g: G, W: number, H: number, t: number) => {
 	g.fillStyle = r;
 	g.fillRect(0, 0, W, H);
 };
+
+/** Cursor de «ocupado» de la época: reloj de arena que gira despacio. */
+export const dibujarEspera = (g: G, x: number, y: number, s: number, t: number) => {
+	g.save();
+	g.translate(x + 10 * s, y + 14 * s);
+	g.rotate(Math.floor(t * 6) * (Math.PI / 6) * 0.25);
+	g.scale(s, s);
+	g.fillStyle = '#fff';
+	g.strokeStyle = '#000';
+	g.lineWidth = 1.6;
+	g.beginPath();
+	g.moveTo(-8, -12);
+	g.lineTo(8, -12);
+	g.lineTo(1.5, 0);
+	g.lineTo(8, 12);
+	g.lineTo(-8, 12);
+	g.lineTo(-1.5, 0);
+	g.closePath();
+	g.fill();
+	g.stroke();
+	g.fillStyle = '#c8a24a';
+	g.beginPath();
+	g.moveTo(-5, 10);
+	g.lineTo(5, 10);
+	g.lineTo(0, 4);
+	g.closePath();
+	g.fill();
+	g.restore();
+};

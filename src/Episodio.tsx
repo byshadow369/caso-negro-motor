@@ -20,7 +20,7 @@ import {Galeria} from './bloques/Galeria';
 import {MapaRed} from './bloques/MapaRed';
 import {Personas} from './bloques/Personas';
 import {LineaTiempo} from './bloques/LineaTiempo';
-import {Subtitulos} from './comun/Subtitulos';
+import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
@@ -57,34 +57,32 @@ const Falta: React.FC<BloqueProps> = ({p}) => (
 	</AbsoluteFill>
 );
 
-/** Cámara viva encima de cada bloque: deriva lenta (alterna acercar/alejar), golpe de zoom en cada
- *  palabra clave y una sacudida corta. Un bloque la apaga con params.rig = false. */
+/** Cámara viva encima de cada bloque, como en la referencia: deriva lenta y continua (alterna
+ *  acercar/alejar) y, en cada palabra clave, un empujón suave de zoom SIN sacudidas.
+ *  Un bloque la apaga con params.rig = false. */
 const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	if (p.params.rig === false) return <>{children}</>;
 	const largo = p.duracion + p.trans;
-	const deriva = i % 2 === 0 ? interpolate(f, [0, largo], [1.0, 1.06], CL) : interpolate(f, [0, largo], [1.06, 1.0], CL);
+	const deriva = i % 2 === 0 ? interpolate(f, [0, largo], [1.0, 1.045], CL) : interpolate(f, [0, largo], [1.045, 1.0], CL);
 	let golpe = 0;
-	let sacudida = 0;
 	for (const c of p.claves) {
-		if (f >= c.frame) {
-			golpe += 0.045 * spring({frame: f - c.frame, fps, config: {damping: 16, stiffness: 160}});
-			sacudida += 9 * Math.exp(-(f - c.frame) / 4);
-		}
+		if (f >= c.frame) golpe += 0.025 * spring({frame: f - c.frame, fps, config: {damping: 30, stiffness: 60}});
 	}
-	const dx = Math.sin(f * 1.7) * sacudida + Math.sin(f * 0.045 + i) * 6;
-	const dy = Math.cos(f * 2.3) * sacudida * 0.7 + Math.cos(f * 0.037 + i) * 4;
-	const giro = Math.sin(f * 0.02 + i * 1.3) * 0.35;
-	return (
-		<AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva + golpe}) rotate(${giro}deg)`}}>{children}</AbsoluteFill>
-	);
+	const dx = Math.sin(f / 70 + i) * 8;
+	const dy = Math.cos(f / 85 + i) * 5;
+	return <AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva + golpe})`}}>{children}</AbsoluteFill>;
 };
+
+/** Bloques que se dibujan sobre el estudio gris común (sin fondo propio): así, al cambiar de plano,
+ *  solo se mueven las tarjetas y el fondo queda quieto, como en la referencia. */
+const ESTUDIO = new Set(['PantallaAzul', 'Titulo3D', 'Ventanas', 'Galeria', 'Contador', 'Personas', 'LineaTiempo', 'Documento', 'Silueta']);
 
 const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const B = BLOQUES[p.bloque] ?? Falta;
 	return (
-		<AbsoluteFill style={{backgroundColor: C.negro, overflow: 'hidden'}}>
+		<AbsoluteFill style={{backgroundColor: ESTUDIO.has(p.bloque) ? undefined : C.negro, overflow: 'hidden'}}>
 			<CamaraViva p={p} i={i}>
 				<B p={p} ep={ep} />
 			</CamaraViva>
@@ -95,10 +93,12 @@ const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 
 const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 	const {voces, musica, sfx, ducking} = ep.audio;
-	// La música baja sola mientras habla el narrador
+	const desde = ep.audio.musicaDesde ?? 0;
+	// La música baja sola mientras habla el narrador (la voz siempre encima, como en la referencia)
 	const volumenMusica = (f: number) => {
-		const d = Math.min(...ducking.map(([a, b]) => (f < a ? a - f : f > b ? f - b : 0)), 999);
-		return interpolate(d, [0, 12], [0.22, 0.45], CL);
+		const fa = f + desde;
+		const d = Math.min(...ducking.map(([a, b]) => (fa < a ? a - fa : fa > b ? fa - b : 0)), 999);
+		return interpolate(d, [0, 12], [0.13, 0.28], CL) * interpolate(f, [0, 20], [0, 1], CL);
 	};
 	return (
 		<>
@@ -107,12 +107,21 @@ const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 					<Audio src={staticFile(v.src)} volume={1} />
 				</Sequence>
 			))}
-			{musica && <Audio src={staticFile(musica)} volume={volumenMusica} />}
-			{sfx.map((s, i) => (
-				<Sequence key={i} from={s.desde} layout="none">
-					<Audio src={staticFile(s.src)} volume={s.vol} />
+			{musica && (
+				<Sequence from={desde} layout="none">
+					<Audio src={staticFile(musica)} volume={volumenMusica} />
 				</Sequence>
-			))}
+			)}
+			{sfx.map((s, i) => {
+				const largo = s.hasta ? Math.max(1, s.hasta - s.desde) : undefined;
+				// si se corta antes de terminar, baja en 2 cuadros (sin chasquido)
+				const vol = largo ? (f: number) => s.vol * interpolate(f, [largo - 2, largo], [1, 0], CL) : s.vol;
+				return (
+					<Sequence key={i} from={s.desde} durationInFrames={largo} layout="none">
+						<Audio src={staticFile(s.src)} volume={vol} />
+					</Sequence>
+				);
+			})}
 		</>
 	);
 };
@@ -123,6 +132,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 	const negro = Math.max(interpolate(f, [0, 10], [1, 0], CL), interpolate(f, [ep.total - 24, ep.total], [0, 1], CL));
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000'}}>
+			<FondoEstudio />
 			<TransitionSeries>
 				{ep.planos.flatMap((p, i) => {
 					const ultimo = i === n - 1;
@@ -144,7 +154,6 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 				})}
 			</TransitionSeries>
 			<Grano ep={ep} />
-			{ep.subs && <Subtitulos subs={ep.subs} />}
 			<AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />
 			{ep.estimado && (
 				<div style={{position: 'absolute', top: 20, left: 20, fontFamily: F.texto, fontSize: 22, color: '#f55'}}>

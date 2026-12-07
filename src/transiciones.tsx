@@ -1,150 +1,198 @@
-import React from 'react';
-import {AbsoluteFill, random, useCurrentFrame} from 'remotion';
+import React, {useId} from 'react';
+import {AbsoluteFill, Easing, interpolate} from 'remotion';
 import type {TransitionPresentation, TransitionPresentationComponentProps} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
-import {iris} from '@remotion/transitions/iris';
-import {pushCut} from '@remotion/transitions/push-cut';
-import {slide} from '@remotion/transitions/slide';
-import {wipe} from '@remotion/transitions/wipe';
-import {C} from './marca';
-import {iv} from './comun/util';
+import {CL} from './comun/util';
+
+/*
+ * Transiciones copiadas de Detrás del Enigma (medidas cuadro a cuadro en 6 videos, ver
+ * analisis_detrasdelenigma/4_TRANSICIONES_Y_SONIDO.md):
+ * - 57-93 % de los cambios son CORTES secos (sin transición), casi siempre con un golpe de sonido.
+ * - Las transiciones con movimiento duran 4-6 cuadros (mediana 5) y llevan desenfoque de movimiento
+ *   en la dirección del movimiento; luego la imagen nueva FRENA despacio (curva de salida larga).
+ * - Nada de cubos, iris, glitch de colores ni destellos blancos: el «destello» de ellos es una luz
+ *   cálida de película o un zoom radial con aberración cromática.
+ */
 
 type Sin = Record<string, never>;
 type Props = TransitionPresentationComponentProps<Sin>;
 
-/** Fundido pasando por negro (tinta). */
-const Tinta: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
-	const op = presentationDirection === 'exiting' ? iv(p, [0, 0.5], [1, 0]) : iv(p, [0.5, 1], [0, 1]);
-	return <AbsoluteFill style={{opacity: op}}>{children}</AbsoluteFill>;
-};
+/** Curva de frenado largo (entra rápido, se asienta suave). */
+const frena = Easing.bezier(0.16, 1, 0.3, 1);
+/** Curva de aceleración para lo que sale. */
+const acelera = Easing.bezier(0.7, 0, 0.84, 0);
 
-/** Glitch: salto de imagen, colores corridos y barras de interferencia. */
-const Glitch: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
-	const f = useCurrentFrame();
-	const fuerza = 1 - Math.abs(p - 0.5) * 2;
-	const visible = presentationDirection === 'exiting' ? p < 0.5 : p >= 0.5;
-	const dx = (random(`gx${f}`) - 0.5) * 90 * fuerza;
-	const hue = fuerza * 70 * (random(`gh${f}`) > 0.5 ? 1 : -1);
-	return (
-		<AbsoluteFill>
-			<AbsoluteFill
-				style={{
-					opacity: visible ? 1 : 0,
-					transform: `translateX(${dx}px) scale(${1 + fuerza * 0.03})`,
-					filter: `hue-rotate(${hue}deg) saturate(${1 + fuerza * 1.5}) contrast(${1 + fuerza * 0.5})`,
-				}}
-			>
-				{children}
-			</AbsoluteFill>
-			{presentationDirection === 'entering' &&
-				new Array(9).fill(0).map((_, i) => (
-					<div
-						key={i}
-						style={{
-							position: 'absolute',
-							left: 0,
-							right: 0,
-							top: `${random(`by${f}-${i}`) * 100}%`,
-							height: 4 + random(`bh${f}-${i}`) * 40,
-							background: [C.ambar, C.cian, '#ffffff'][i % 3],
-							mixBlendMode: 'screen',
-							opacity: fuerza * 0.55 * random(`bo${f}-${i}`),
-							transform: `translateX(${(random(`bx${f}-${i}`) - 0.5) * 300}px)`,
-						}}
-					/>
-				))}
-		</AbsoluteFill>
-	);
-};
+/** Filtro SVG de desenfoque direccional (CSS blur no tiene dirección). */
+const Desenfoque: React.FC<{id: string; x: number; y: number}> = ({id, x, y}) => (
+	<svg width={0} height={0} style={{position: 'absolute'}}>
+		<filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+			<feGaussianBlur stdDeviation={`${x.toFixed(2)} ${y.toFixed(2)}`} />
+		</filter>
+	</svg>
+);
 
-/** Zoom a través: la escena saliente se acerca y se desvanece; la entrante llega desde lejos. */
-const Zoom: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+const useIdLimpio = () => useId().replace(/[^a-zA-Z0-9]/g, '');
+
+/** EMPUJE: lo que sale sube y se va con desenfoque vertical; lo nuevo llega desde abajo y frena.
+ *  (Detrás del Enigma, YouAreAnIdiot 0:03.8) */
+const Empuje: React.FC<Props & {dir: 'arriba' | 'izquierda'}> = ({children, presentationDirection, presentationProgress: p, dir}) => {
+	const id = useIdLimpio();
 	const sale = presentationDirection === 'exiting';
-	const escala = sale ? iv(p, [0, 1], [1, 1.6]) : iv(p, [0, 1], [0.82, 1]);
-	const op = sale ? iv(p, [0, 0.6], [1, 0]) : iv(p, [0.25, 1], [0, 1]);
-	const desenfoque = sale ? iv(p, [0, 1], [0, 10]) : iv(p, [0.25, 1], [8, 0]);
+	const vertical = dir === 'arriba';
+	const H = vertical ? 1080 : 1920;
+	let d: number;
+	let vel: number;
+	if (sale) {
+		const k = interpolate(p, [0, 0.55], [0, 1], {...CL, easing: acelera});
+		d = -k * H * 0.75;
+		vel = interpolate(p, [0, 0.3, 0.55], [0, 1, 0.6], CL);
+	} else {
+		const k = interpolate(p, [0.2, 1], [0, 1], {...CL, easing: frena});
+		d = (1 - k) * H * 0.85;
+		vel = interpolate(p, [0.2, 0.35, 0.8], [1, 0.8, 0], CL);
+	}
+	const borr = vel * 38;
+	const op = sale ? interpolate(p, [0.3, 0.6], [1, 0], CL) : interpolate(p, [0.18, 0.32], [0, 1], CL);
 	return (
-		<AbsoluteFill style={{transform: `scale(${escala})`, opacity: op, filter: `blur(${desenfoque}px)`}}>
+		<AbsoluteFill
+			style={{
+				transform: vertical ? `translateY(${d}px) scale(${1 - vel * 0.04})` : `translateX(${d}px) scale(${1 - vel * 0.04})`,
+				filter: borr > 0.3 ? `url(#${id})` : undefined,
+				opacity: op,
+			}}
+		>
+			<Desenfoque id={id} x={vertical ? 0 : borr} y={vertical ? borr : 0} />
 			{children}
 		</AbsoluteFill>
 	);
 };
 
-/** Cubo 3D: la escena gira como la cara de un cubo y entra la siguiente. */
-const Cubo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
-	const sale = presentationDirection === 'exiting';
-	const ang = sale ? -90 * p : 90 * (1 - p);
-	const z = -540 * Math.sin(Math.PI * p);
+/** DESLIZA: la imagen nueva entra de lado, inclinada, y se monta ENCIMA de la anterior
+ *  (la anterior se queda quieta y se oscurece). (YouAreAnIdiot 0:08.4, Cicada 0:33.5) */
+const Desliza: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{filter: `brightness(${interpolate(p, [0.3, 1], [1, 0.55], CL)})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
+	const vel = interpolate(p, [0, 0.15, 0.7], [1, 1, 0], CL);
 	return (
-		<AbsoluteFill style={{perspective: 1800, overflow: 'hidden', background: '#000'}}>
+		<AbsoluteFill style={{perspective: 1800}}>
 			<AbsoluteFill
 				style={{
-					transformOrigin: sale ? '100% 50%' : '0% 50%',
-					transform: `translateZ(${z}px) rotateY(${ang}deg)`,
-					filter: `brightness(${1 - 0.6 * Math.abs(ang) / 90})`,
-					backfaceVisibility: 'hidden',
+					transform: `translateX(${(1 - k) * 1500}px) rotateY(${(1 - k) * -28}deg) rotateZ(${(1 - k) * 4}deg)`,
+					filter: vel > 0.02 ? `url(#${id})` : undefined,
+					opacity: interpolate(p, [0, 0.12], [0, 1], CL),
 				}}
 			>
+				<Desenfoque id={id} x={vel * 40} y={0} />
 				{children}
 			</AbsoluteFill>
 		</AbsoluteFill>
 	);
 };
 
-/** Látigo: paneo rapidísimo con desenfoque de movimiento. */
-const Latigo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
-	const sale = presentationDirection === 'exiting';
-	const curva = (x: number) => x * x * (3 - 2 * x);
-	const x = sale ? -curva(p) * 2200 : (1 - curva(p)) * 2200;
-	const borroso = Math.sin(Math.PI * p) * 28;
+/** GOLPE: la imagen nueva aparece grande y desenfocada y se asienta en 5 cuadros (golpe de zoom).
+ *  (YouAreAnIdiot 0:37.7, pantalla azul) */
+const Golpe: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{opacity: p < 0.15 ? 1 : 0}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.15, 1], [0, 1], {...CL, easing: frena});
 	return (
-		<AbsoluteFill style={{transform: `translateX(${x}px) skewX(${(sale ? -1 : 1) * borroso * 0.3}deg)`, filter: `blur(${borroso}px)`}}>
+		<AbsoluteFill
+			style={{
+				opacity: p >= 0.15 ? 1 : 0,
+				transform: `scale(${1.32 - 0.32 * k})`,
+				filter: `blur(${(1 - k) * 14}px) brightness(${1 + (1 - k) * 0.35})`,
+			}}
+		>
 			{children}
 		</AbsoluteFill>
 	);
 };
 
-/** Destello con zoom: la escena salta hacia la cámara en un fogonazo blanco. */
-const Destello: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+/** DISUELVE: la tarjeta se apaga en el gris del estudio y aparece la siguiente (Voynich, Cicada). */
+const Disuelve: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const sale = presentationDirection === 'exiting';
+	const op = sale ? interpolate(p, [0, 0.6], [1, 0], {...CL, easing: Easing.inOut(Easing.quad)}) : interpolate(p, [0.45, 1], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+	const esc = sale ? 1 - p * 0.03 : 1.03 - 0.03 * p;
+	return <AbsoluteFill style={{opacity: op, transform: `scale(${esc})`}}>{children}</AbsoluteFill>;
+};
+
+/** ZOOM RADIAL: se mete en la imagen con desenfoque y colores corridos y sale a la siguiente
+ *  ya acercada, que se asienta. (Jonathan James 0:40) */
+const ZoomRadial: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const sale = presentationDirection === 'exiting';
+	const fuerza = sale ? interpolate(p, [0, 0.5], [0, 1], {...CL, easing: acelera}) : interpolate(p, [0.5, 1], [1, 0], {...CL, easing: frena});
+	const esc = sale ? 1 + fuerza * 0.9 : 1 + fuerza * 0.5;
+	const ab = fuerza * 14;
+	const visible = sale ? p < 0.5 : p >= 0.5;
+	return (
+		<AbsoluteFill style={{opacity: visible ? 1 : 0}}>
+			{/* tres copias desplazadas = aberración cromática */}
+			{[
+				['#ff0000', -ab],
+				['#00ffff', ab],
+			].map(([color, dx]) => (
+				<AbsoluteFill
+					key={color as string}
+					style={{
+						transform: `scale(${esc}) translateX(${dx}px)`,
+						filter: `blur(${fuerza * 10}px)`,
+						opacity: fuerza * 0.5,
+						mixBlendMode: 'screen',
+					}}
+				>
+					{children}
+					<AbsoluteFill style={{background: color as string, mixBlendMode: 'multiply'}} />
+				</AbsoluteFill>
+			))}
+			<AbsoluteFill style={{transform: `scale(${esc})`, filter: `blur(${fuerza * 12}px)`, opacity: 1 - fuerza * 0.35}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** LUZ: velo de luz cálida de película que tapa y destapa (Mona Lisa 0:19). Reemplaza al destello blanco. */
+const Luz: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
 	const sale = presentationDirection === 'exiting';
 	if (sale) {
-		return <AbsoluteFill style={{transform: `scale(${1 + p * p * 0.5})`}}>{children}</AbsoluteFill>;
+		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, filter: `brightness(${1 + p * 0.8})`}}>{children}</AbsoluteFill>;
 	}
-	const blanco = p < 0.5 ? iv(p, [0.15, 0.5], [0, 1]) : iv(p, [0.5, 1], [1, 0]);
+	const velo = p < 0.5 ? interpolate(p, [0.05, 0.5], [0, 0.92], CL) : interpolate(p, [0.5, 1], [0.92, 0], {...CL, easing: Easing.out(Easing.quad)});
 	return (
 		<AbsoluteFill>
-			<AbsoluteFill style={{transform: `scale(${1.25 - 0.25 * iv(p, [0.5, 1], [0, 1])})`, opacity: p >= 0.5 ? 1 : 0}}>{children}</AbsoluteFill>
-			<AbsoluteFill style={{background: '#fff8e8', opacity: blanco}} />
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, transform: `scale(${1.06 - 0.06 * interpolate(p, [0.5, 1], [0, 1], CL)})`}}>{children}</AbsoluteFill>
+			<AbsoluteFill
+				style={{
+					opacity: velo,
+					background:
+						'radial-gradient(ellipse 70% 90% at 70% 40%, rgba(255,236,200,1) 0%, rgba(255,176,80,0.95) 35%, rgba(220,110,30,0.75) 65%, rgba(120,40,10,0.4) 100%)',
+					mixBlendMode: 'screen',
+				}}
+			/>
 		</AbsoluteFill>
 	);
 };
 
-const propia = (component: React.FC<Props>): TransitionPresentation<Sin> => ({component, props: {}});
+// Componentes estables (definidos una vez): si se crearan en cada cuadro, React volvería a montar
+// la escena entera en cada cuadro (y los lienzos 3D se reiniciarían).
+const EmpujeArriba: React.FC<Props> = (props) => <Empuje {...props} dir="arriba" />;
+const EmpujeLado: React.FC<Props> = (props) => <Empuje {...props} dir="izquierda" />;
+const TABLA: Record<string, React.FC<Props>> = {
+	empuje: EmpujeArriba,
+	empujelado: EmpujeLado,
+	desliza: Desliza,
+	golpe: Golpe,
+	disuelve: Disuelve,
+	zoomradial: ZoomRadial,
+	luz: Luz,
+};
+const PRESENTACIONES: Record<string, TransitionPresentation<Sin>> = Object.fromEntries(
+	Object.entries(TABLA).map(([k, component]) => [k, {component, props: {}}]),
+);
+const FUNDIDO = fade();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const presentacion = (nombre: string, ancho: number, alto: number): TransitionPresentation<any> => {
-	switch (nombre) {
-		case 'barrido':
-			return wipe({direction: 'from-left'});
-		case 'destello':
-			return propia(Destello);
-		case 'corteblanco':
-			return pushCut({flashColor: '#ffffff', flashOpacity: 0.85});
-		case 'cubo':
-			return propia(Cubo);
-		case 'latigo':
-			return propia(Latigo);
-		case 'tinta':
-			return propia(Tinta);
-		case 'glitch':
-			return propia(Glitch);
-		case 'zoom':
-			return propia(Zoom);
-		case 'iris':
-			return iris({width: ancho, height: alto});
-		case 'empuje':
-			return slide({direction: 'from-right'});
-		default:
-			return fade();
-	}
-};
+export const presentacion = (nombre: string, _ancho: number, _alto: number): TransitionPresentation<any> =>
+	PRESENTACIONES[nombre] ?? FUNDIDO;

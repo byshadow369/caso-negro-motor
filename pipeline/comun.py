@@ -20,8 +20,13 @@ BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D", "Ordenador3D
 BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
                   "LineaTiempo", "Personas"}
 # Transición -> cuadros que dura (0 = corte seco)
-TRANSICIONES = {"corte": 0, "barrido": 14, "destello": 12, "tinta": 18, "glitch": 10,
-                "zoom": 14, "iris": 16, "empuje": 14, "fundido": 16, "cubo": 18, "latigo": 10}
+TRANSICIONES = {
+    # estilo Detrás del Enigma (medido): corte seco por defecto; movimientos cortos con desenfoque
+    "corte": 0, "empuje": 10, "empujelado": 10, "desliza": 10, "golpe": 6, "disuelve": 14,
+    "zoomradial": 10, "luz": 12,
+    # antiguas (episodio piloto): ahora se dibujan como fundido
+    "barrido": 14, "destello": 12, "tinta": 18, "glitch": 10, "zoom": 14, "iris": 16,
+    "fundido": 16, "cubo": 18, "latigo": 10}
 
 
 def carpeta_episodio(arg: str) -> Path:

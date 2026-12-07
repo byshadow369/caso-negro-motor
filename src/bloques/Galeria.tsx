@@ -1,86 +1,90 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {Fondo, Vineta} from '../comun/Escena';
-import {Foto, iv, rec} from '../comun/util';
-import {C, F} from '../marca';
+import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from 'remotion';
+import {Escenario, Tarjeta, TextoEstudio} from '../comun/Estudio';
+import {CL, Foto, rec} from '../comun/util';
 import type {BloqueProps} from '../tipos';
 
-const MEDIA = 9; // medio largo (cuadros) de cada transición 3D entre fotos
-const EFECTOS = ['cubo', 'volteo', 'profundidad'] as const;
+/** Separación entre tarjetas en la «pared» (px) y tamaño de cada tarjeta. */
+const PASO = 1500;
+const TW = 1240;
+const TH = 760;
+/** Cuadros que dura el viaje de la cámara de una tarjeta a la siguiente. */
+const VIAJE = 16;
 
-/** Transformación de una foto que sale (sale = true) o entra, con progreso 0..1. */
-const paso3D = (efecto: string, k: number, sale: boolean): React.CSSProperties => {
-	switch (efecto) {
-		case 'cubo':
-			return sale
-				? {transformOrigin: '100% 50%', transform: `translateX(${-k * 100}%) rotateY(${-90 * k}deg)`, filter: `brightness(${1 - 0.6 * k})`}
-				: {transformOrigin: '0% 50%', transform: `translateX(${(1 - k) * 100}%) rotateY(${90 * (1 - k)}deg)`, filter: `brightness(${0.4 + 0.6 * k})`};
-		case 'volteo':
-			return sale
-				? {transform: `rotateX(${k * 90}deg)`, opacity: k < 0.5 ? 1 : 0}
-				: {transform: `rotateX(${-(1 - k) * 90}deg)`, opacity: k >= 0.5 ? 1 : 0};
-		default:
-			return sale
-				? {transform: `translateZ(${-900 * k}px) rotateY(${30 * k}deg)`, opacity: 1 - k * 0.9}
-				: {transform: `translateX(${(1 - k) * 120}%) rotateY(${-40 * (1 - k)}deg)`};
-	}
-};
-
-/** Una foto y luego otra con un paso 3D entre ellas (cubo, volteo, profundidad); cada foto con su
- *  propio movimiento de cámara. */
+/**
+ * Fotos como tarjetas en una pared 3D del estudio; la cámara se desliza de una a otra
+ * (Detrás del Enigma, YouAreAnIdiot 1:39 y Voynich): sin cubos ni volteos ni destellos.
+ * El viaje dura ~16 cuadros con aceleración y frenado suaves, y un poco de desenfoque solo
+ * mientras se mueve. Cada foto tiene su pie de foto que aparece palabra por palabra.
+ */
 export const Galeria: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const dur = p.duracion + p.trans;
 	const imgs: string[] = p.params.imgs ?? [];
 	const pies: string[] = p.params.pies ?? [];
 	const cortes: number[] = p.params.cortes ?? [];
-	const limites = [0, ...cortes, dur];
+	// posición de la cámara (en «tarjetas»): avanza de a una en cada corte
+	let pos = 0;
+	let vel = 0;
+	cortes.forEach((c) => {
+		const a = c - VIAJE / 2;
+		pos += interpolate(f, [a, a + VIAJE], [0, 1], {...CL, easing: Easing.inOut(Easing.cubic)});
+		const k = (f - a) / VIAJE;
+		if (k > 0 && k < 1) vel = Math.sin(Math.PI * k);
+	});
+	// la pared gira un poco hacia el lado al que vamos y la cámara se aleja durante el viaje
+	const giro = -14 + Math.sin(f / 80) * 3;
+	const alejar = vel * 220;
+	const actual = Math.round(pos);
+	const inicioActual = actual === 0 ? 0 : cortes[actual - 1] ?? 0;
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="gris" dur={dur} polvo />
-			<AbsoluteFill style={{perspective: 2200}}>
-				{imgs.map((clave, i) => {
-					const a = limites[i];
-					const b = limites[i + 1];
-					if (f < a - MEDIA || f > b + MEDIA) return null;
-					let estilo: React.CSSProperties = {};
-					if (i > 0 && f < a + MEDIA) estilo = paso3D(EFECTOS[(i - 1) % EFECTOS.length], iv(f, [a - MEDIA, a + MEDIA], [0, 1]), false);
-					else if (i < imgs.length - 1 && f > b - MEDIA) estilo = paso3D(EFECTOS[i % EFECTOS.length], iv(f, [b - MEDIA, b + MEDIA], [0, 1]), true);
-					const local = f - a;
-					const largo = b - a;
-					const kb = iv(local, [0, largo + MEDIA], [1.05, 1.18]);
-					const px = (i % 2 === 0 ? -1 : 1) * iv(local, [0, largo + MEDIA], [-2, 2]);
-					return (
-						<AbsoluteFill key={clave + i} style={{alignItems: 'center', justifyContent: 'center', transformStyle: 'preserve-3d', ...estilo}}>
-							<div
-								style={{
-									position: 'relative',
-									width: 1500,
-									height: 900,
-									overflow: 'hidden',
-									border: `10px solid ${C.hueso}`,
-									boxShadow: '0 40px 90px rgba(0,0,0,0.75)',
-									background: '#111',
-								}}
+			<svg width={0} height={0} style={{position: 'absolute'}}>
+				<filter id={`gal-${p.id}`} x="-10%" y="-10%" width="120%" height="120%">
+					<feGaussianBlur stdDeviation={`${(vel * 16).toFixed(2)} 0`} />
+				</filter>
+			</svg>
+			<Escenario perspectiva={1700}>
+				<AbsoluteFill
+					style={{
+						transformStyle: 'preserve-3d',
+						transform: `translateZ(${-alejar}px) rotateY(${giro}deg) translateX(${-pos * PASO}px)`,
+						filter: vel > 0.05 ? `url(#gal-${p.id})` : undefined,
+					}}
+				>
+					{imgs.map((k, i) => {
+						const lejos = Math.abs(i - pos);
+						// cada tarjeta respira a su ritmo; la que está en foco se acerca un poco
+						const z = (1 - Math.min(1, lejos)) * 60;
+						return (
+							<Tarjeta
+								key={k}
+								ancho={TW}
+								alto={TH}
+								x={i * PASO}
+								z={z}
+								rotY={Math.sin(f / 70 + i) * 2.5}
+								rotX={Math.cos(f / 90 + i) * 1.8}
+								y={-40 + Math.sin(f / 60 + i * 2) * 6}
+								style={{opacity: 1 - Math.min(0.6, lejos * 0.45)}}
 							>
-								<div style={{position: 'absolute', inset: 0, transform: `scale(${kb}) translateX(${px}%)`}}>
-									<Foto r={rec(ep, clave)} nombre={clave} style={{filter: 'contrast(1.08) saturate(0.85)'}} />
-								</div>
-								<div style={{position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 30%)'}} />
-								{pies[i] && (
-									<div style={{position: 'absolute', left: 30, bottom: 24, fontFamily: F.maquina, fontSize: 32, color: C.hueso, letterSpacing: 2}}>
-										{pies[i]}
-									</div>
-								)}
-							</div>
-						</AbsoluteFill>
-					);
-				})}
-			</AbsoluteFill>
-			{cortes.map((c, i) => (
-				<AbsoluteFill key={i} style={{background: '#fff', opacity: iv(f, [c - 3, c, c + 5], [0, 0.35, 0]), pointerEvents: 'none'}} />
-			))}
-			<Vineta fuerza={0.7} />
+								<AbsoluteFill style={{transform: `scale(${1.04 + 0.05 * Math.min(1, Math.max(0, (f - (i === 0 ? 0 : cortes[i - 1] ?? 0)) / (dur / imgs.length)))})`}}>
+									<Foto r={rec(ep, k)} nombre={k} />
+								</AbsoluteFill>
+							</Tarjeta>
+						);
+					})}
+				</AbsoluteFill>
+			</Escenario>
+			{pies[actual] && vel < 0.3 && (
+				<AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 70}}>
+					<TextoEstudio
+						key={actual}
+						palabras={pies[actual].split(' ').map((t, j) => ({t, f: inicioActual + VIAJE / 2 + 2 + j * 3}))}
+						tam={44}
+					/>
+				</AbsoluteFill>
+			)}
 		</AbsoluteFill>
 	);
 };

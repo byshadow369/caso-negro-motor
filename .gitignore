@@ -3,3 +3,12 @@ out/
 .cache/
 public/ep/
 __pycache__/
+# claves y credenciales: nunca al repo (van como secretos de GitHub)
+.env
+.env.*
+*.key
+*.pem
+kaggle.json
+rclone.conf
+credentials*.json
+client_secret*.json

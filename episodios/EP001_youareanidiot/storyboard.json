@@ -23,7 +23,8 @@
     }
   },
   "musica": {
-    "estilo": "digital"
+    "estilo": "digital",
+    "desdePlano": "h03"
   },
   "fuentes": [
     "https://threats.kaspersky.com/en/threat/Trojan.JS.Offiz",
@@ -137,14 +138,32 @@
       },
       "vozDesde": 0.5,
       "duracionMin": 10.3,
-      "transicion": "glitch"
+      "transicion": "golpe",
+      "claves": [
+        {
+          "texto": "Solo tenías que abrir un enlace",
+          "en": "Solo",
+          "rojo": [
+            "enlace"
+          ]
+        }
+      ]
     },
     {
       "id": "h02",
       "texto": "Y tu computadora dejaba de ser tuya.",
       "bloque": "PantallaAzul",
       "params": {},
-      "transicion": "destello"
+      "transicion": "empuje",
+      "claves": [
+        {
+          "texto": "Y tu computadora dejaba de ser tuya",
+          "en": "Y",
+          "rojo": [
+            "tuya"
+          ]
+        }
+      ]
     },
     {
       "id": "h03",
@@ -154,9 +173,9 @@
         "titulo": "YOU ARE AN IDIOT",
         "sub": "EXPEDIENTE 002"
       },
-      "subs": false,
       "pausa": 0.5,
-      "transicion": "latigo"
+      "transicion": "disuelve",
+      "claves": []
     },
     {
       "id": "h04",
@@ -168,11 +187,22 @@
       },
       "claves": [
         {
-          "texto": "SIN DESCARGAS",
-          "en": "descargabas"
+          "texto": "No descargabas nada",
+          "en": "No",
+          "rojo": [
+            "nada"
+          ],
+          "dura": 0.8
+        },
+        {
+          "texto": "unas líneas de JavaScript",
+          "en": "unas",
+          "rojo": [
+            "JavaScript"
+          ]
         }
       ],
-      "transicion": "zoom"
+      "transicion": "empuje"
     },
     {
       "id": "h05",
@@ -183,7 +213,16 @@
         "enClic": "cerrabas",
         "rig": false
       },
-      "transicion": "glitch"
+      "transicion": "desliza",
+      "claves": [
+        {
+          "texto": "abría otras nuevas",
+          "en": "abría",
+          "rojo": [
+            "nuevas"
+          ]
+        }
+      ]
     },
     {
       "id": "h06",
@@ -212,7 +251,9 @@
         }
       ],
       "extra": 2.0,
-      "transicion": "cubo"
+      "transicion": "corte",
+      "claves": [],
+      "golpeCorte": true
     },
     {
       "id": "h07",
@@ -229,11 +270,14 @@
       },
       "claves": [
         {
-          "texto": "SIN BLOQUEADOR",
-          "en": "bloqueador"
+          "texto": "sin bloqueador de ventanas",
+          "en": "sin",
+          "rojo": [
+            "bloqueador"
+          ]
         }
       ],
-      "transicion": "barrido"
+      "transicion": "zoomradial"
     },
     {
       "id": "h08",
@@ -255,7 +299,17 @@
           }
         ]
       },
-      "transicion": "destello"
+      "transicion": "empuje",
+      "claves": [
+        {
+          "texto": "disfrazados de bromas",
+          "en": "disfrazados",
+          "rojo": [
+            "bromas"
+          ],
+          "pos": "arriba"
+        }
+      ]
     },
     {
       "id": "h09",
@@ -281,7 +335,8 @@
         ]
       },
       "pausa": 0.4,
-      "transicion": "tinta"
+      "transicion": "desliza",
+      "claves": []
     },
     {
       "id": "h10",
@@ -301,12 +356,16 @@
       },
       "claves": [
         {
-          "texto": "OFFIZ",
-          "en": "Offiz",
-          "estilo": "glitch"
+          "texto": "como troyano",
+          "en": "como",
+          "rojo": [
+            "troyano"
+          ],
+          "pos": "arriba"
         }
       ],
-      "transicion": "empuje"
+      "transicion": "corte",
+      "golpeCorte": true
     },
     {
       "id": "h11",
@@ -319,7 +378,17 @@
         "rig": false
       },
       "pausa": 0.6,
-      "transicion": "glitch"
+      "transicion": "empujelado",
+      "claves": [
+        {
+          "texto": "aparecía un mensaje",
+          "en": "aparecía",
+          "rojo": [
+            "mensaje"
+          ],
+          "pos": "arriba"
+        }
+      ]
     },
     {
       "id": "h12",
@@ -346,7 +415,8 @@
           }
         ]
       },
-      "transicion": "iris"
+      "transicion": "luz",
+      "claves": []
     },
     {
       "id": "h13",
@@ -377,7 +447,17 @@
         ],
         "sello": "SIN CONFIRMAR"
       },
-      "transicion": "barrido"
+      "transicion": "disuelve",
+      "claves": [
+        {
+          "texto": "¿Quién lo creó?",
+          "en": "Quién",
+          "estilo": "rojo",
+          "pos": "arriba",
+          "tam": 84,
+          "dura": 1.3
+        }
+      ]
     },
     {
       "id": "h14",
@@ -388,12 +468,17 @@
       },
       "claves": [
         {
-          "texto": "SOLO QUERÍA REÍRSE DE TI",
-          "en": "Solo"
+          "texto": "Solo quería reírse de ti",
+          "en": "Solo",
+          "rojo": [
+            "ti"
+          ],
+          "pos": "izquierda",
+          "tam": 64
         }
       ],
       "pausa": 0.5,
-      "transicion": "zoom"
+      "transicion": "zoomradial"
     },
     {
       "id": "h15",
@@ -403,7 +488,16 @@
         "modo": "final",
         "rig": false
       },
-      "transicion": "tinta"
+      "transicion": "disuelve",
+      "claves": [
+        {
+          "texto": "una página te quitaba el control",
+          "en": "una",
+          "rojo": [
+            "control"
+          ]
+        }
+      ]
     },
     {
       "id": "h16",
@@ -413,7 +507,18 @@
         "img": "crt_casa",
         "estado": "CASO ARCHIVADO"
       },
-      "extra": 2.8
+      "extra": 2.8,
+      "claves": [
+        {
+          "texto": "Con un solo clic",
+          "en": "Con",
+          "rojo": [
+            "clic"
+          ],
+          "pos": "arriba"
+        }
+      ]
     }
-  ]
+  ],
+  "subtitulos": false
 }

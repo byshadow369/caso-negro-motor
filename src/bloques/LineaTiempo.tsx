@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Fondo, Vineta} from '../comun/Escena';
+import {GRIS} from '../comun/Estudio';
 import {Texto3D} from '../comun/Texto3D';
 import {iv} from '../comun/util';
 import {brillo, C, F} from '../marca';
@@ -31,7 +31,6 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 	const linea = iv(f, [0, (hitos.at(-1)?.enFrame ?? 0) + 10], [0, (hitos.length - 1) * PASO + 400]);
 	return (
 		<AbsoluteFill>
-			<Fondo ep={ep} tipo="niebla" dur={dur} />
 			<AbsoluteFill style={{perspective: 1500, alignItems: 'center', justifyContent: 'center'}}>
 				<div
 					style={{
@@ -43,7 +42,7 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 					}}
 				>
 					{/* línea y su brillo */}
-					<div style={{position: 'absolute', left: -600, top: 0, width: linea + 600, height: 6, background: C.ambar, boxShadow: brillo('rgba(255,176,0,0.6)', 18)}} />
+					<div style={{position: 'absolute', left: -600, top: 0, width: linea + 600, height: 6, background: GRIS.rojo, boxShadow: brillo('rgba(255,30,30,0.6)', 18)}} />
 					<div style={{position: 'absolute', left: -600, top: 2, width: (hitos.length + 1) * PASO + 600, height: 2, background: 'rgba(237,230,214,0.18)'}} />
 					{hitos.map((h, i) => {
 						const e = spring({frame: f - h.enFrame + 4, fps, config: {damping: 12, stiffness: 120}});
@@ -54,7 +53,7 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 							<div key={i} style={{position: 'absolute', left: x, top: 0, transformStyle: 'preserve-3d'}}>
 								{visible && (
 									<>
-										<div style={{position: 'absolute', left: -16, top: -13, width: 32, height: 32, borderRadius: 16, background: C.ambar, boxShadow: brillo('rgba(255,176,0,0.8)', 16)}} />
+										<div style={{position: 'absolute', left: -16, top: -13, width: 32, height: 32, borderRadius: 16, background: GRIS.rojo, boxShadow: brillo('rgba(255,30,30,0.8)', 16)}} />
 										<div
 											style={{
 												position: 'absolute',
@@ -63,7 +62,7 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 												width: 32 + pulso * 80,
 												height: 32 + pulso * 80,
 												borderRadius: '50%',
-												border: `3px solid ${C.ambar}`,
+												border: `3px solid ${GRIS.rojo}`,
 												opacity: 1 - pulso,
 											}}
 										/>
@@ -92,7 +91,7 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 										transform: `rotateX(${(1 - e) * 90}deg)`,
 										opacity: visible ? 1 : 0,
 										background: 'rgba(14,15,17,0.85)',
-										borderLeft: `8px solid ${C.ambar}`,
+										borderLeft: `8px solid ${GRIS.rojo}`,
 										padding: '20px 28px',
 									}}
 								>
@@ -104,7 +103,6 @@ export const LineaTiempo: React.FC<BloqueProps> = ({p, ep}) => {
 					})}
 				</div>
 			</AbsoluteFill>
-			<Vineta fuerza={0.8} />
 		</AbsoluteFill>
 	);
 };

@@ -23,7 +23,7 @@ permissions:
 
 env:
   EP: ${{ inputs.episodio }}
-  PARTES: 4
+  PARTES: 8
 
 jobs:
   preparar:
@@ -79,7 +79,7 @@ jobs:
         if: inputs.calidad != 'fotos'
         run: |
           mkdir -p out
-          npx remotion render Episodio out/audio.wav --codec=wav
+          npx remotion render Episodio out/audio.wav --codec=wav --timeout=240000
 
       - name: Cuadros sueltos para revisar
         if: inputs.calidad == 'fotos'
@@ -91,7 +91,7 @@ jobs:
             FR=$(python -c "import json;e=json.load(open('src/datos/episodio.json'));print(','.join(str(p['inicio']+p['duracion']//2) for p in e['planos']))")
           fi
           for n in ${FR//,/ }; do
-            npx remotion still build Episodio "out/fotos/$(printf %05d $n).jpg" --frame=$n --gl=swangle --scale=0.5 --jpeg-quality=85
+            npx remotion still build Episodio "out/fotos/$(printf %05d $n).jpg" --frame=$n --gl=swangle --scale=0.5 --jpeg-quality=85 --timeout=240000
           done
           python pipeline/enigma.py fotos out/fotos out/hoja_fotos.jpg
 
@@ -124,7 +124,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       matrix:
-        parte: [0, 1, 2, 3]
+        parte: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -147,7 +147,7 @@ jobs:
           B=$(( TOTAL * (${{ matrix.parte }} + 1) / PARTES - 1 ))
           echo "cuadros $A-$B de $TOTAL"
           mkdir -p partes
-          npx remotion render Episodio partes/parte${{ matrix.parte }}.mp4 --frames=$A-$B --muted --gl=swangle --concurrency=4 --scale=$ESCALA
+          npx remotion render Episodio partes/parte${{ matrix.parte }}.mp4 --frames=$A-$B --muted --gl=swangle --concurrency=3 --timeout=240000 --scale=$ESCALA
       - uses: actions/upload-artifact@v4
         with:
           name: parte${{ matrix.parte }}
@@ -176,12 +176,12 @@ jobs:
           pattern: parte*
           path: partes
           merge-multiple: true
-      - name: Unir partes, audio y volumen final (-14 LUFS)
+      - name: Unir partes, audio y volumen final (-16 LUFS)
         run: |
           for i in $(seq 0 $((PARTES - 1))); do echo "file 'parte$i.mp4'" >> partes/lista.txt; done
           ffmpeg -v error -y -f concat -safe 0 -i partes/lista.txt -c copy out/video.mp4
           ffmpeg -v error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy \
-            -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest out/final.mp4
+            -af loudnorm=I=-16:TP=-1.5:LRA=7 -ar 48000 -c:a aac -b:a 192k -shortest out/final.mp4
           rm out/video.mp4 out/audio.wav
       - name: Hoja de control y créditos
         run: |
