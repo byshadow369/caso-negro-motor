@@ -76,3 +76,13 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 1. Corre `python pipeline/enigma.py validar EPxxx`; tiene que dar ✓.
 2. Corre `python pipeline/enigma.py datos EPxxx --estimar` y luego `npx tsc --noEmit -p .`.
 3. Lanza un render con `calidad=fotos` y revisa la hoja de cuadros antes de pedir el `final`.
+
+## 9. Lo que se ve «rancio» y cómo evitarlo (lección del EP002, BonziBuddy)
+La primera versión de BonziBuddy se veía rancia: imágenes de stock que no eran el tema, gráficos de plantilla, una voz plana y música sintetizada. La referencia, en cambio, muestra **el objeto real del caso todo el tiempo**.
+- **Mostrar el tema de verdad.** Si el caso es un programa, una página o un personaje, hay que verlos: capturas de época, el personaje original y su página. Para eso están los recursos de **uso justo** (`"usoJusto": true`). Se bajan en la nube al renderizar, nunca se suben al repo, y quedan en `creditos.json`. Úsalos cortos y siempre con la voz comentando.
+  - `"web": "http://sitio.com/", "fecha": "AAAAMMDD…"`: captura de la página en Wayback Machine. Se muestra con el bloque **Navegador** (Internet Explorer de XP), que puede sumar un diálogo de descarga o una alerta falsa.
+  - `"agente": "Bonzi"`: los sprites y animaciones ORIGINALES de un personaje de Microsoft Agent (Bonzi, Peedy, Clippy, Merlin, Genie…), con el bloque **Personaje**: silueta que se revela, rótulo enorme detrás y desintegración.
+- **Nada de stock genérico** (manos tecleando, gente cualquiera) cuando el tema tiene su propio material.
+- **Abrir con un gancho visual**, como hace la referencia: años grandes en serif (**Anios**) → la silueta del protagonista → la revelación.
+- **Música real:** `"musica": {"pista": ["Investigations"]}` baja pistas de Kevin MacLeod (incompetech, CC BY 4.0, se acredita sola). No uses la música sintetizada en episodios nuevos.
+- **Voz con dirección:** en `voz.estilo` describe el tono como un buen canal de YouTube: cercano, contando un secreto, pausas antes de las revelaciones y un poco de ironía. Mide la duración con la voz real; Gemini va unas 2,7 palabras por segundo.

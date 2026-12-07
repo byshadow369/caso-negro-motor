@@ -32,14 +32,24 @@ const Persona: React.FC<{color: string; hueca?: boolean}> = ({color, hueca}) => 
 );
 
 const Ventanita: React.FC = () => (
+	// aviso emergente de Windows XP: barra azul, triángulo amarillo, líneas de texto y botón OK
 	<svg viewBox="0 0 60 46" width={74} height={57}>
-		<rect x={1} y={1} width={58} height={44} rx={3} fill="#e9edf2" stroke="#9aa6b2" strokeWidth={2} />
-		<rect x={1} y={1} width={58} height={10} rx={3} fill="#2f6fd1" />
-		<rect x={47} y={3} width={9} height={6} rx={1} fill="#d9453a" />
-		<circle cx={30} cy={28} r={9} fill={GRIS.rojo} />
-		<circle cx={27} cy={26} r={1.4} fill="#222" />
-		<circle cx={33} cy={26} r={1.4} fill="#222" />
-		<path d="M25 30 Q30 35 35 30" stroke="#222" strokeWidth={1.6} fill="none" />
+		<defs>
+			<linearGradient id="xpBarra" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0" stopColor="#3d8cf5" />
+				<stop offset="1" stopColor="#0a4fc4" />
+			</linearGradient>
+		</defs>
+		<rect x={1} y={1} width={58} height={44} rx={3} fill="#ece9d8" stroke="#0a3fa8" strokeWidth={2} />
+		<rect x={1} y={1} width={58} height={10} rx={3} fill="url(#xpBarra)" />
+		<rect x={48} y={3} width={8} height={6} rx={1.2} fill="#e0533d" stroke="#fff" strokeWidth={0.8} />
+		<path d="M13 16 L22 32 L4 32 Z" fill="#ffd21f" stroke="#8a6a00" strokeWidth={1.2} strokeLinejoin="round" />
+		<rect x={12.2} y={20} width={1.6} height={7} fill="#222" />
+		<rect x={12.2} y={28.5} width={1.6} height={1.6} fill="#222" />
+		<rect x={26} y={17} width={28} height={2.4} fill="#6b6b6b" />
+		<rect x={26} y={22} width={24} height={2.4} fill="#6b6b6b" />
+		<rect x={26} y={27} width={18} height={2.4} fill="#6b6b6b" />
+		<rect x={21} y={35} width={18} height={7} rx={1.5} fill="#f6f6f2" stroke="#003c74" strokeWidth={1} />
 	</svg>
 );
 
