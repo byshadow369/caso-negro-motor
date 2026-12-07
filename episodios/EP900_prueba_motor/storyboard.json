@@ -1,6 +1,6 @@
 {
   "id": "EP900_prueba_motor",
-  "caso": "Prueba del motor: Mary Celeste",
+  "caso": "Mary Celeste",
   "expediente": "900",
   "formato": { "ancho": 1920, "alto": 1080, "fps": 30 },
   "voz": { "motor": "piper", "modelo": "es_MX-claude-high", "velocidad": 1.0, "grave": 0.93 },
@@ -23,7 +23,7 @@
   "planos": [
     {
       "id": "m01", "bloque": "Medio", "transicion": "derecha",
-      "texto": "En medio del océano Atlántico, un velero apareció navegando solo. Nadie al timón. Nadie en cubierta.",
+      "texto": "En medio del Atlántico, un velero apareció navegando solo. Nadie al timón. Nadie en cubierta.",
       "params": { "video": "olas", "formato": "16:9" },
       "claves": [{ "texto": "navegando solo", "en": "navegando", "rojo": ["solo"] }]
     },
@@ -34,7 +34,7 @@
     },
     {
       "id": "m03", "bloque": "MapaRuta", "transicion": "izquierda",
-      "texto": "Había zarpado de Nueva York rumbo a Génova con un cargamento de alcohol. Lo encontraron a la deriva, entre las Azores y la costa de Portugal.",
+      "texto": "Había zarpado de Nueva York rumbo a Génova. Lo encontraron a la deriva, cerca de las Azores.",
       "params": {
         "desde": [-74.0, 40.7], "punto": [-17.25, 38.3], "hasta": [8.93, 44.4], "etiquetaPunto": "HALLADO AQUÍ",
         "lugares": [{ "t": "Nueva York", "c": [-74.0, 40.7] }, { "t": "Azores", "c": [-27.5, 38.6] }, { "t": "Génova", "c": [8.93, 44.4] }],
@@ -43,7 +43,7 @@
     },
     {
       "id": "m04", "bloque": "Recorte", "transicion": "baja",
-      "texto": "Su capitán, Benjamin Briggs, tenía treinta y siete años y fama de ser un marino prudente y muy religioso.",
+      "texto": "Su capitán, Benjamin Briggs, era un marino prudente y con experiencia.",
       "params": {
         "items": [{ "img": "briggs", "en": "capitán", "x": -330, "y": 70, "alto": 820, "z": 60 }],
         "fondo": { "img": "barco1861", "x": 260, "y": -60 }
@@ -52,7 +52,7 @@
     },
     {
       "id": "m05", "bloque": "Notas", "transicion": "derecha",
-      "texto": "Cuando subieron a bordo, todo parecía en orden. Había comida para seis meses, agua potable y la ropa de todos seguía en los camarotes.",
+      "texto": "A bordo todo parecía en orden: comida para seis meses, agua potable y la ropa de todos en los camarotes.",
       "params": {
         "estilo": "postit",
         "notas": [
@@ -104,7 +104,7 @@
     },
     {
       "id": "m11", "bloque": "Notas", "transicion": "izquierda",
-      "texto": "Desde entonces las teorías no paran: un motín, piratas, una tromba marina o los vapores del alcohol que llevaban en la bodega.",
+      "texto": "Las teorías no paran: un motín, piratas, una tromba marina o los vapores del alcohol de la bodega.",
       "params": {
         "estilo": "libreta", "titulo": "Teorías",
         "notas": [
