@@ -76,6 +76,9 @@ def _caras(img) -> list[list[float]]:
         import numpy as np
     except ImportError:
         return []
+    if not hasattr(cv2, "CascadeClassifier"):
+        print("  AVISO: esta versión de OpenCV no trae el detector de caras; se usa la barra por defecto")
+        return []
     gris = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2GRAY)
     W, H = img.size
     halladas = []
