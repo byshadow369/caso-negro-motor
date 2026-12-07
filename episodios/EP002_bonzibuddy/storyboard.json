@@ -1,0 +1,114 @@
+{
+  "id": "EP002_bonzibuddy",
+  "caso": "BonziBuddy",
+  "expediente": "003",
+  "formato": { "ancho": 1920, "alto": 1080, "fps": 30 },
+  "voz": {
+    "motor": "gemini",
+    "gemini": "Charon",
+    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo ágil y con tensión",
+    "modelo": "es_MX-claude-high",
+    "velocidad": 0.95,
+    "grave": 0.95
+  },
+  "musica": { "estilo": "digital" },
+  "subtitulos": false,
+  "fuentes": [
+    "https://www.ftc.gov/news-events/news/press-releases/2004/02/ugm-and-bonzi-software-pay-total-400000-settle-ftcs-first-copparelated-cases-involving-software",
+    "https://www.nbcnews.com/id/wbna3078629",
+    "https://www.internetnews.com/marketing/bonzi-settles-deceptive-ad-suit",
+    "https://www.howtogeek.com/321720/a-brief-history-of-bonzibuddy-the-internets-most-friendly-malware/",
+    "https://en.wikipedia.org/wiki/BonziBuddy"
+  ],
+  "recursos": {
+    "teclado": { "video": "Speed typing with dvorak.webm", "desde": 5, "dura": 10 },
+    "gorila": { "commons": "Silverback Gorilla 02.jpg", "recorte": true },
+    "mazo": { "commons": "Legal Gavel (27571702173).jpg", "recorte": true },
+    "ftc": { "commons": "Federal Trade Commission Building.jpg" },
+    "crt_casa": { "openverse": "983c152d-9785-4a2b-8de6-815486960f16" },
+    "ciber": { "openverse": "ae9c740f-8d12-4172-a2b8-b6e1dc92b8d8" }
+  },
+  "planos": [
+    {
+      "id": "b01", "bloque": "Medio", "transicion": "sube",
+      "texto": "A finales de los noventa, millones de personas instalaron un nuevo amigo en su computadora. Hablaba, cantaba… y nunca dejaba de mirar.",
+      "params": { "video": "teclado" },
+      "claves": [{ "texto": "nunca dejaba de mirar", "en": "nunca", "rojo": ["mirar"] }]
+    },
+    {
+      "id": "b02", "bloque": "Titulo3D", "transicion": "derecha",
+      "texto": "Esta es la historia de BonziBuddy.",
+      "duracionMin": 3.2,
+      "params": { "titulo": "BONZIBUDDY", "sub": "EL MAYOR ENGAÑO DE INTERNET" }
+    },
+    {
+      "id": "b03", "bloque": "Recorte", "transicion": "baja",
+      "texto": "Un gorila morado que vivía en tu escritorio y prometía ayudarte a navegar por internet.",
+      "params": {
+        "items": [{ "img": "gorila", "en": "gorila", "x": -360, "y": 60, "alto": 860, "z": 60 }],
+        "fondo": { "img": "crt_casa", "x": 300, "y": -70 }
+      },
+      "claves": [{ "texto": "un gorila morado", "en": "gorila", "rojo": ["morado"], "pos": "derecha" }]
+    },
+    {
+      "id": "b04", "bloque": "LineaTiempo", "transicion": "izquierda",
+      "texto": "Bonzi Software lo lanzó en mil novecientos noventa y nueve con un loro. Un año después, el loro se volvió gorila.",
+      "params": {
+        "hitos": [
+          { "anio": "1999", "t": "BONZI SOFTWARE", "d": "Lanza su asistente con un loro", "en": "lanzó" },
+          { "anio": "2000", "t": "EL GORILA MORADO", "d": "Reemplaza al loro", "en": "después" }
+        ]
+      }
+    },
+    {
+      "id": "b05", "bloque": "Notas", "transicion": "sube",
+      "texto": "Contaba chistes, cantaba canciones, leía tus correos en voz alta y buscaba ofertas por ti. Y lo mejor: era gratis.",
+      "params": {
+        "estilo": "postit",
+        "notas": [
+          { "texto": "Chistes y canciones", "en": "chistes", "color": "amarillo" },
+          { "texto": "Leía tus correos", "en": "leía", "color": "celeste" },
+          { "texto": "Buscaba ofertas", "en": "buscaba", "color": "rosa" }
+        ]
+      },
+      "claves": [{ "texto": "era gratis", "en": "era", "rojo": ["gratis"] }]
+    },
+    {
+      "id": "b06", "bloque": "MapaRed", "transicion": "derecha",
+      "texto": "Pero nada es gratis. Mientras te hacía reír, recopilaba tu nombre, tu correo, tu edad y lo que hacías en la red.",
+      "params": {
+        "etiquetas": [{ "t": "NOMBRE", "en": "nombre" }, { "t": "CORREO", "en": "correo" }, { "t": "EDAD", "en": "edad" }]
+      }
+    },
+    {
+      "id": "b07", "bloque": "Contador", "transicion": "baja",
+      "texto": "Y llenaba la red de publicidad: en una sola semana de dos mil uno, sus anuncios aparecieron treinta y siete millones de veces.",
+      "params": { "numero": 37, "sufijo": " M", "etiqueta": "ANUNCIOS EN UNA SEMANA", "icono": "ventana", "iconos": 20, "en": "treinta" }
+    },
+    {
+      "id": "b08", "bloque": "Medio", "transicion": "izquierda",
+      "texto": "Muchos imitaban un aviso de Windows: tu computadora está transmitiendo tu dirección IP. Era falso, pero funcionaba.",
+      "params": { "img": "ciber" },
+      "claves": [{ "texto": "tu computadora está transmitiendo tu IP", "en": "tu", "rojo": ["IP"] }]
+    },
+    {
+      "id": "b09", "bloque": "Recorte", "transicion": "sube",
+      "texto": "En dos mil dos llegó una demanda colectiva por publicidad engañosa. Bonzi tuvo que marcar sus anuncios como lo que eran: anuncios.",
+      "params": {
+        "items": [{ "img": "mazo", "en": "demanda", "x": 0, "y": 20, "alto": 520, "giro": -8 }]
+      },
+      "claves": [{ "texto": "publicidad engañosa", "en": "publicidad", "rojo": ["engañosa"] }]
+    },
+    {
+      "id": "b10", "bloque": "Medio", "transicion": "derecha",
+      "texto": "En dos mil cuatro, la Comisión Federal de Comercio lo multó: miles de niños se habían registrado sin permiso de sus padres.",
+      "params": { "img": "ftc", "formato": "3:2" },
+      "claves": [{ "texto": "sin permiso de sus padres", "en": "sin", "rojo": ["padres"] }]
+    },
+    {
+      "id": "b11", "bloque": "Carpeta", "transicion": "corte",
+      "texto": "Poco después, el gorila morado desapareció. Hoy lo recuerdan como el amigo más simpático… y uno de los mayores engaños de internet.",
+      "params": { "img": "crt_casa", "estado": "CASO CERRADO" }
+    }
+  ]
+}
