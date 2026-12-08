@@ -199,18 +199,21 @@ def _caja(img, r):
 def _borrar(img, r):
     """"borrar": [[x0, y0, x1, y1], …] en fracciones de la foto ORIGINAL: zonas que se vuelven transparentes
     después de quitar el fondo (p. ej. otra persona que rembg dejó pegada al recorte)."""
+    from PIL import Image
     zonas = r.get("borrar")
     if not zonas or img.mode != "RGBA":
         return img
-    from PIL import ImageDraw
+    from PIL import ImageChops, ImageDraw, ImageFilter
     c = r.get("caja") or [0, 0, 1, 1]
     w, h = img.size
-    a = img.getchannel("A")
-    g = ImageDraw.Draw(a)
+    mascara = Image.new("L", img.size, 255)
+    g = ImageDraw.Draw(mascara)
     for x0, y0, x1, y1 in zonas:
         g.rectangle([(x0 - c[0]) / (c[2] - c[0]) * w, (y0 - c[1]) / (c[3] - c[1]) * h,
                      (x1 - c[0]) / (c[2] - c[0]) * w, (y1 - c[1]) / (c[3] - c[1]) * h], fill=0)
-    img.putalpha(a)
+    # borde suave: que no quede un corte recto
+    mascara = mascara.filter(ImageFilter.GaussianBlur(max(2, w // 250)))
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), mascara))
     return img
 
 

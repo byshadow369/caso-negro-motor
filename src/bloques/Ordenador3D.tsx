@@ -706,7 +706,7 @@ const Persona: React.FC<{tex: THREE.Texture; f: number; ev: Ev; luz: {brillo: nu
 		h.width = W + pad * 2;
 		h.height = H + pad * 2;
 		const hg = h.getContext('2d')!;
-		hg.filter = `blur(${Math.round(W * 0.025)}px)`;
+		hg.filter = `blur(${Math.round(W * 0.05)}px)`;
 		hg.drawImage(c, pad, pad);
 		hg.filter = 'none';
 		hg.globalCompositeOperation = 'source-in';
@@ -729,9 +729,9 @@ const Persona: React.FC<{tex: THREE.Texture; f: number; ev: Ev; luz: {brillo: nu
 	return (
 		<group position={[x, y, z]} rotation={[rx, 0.12, 0.012 * Math.sin(f / 37)]} scale={[1, 1 + Math.sin(f / 22) * 0.004, 1]}>
 			{/* resplandor de la pantalla en el contorno (queda detrás del cuerpo) */}
-			<mesh position={[0, 0, -0.18]}>
+			<mesh position={[0, 0, -0.04]}>
 				<planeGeometry args={[ANCHO_P * extra, ANCHO_P * extra * aspH]} />
-				<meshBasicMaterial map={halo} color={luz.color} transparent opacity={0.5 * luz.brillo} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+				<meshBasicMaterial map={halo} color={luz.color} transparent opacity={0.38 * luz.brillo} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
 			</mesh>
 			{/* el cuerpo, casi en silueta */}
 			<mesh>
