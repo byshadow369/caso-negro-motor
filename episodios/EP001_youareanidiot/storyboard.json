@@ -36,6 +36,7 @@
     "espalda": {
       "commons": "2015 FDA Science Writers Symposium - 1164 (21545084306).jpg",
       "caja": [0.0, 0.2, 0.35, 0.86],
+      "borrar": [[0.205, 0.345, 0.245, 0.428], [0.212, 0.428, 0.245, 0.447]],
       "recorte": true
     },
     "modem": {

@@ -196,6 +196,24 @@ def _caja(img, r):
     return img.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h)))
 
 
+def _borrar(img, r):
+    """"borrar": [[x0, y0, x1, y1], …] en fracciones de la foto ORIGINAL: zonas que se vuelven transparentes
+    después de quitar el fondo (p. ej. otra persona que rembg dejó pegada al recorte)."""
+    zonas = r.get("borrar")
+    if not zonas or img.mode != "RGBA":
+        return img
+    from PIL import ImageDraw
+    c = r.get("caja") or [0, 0, 1, 1]
+    w, h = img.size
+    a = img.getchannel("A")
+    g = ImageDraw.Draw(a)
+    for x0, y0, x1, y1 in zonas:
+        g.rectangle([(x0 - c[0]) / (c[2] - c[0]) * w, (y0 - c[1]) / (c[3] - c[1]) * h,
+                     (x1 - c[0]) / (c[2] - c[0]) * w, (y1 - c[1]) / (c[3] - c[1]) * h], fill=0)
+    img.putalpha(a)
+    return img
+
+
 def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
     """Escena de una película o un video de YouTube (uso justo): baja SOLO el trozo [desde, desde+dura],
     a 720p y sin audio. Si YouTube bloquea a la nube («confirma que no eres un bot»), lo busca en Drive
@@ -283,7 +301,7 @@ def descargar(ep_dir):
                 img = _caja(Image.open(io.BytesIO(_get(r["url"]))), r)
                 alfa = "A" in img.convert("RGBA").getbands() and img.mode in ("RGBA", "LA", "P")
                 if r.get("recorte"):
-                    img, alfa = _quitar_fondo(img.convert("RGB")), True
+                    img, alfa = _borrar(_quitar_fondo(img.convert("RGB")), r), True
                 img = img.convert("RGBA" if alfa else "RGB")
                 ext = "png" if alfa else "jpg"
                 img.save(dest / f"{clave}.{ext}", **({} if alfa else {"quality": 92}))
@@ -318,7 +336,7 @@ def descargar(ep_dir):
             img = _caja(Image.open(io.BytesIO(_get(info["url"]))), r)
             alfa = img.mode in ("RGBA", "LA", "P") and "A" in img.convert("RGBA").getbands()
             if r.get("recorte"):
-                img = _quitar_fondo(img.convert("RGB"))
+                img = _borrar(_quitar_fondo(img.convert("RGB")), r)
                 alfa = True
             img = img.convert("RGBA" if alfa else "RGB")
             if alfa:
