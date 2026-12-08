@@ -1,4 +1,5 @@
-"""Música y efectos sintetizados con código: sin licencias ni reclamos de Content ID.
+"""Música y efectos sintetizados con código (sin licencias ni reclamos de Content ID).
+Con ELEVENLABS_API_KEY, los efectos principales se cambian por los de ElevenLabs (efectos_elevenlabs).
 
 Todo sale de osciladores y ruido, con una reverb por convolución para que suene a sala/cine.
 Los nombres de archivo son los que usa datos.py (ep/sonido/<nombre>.wav)."""
@@ -318,6 +319,33 @@ def efectos():
     rele = np.sin(_barrido(160, 60, 1.0, 0.3)) * _env(t, 0.001, 25)
     _guardar("apagado.wav", *_reverb(whine + rele, 0.7, 0.2, 10))
     print("efectos: ok")
+
+
+def efectos_elevenlabs():
+    """Cambia los efectos sintetizados por los de ElevenLabs (mismo nombre de archivo, mismo nivel).
+    Sin clave o sin créditos quedan los sintetizados: el render nunca se cae por esto."""
+    import subprocess
+
+    import elevenlabs
+
+    if not elevenlabs.disponible():
+        print("efectos: sintetizados (no hay ELEVENLABS_API_KEY)")
+        return False
+    try:
+        rutas = elevenlabs.efectos()
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠ efectos de ElevenLabs no disponibles ({e}); quedan los sintetizados")
+        return False
+    for nombre, mp3 in rutas.items():
+        crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                               capture_output=True, check=True).stdout
+        x = np.frombuffer(crudo, np.float32).reshape(-1, 2)
+        sonando = np.where(np.abs(x).max(1) > 0.01)[0]
+        if len(sonando):  # sin silencio al principio: el golpe cae justo en la palabra
+            x = x[max(0, sonando[0] - int(SR * 0.004)):]
+        _guardar(f"{nombre}.wav", x[:, 0].copy(), x[:, 1].copy())
+    print(f"efectos: {len(rutas)} de ElevenLabs ({', '.join(rutas)})")
+    return True
 
 
 # ---------- música real con licencia (Kevin MacLeod, incompetech.com, CC BY 4.0) ----------

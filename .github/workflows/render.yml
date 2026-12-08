@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,12 +56,19 @@ jobs:
             ~/.u2net
           key: modelos-v3
 
-      - name: Caché de voces ya generadas (no gastar cuota de Gemini dos veces)
+      - name: Caché de voces ya generadas (no gastar créditos de ElevenLabs dos veces)
         uses: actions/cache@v4
         with:
           path: .cache/tts
           key: tts-${{ hashFiles('episodios/**/storyboard.json') }}
           restore-keys: tts-
+
+      - name: Caché de efectos de ElevenLabs (se piden una sola vez)
+        uses: actions/cache@v4
+        with:
+          path: .cache/sfx
+          key: sfx-${{ hashFiles('pipeline/elevenlabs.py') }}
+          restore-keys: sfx-
 
       - name: Dependencias de Python
         run: |

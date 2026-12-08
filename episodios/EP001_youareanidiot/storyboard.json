@@ -9,18 +9,17 @@
     "fps": 30
   },
   "voz": {
-    "motor": "gemini",
-    "gemini": "Charon",
-    "estilo": "narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; ritmo ágil y con tensión",
+    "motor": "elevenlabs",
+    "elevenlabs": "Brian",
+    "ajustes": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.3, "speed": 1.0 },
     "modelo": "es_MX-claude-high",
-    "velocidad": 0.9,
+    "velocidad": 0.95,
     "grave": 0.95
   },
   "vocesExtra": {
     "idiota": {
       "texto": "You are an idiot! <laugh> Ha ha ha ha ha!",
-      "voz": "Puck",
-      "estilo": "high-pitched, mocking, cartoonish sing-song voice, laughing at the listener"
+      "motor": "piper"
     }
   },
   "musica": {

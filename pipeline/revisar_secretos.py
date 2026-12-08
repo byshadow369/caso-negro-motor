@@ -11,6 +11,7 @@ PATRONES = {
     "clave de Google (Gemini/AI Studio)": r"AIza[0-9A-Za-z_\-]{30,}",
     "token de GitHub": r"(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}",
     "clave de OpenAI/Anthropic": r"sk-(ant-)?[A-Za-z0-9_\-]{30,}",
+    "clave de ElevenLabs": r"(?<![A-Za-z0-9])sk_[0-9a-f]{40,}",
     "ElevenLabs": r"(?i)xi-api-key[\"']?\s*[:=]\s*[\"'][0-9a-f]{32}",
     "clave privada": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "token OAuth (rclone/Drive)": r"\"(refresh_token|access_token)\"\s*:\s*\"[^\"]{20,}",

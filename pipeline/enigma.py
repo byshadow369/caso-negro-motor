@@ -25,6 +25,24 @@ def cmd_validar(ep):
     print("✓ storyboard válido")
 
 
+def _acreditar_elevenlabs(ep, efectos: bool):
+    """Anota en creditos.json la voz y los efectos de ElevenLabs (si se usaron)."""
+    import json
+
+    from comun import PUBLIC_EP
+    f_motor = PUBLIC_EP / "voz" / "motor.json"
+    voz_el = f_motor.exists() and json.loads(f_motor.read_text(encoding="utf-8")).get("motor") == "elevenlabs"
+    if not (voz_el or efectos):
+        return
+    que = " y ".join(x for x, si in (("voz", voz_el), ("efectos de sonido", efectos)) if si)
+    f_cred = Path(ep) / "creditos.json"
+    creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
+    creditos.append({"recurso": "elevenlabs", "archivo": que, "autor": "ElevenLabs (elevenlabs.io)",
+                     "licencia": "según el plan de ElevenLabs (el gratis no permite uso comercial)",
+                     "fuente": "https://elevenlabs.io"})
+    f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def cmd_preparar(ep):
     import datos
     import recursos
@@ -38,6 +56,9 @@ def cmd_preparar(ep):
     voz.generar(ep)
     texturas.generar()
     sonido.efectos()
+    sb = leer_storyboard(ep)
+    sfx_el = sb.get("efectos") != "sintetizados" and sonido.efectos_elevenlabs()
+    _acreditar_elevenlabs(ep, sfx_el)
     d = datos.construir(ep)
     mus = leer_storyboard(ep).get("musica", {})
     if mus.get("pista"):

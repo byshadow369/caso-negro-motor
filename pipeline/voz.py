@@ -1,39 +1,30 @@
 """Narración del episodio. Corre en la nube (Linux).
 
-Motor principal: Gemini TTS de Google AI Studio (necesita el secreto GEMINI_API_KEY).
-  - Pide el guion entero en una sola llamada (la capa gratuita permite muy pocas por día)
-    y guarda el resultado en .cache/tts para no volver a gastar cuota en otro render.
-  - Después Whisper marca cada palabra en el tiempo; con eso se corta el audio por plano
-    y se sincronizan palabras clave y subtítulos palabra por palabra.
-Respaldo: Piper (MIT) con es_MX-claude-high (Apache 2.0) si no hay clave o se acabó la cuota.
+Motor principal: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY).
+  - Narra el guion entero de una vez (en trozos si es largo) y lo guarda en .cache/tts
+    para no volver a gastar créditos en otro render.
+  - ElevenLabs devuelve el tiempo de cada letra: con eso se corta el audio por plano
+    y se sincronizan las palabras clave con la voz.
+Respaldo: Piper (MIT) con es_MX-claude-high (Apache 2.0) si no hay clave o se acabaron los créditos;
+ahí Whisper marca el tiempo de cada palabra.
 
 Escribe public/ep/voz/<plano>.wav, duraciones.json, palabras.json y extra_<nombre>.wav."""
-import base64
 import difflib
-import hashlib
-import json
-import os
 import re
 import shutil
 import subprocess
 import tarfile
-import time
 import unicodedata
-import urllib.error
 import urllib.request
 import wave
 
+import elevenlabs
 from comun import CACHE, PUBLIC_EP, escribir_json, leer_storyboard
 
 PIPER_URL = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz"
 VOCES_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
 PERMITIDAS = {"es_MX-claude-high", "es_MX-ald-medium", "es_ES-davefx-medium",
               "en_US-ljspeech-high"}  # LJSpeech: dataset de dominio público
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEMINI_MODELO = "gemini-3.8-flash-tts"
-GEMINI_VOZ = "Charon"
-ESTILO = ("narrador de documental de misterio en español latino neutro; voz grave, segura e intrigante; "
-          "ritmo ágil, sin prisa en los momentos de tensión")
 SALIDA = PUBLIC_EP / "voz"
 
 
@@ -44,7 +35,7 @@ def _norm(w: str) -> str:
 
 
 def _tokens(texto: str) -> list[str]:
-    limpio = re.sub(r"<[^>]+>", " ", texto)  # etiquetas de Gemini como <short pause>
+    limpio = re.sub(r"<[^>]+>|\[[^\]]*\]", " ", texto)  # etiquetas como <pausa> o [susurra]
     return [t for t in re.findall(r"[\wÁÉÍÓÚÜÑáéíóúüñ'’-]+", limpio) if _norm(t)]
 
 
@@ -65,62 +56,6 @@ def _bajar(url, destino):
         with urllib.request.urlopen(req) as r, open(destino, "wb") as f:
             shutil.copyfileobj(r, f)
     return destino
-
-
-# ---------- Gemini TTS ----------
-def _gemini(texto: str, voz: str, estilo: str, modelo: str) -> bytes:
-    """Devuelve un WAV (24 kHz mono). Reintenta si la API está saturada (429/5xx)."""
-    clave = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not clave:
-        raise RuntimeError("sin GEMINI_API_KEY")
-    llave = hashlib.sha256(json.dumps([modelo, voz, estilo, texto]).encode()).hexdigest()[:24]
-    cache = CACHE / "tts" / f"{llave}.wav"
-    if cache.exists():
-        print("  voz desde caché", cache.name)
-        return cache.read_bytes()
-    cuerpo = {
-        "model": modelo,
-        "input": [{"type": "user_input", "content": [
-            {"type": "text", "text": texto, "annotations": [{"type": "speech_metadata", "style": estilo}]}]}],
-        "response_format": {"type": "audio"},
-        "generation_config": {"speech_config": [{"voice": voz}]},
-    }
-    req = urllib.request.Request(GEMINI_URL, data=json.dumps(cuerpo).encode(), method="POST",
-                                 headers={"x-goog-api-key": clave, "Content-Type": "application/json"})
-    for n in range(5):
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                resp = json.loads(r.read())
-            break
-        except urllib.error.HTTPError as e:
-            cuerpo_err = e.read().decode("utf-8", "replace")[:300]
-            if e.code in (429, 500, 502, 503, 504) and n < 4 and "PerDay" not in cuerpo_err:
-                espera = 25 * (n + 1)
-                print(f"  Gemini {e.code}; reintento en {espera} s")
-                time.sleep(espera)
-                continue
-            raise RuntimeError(f"Gemini respondió {e.code}: {cuerpo_err}")
-    audio = None
-    for paso in resp.get("steps", []):
-        if paso.get("type") == "model_output":
-            for c in paso.get("content", []):
-                if c.get("type") == "audio":
-                    audio = c.get("data")
-    if not audio and resp.get("output_audio"):
-        audio = resp["output_audio"].get("data")
-    if not audio:
-        raise RuntimeError(f"Gemini no devolvió audio: {str(resp)[:300]}")
-    datos = base64.b64decode(audio)
-    if not datos.startswith(b"RIFF"):  # PCM sin cabecera -> WAV
-        crudo = CACHE / "tts" / f"{llave}.pcm"
-        crudo.parent.mkdir(parents=True, exist_ok=True)
-        crudo.write_bytes(datos)
-        _ffmpeg("-f", "s16le", "-ar", 24000, "-ac", 1, "-i", crudo, cache)
-        crudo.unlink()
-        return cache.read_bytes()
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_bytes(datos)
-    return datos
 
 
 def _pulir(entrada, salida, grave: float = 1.0, recortar=True):
@@ -185,17 +120,16 @@ def _alinear(tokens: list[str], oidas: list[dict]) -> list[tuple[float, float] |
 
 
 # ---------- motores ----------
-def _por_gemini(sb, planos) -> dict:
+def _por_elevenlabs(sb, planos) -> dict:
     cfg = sb.get("voz", {})
-    voz = cfg.get("gemini", GEMINI_VOZ)
-    estilo = cfg.get("estilo", ESTILO)
-    modelo = cfg.get("modeloGemini", GEMINI_MODELO)
-    guion = "\n\n".join(p["texto"].strip() for p in planos)
     todo = CACHE / "narracion.wav"
     todo.parent.mkdir(parents=True, exist_ok=True)
-    todo.write_bytes(_gemini(guion, voz, estilo, modelo))
-    print(f"Gemini: {_dur(todo):.1f} s de narración")
-    oidas = _whisper(todo)
+    oidas = elevenlabs.narrar([p["texto"].strip() for p in planos], todo, cfg.get("elevenlabs", elevenlabs.VOZ),
+                              cfg.get("modeloElevenlabs", elevenlabs.MODELO), cfg.get("ajustes"))
+    oidas = [o for o in oidas if _norm(o["w"])]
+    if not oidas:  # sin tiempos por letra: que los marque Whisper
+        oidas = _whisper(todo)
+    print(f"ElevenLabs: {_dur(todo):.1f} s de narración")
     tokens, dueño = [], []
     for k, p in enumerate(planos):
         t = _tokens(p["texto"])
@@ -290,7 +224,7 @@ def _tono(x, k):
 
 
 def _burla_piper(cfg, destino):
-    """Sin Gemini: frase y risa cantada con Piper (LJSpeech, dominio público), con el tono subido."""
+    """Sin ElevenLabs: frase y risa cantada con Piper (LJSpeech, dominio público), con el tono subido."""
     import numpy as np
     exe, onnx = _preparar_piper("en_US-ljspeech-high")
     texto = re.sub(r"<[^>]+>", " ", cfg["texto"])
@@ -330,12 +264,13 @@ def _extras(sb, motor):
     for nombre, cfg in sb.get("vocesExtra", {}).items():
         destino = SALIDA / f"extra_{nombre}.wav"
         try:
-            if motor != "gemini":
+            if motor != "elevenlabs" or cfg.get("motor") == "piper":
                 _burla_piper(cfg, destino)
                 print(f"voz extra {nombre} (Piper): {_dur(destino):.2f} s")
                 continue
             crudo = CACHE / f"extra_{nombre}.wav"
-            crudo.write_bytes(_gemini(cfg["texto"], cfg.get("voz", "Puck"), cfg.get("estilo", ""), GEMINI_MODELO))
+            elevenlabs.frase(cfg["texto"], crudo, cfg.get("voz", elevenlabs.VOZ), cfg.get("modelo", elevenlabs.MODELO),
+                             cfg.get("ajustes"))
             _ffmpeg("-i", crudo, "-af", "highpass=f=90,acompressor=threshold=-18dB:ratio=3", "-ar", 44100, "-ac", 1, destino)
             print(f"voz extra {nombre}: {_dur(destino):.2f} s")
         except Exception as e:  # noqa: BLE001 - la voz extra es opcional
@@ -346,14 +281,17 @@ def generar(ep_dir):
     sb = leer_storyboard(ep_dir)
     SALIDA.mkdir(parents=True, exist_ok=True)
     planos = [p for p in sb["planos"] if p.get("texto", "").strip()]
-    motor = sb.get("voz", {}).get("motor", "gemini")
+    motor = sb.get("voz", {}).get("motor", "elevenlabs")
     palabras = None
-    if motor == "gemini":
+    if motor == "elevenlabs":
         try:
-            palabras = _por_gemini(sb, planos)
+            palabras = _por_elevenlabs(sb, planos)
         except Exception as e:  # noqa: BLE001
-            print(f"⚠ Gemini TTS no disponible ({e}). Uso Piper de respaldo.")
+            print(f"⚠ ElevenLabs no disponible ({e}). Uso Piper de respaldo.")
             motor = "piper"
+    elif motor != "piper":
+        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: elevenlabs, piper). Uso Piper.")
+        motor = "piper"
     if palabras is None:
         palabras = _por_piper(sb, planos)
     dur = {p["id"]: round(_dur(SALIDA / f"{p['id']}.wav"), 3) for p in planos}
