@@ -652,7 +652,7 @@ const Taza: React.FC<{m: Mats}> = ({m}) => {
 	);
 };
 
-const Polvo3D: React.FC<{f: number}> = ({f}) => {
+const Polvo3D: React.FC<{f: number; opacidad?: number}> = ({f, opacidad = 1}) => {
 	const {geo, mat} = useMemo(() => {
 		const n = 260;
 		const pos = new Float32Array(n * 3);
@@ -672,7 +672,8 @@ const Polvo3D: React.FC<{f: number}> = ({f}) => {
 		const mat = new THREE.PointsMaterial({size: 0.05, map: aTextura(c), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending});
 		return {geo, mat};
 	}, []);
-	return <points geometry={geo} material={mat} position={[Math.sin(f / 200) * 0.3, -f * 0.0015, Math.cos(f / 240) * 0.2]} />;
+	mat.opacity = 0.55 * opacidad;
+	return <points geometry={geo} material={mat} visible={opacidad > 0.01} position={[Math.sin(f / 200) * 0.3, -f * 0.0015, Math.cos(f / 240) * 0.2]} />;
 };
 
 // ---------- persona de espaldas (2.5D) ----------
@@ -928,7 +929,8 @@ const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: 
 				<cylinderGeometry args={[0.6, 0.6, 0.015, 64]} />
 			</mesh>
 			{persona && ev && <Persona tex={persona} f={f} ev={ev} luz={luz} />}
-			<Polvo3D f={f} />
+			{/* el polvo se apaga cuando la cámara llega al vidrio: una mota pegada a la lente se ve como una mancha */}
+			<Polvo3D f={f} opacidad={modo === 'gancho' && ev ? iv(f, [ev.azul - 20, ev.azul - 4], [1, 0]) : 1} />
 			<Post foco={foco} />
 		</>
 	);
