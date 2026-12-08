@@ -1,42 +1,31 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {C} from '../marca';
-import {Sello} from './Sello';
+import {Titulo} from './Letras';
+import {Grano, Lluvia} from './Lluvia';
 
-/** Avatar del canal, 800×800. YouTube lo recorta en círculo: todo queda dentro del radio de 400 px
- *  y el sello «CN» es grande para que se lea a 48 px. */
+/** Avatar del canal, 800×800. YouTube lo recorta en círculo: todo queda dentro del radio de 400 px.
+ *  «CN» con las letras rayadas del canal, trazo grueso para que se lea a 48 px, sobre lluvia de código. */
 export const Logo: React.FC = () => (
-	<AbsoluteFill style={{background: C.negro}}>
+	<AbsoluteFill style={{background: '#020202'}}>
 		<svg width={800} height={800} viewBox="0 0 800 800">
 			<defs>
-				<radialGradient id="luz" cx="50%" cy="52%" r="55%">
-					<stop offset="0%" stopColor="#3a2a0a" />
-					<stop offset="55%" stopColor="#15130f" />
-					<stop offset="100%" stopColor={C.negro} />
+				<radialGradient id="neblinaLogo" cx="50%" cy="48%" r="50%">
+					<stop offset="0" stopColor="#6a3606" stopOpacity="0.9" />
+					<stop offset="0.5" stopColor="#2a1203" stopOpacity="0.6" />
+					<stop offset="1" stopColor="#000" stopOpacity="0" />
 				</radialGradient>
-				<linearGradient id="tapa" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0%" stopColor="#26282d" />
-					<stop offset="55%" stopColor="#111215" />
-					<stop offset="100%" stopColor="#1b1c20" />
-				</linearGradient>
-				<linearGradient id="fondoCarpeta" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0%" stopColor="#1c1d21" />
-					<stop offset="100%" stopColor="#0c0d0f" />
-				</linearGradient>
+				<radialGradient id="vinetaLogo" cx="50%" cy="50%" r="50%">
+					<stop offset="0.6" stopColor="#000" stopOpacity="0" />
+					<stop offset="1" stopColor="#000" stopOpacity="0.85" />
+				</radialGradient>
 			</defs>
-			<rect width={800} height={800} fill="url(#luz)" />
-			{/* Parte de atrás de la carpeta con la pestaña ámbar */}
-			<path d="M150 232 Q150 214 168 214 H330 Q344 214 352 226 L364 244 H636 Q652 244 652 260 V600 H150 Z" fill="url(#fondoCarpeta)" />
-			<path d="M168 214 H330 Q344 214 352 226 L364 244 H170 Z" fill={C.ambar} />
-			{/* Hojas del expediente asomando */}
-			<rect x={182} y={236} width={420} height={120} fill="#cfc7b4" transform="rotate(-3 392 296)" />
-			<rect x={196} y={244} width={420} height={120} fill={C.hueso} transform="rotate(2 406 304)" />
-			<rect x={236} y={268} width={180} height={9} fill="#b9b09b" transform="rotate(2 406 304)" />
-			<rect x={236} y={290} width={240} height={9} fill="#b9b09b" transform="rotate(2 406 304)" />
-			{/* Tapa delantera */}
-			<rect x={128} y={300} width={544} height={326} rx={16} fill="url(#tapa)" stroke="#34363c" strokeWidth={3} />
-			<rect x={128} y={300} width={544} height={10} rx={5} fill="#3a3c42" opacity={0.6} />
-			<Sello cx={400} cy={463} r={152} />
+			<Lluvia id="logoLejos" ancho={800} alto={800} semilla={3} capas={[{tam: 16, paso: 20, densidad: 0.7, opacidad: 0.32, desenfoque: 0.4}]} hueco={{cx: 400, cy: 400, rx: 300, ry: 260}} />
+			<rect width={800} height={800} fill="url(#neblinaLogo)" />
+			<Lluvia id="logoCerca" ancho={800} alto={800} semilla={8} capas={[{tam: 60, paso: 110, densidad: 0.8, opacidad: 0.35, desenfoque: 6, soloLados: 0.22}]} />
+			<Titulo id="cn" texto="CN" cx={400} y={232} alto={300} espaciado={46} grosor={30} semilla={29} cortes={7} rayas={5} />
+			<Titulo id="cnSub" texto="CASO NEGRO" cx={400} y={578} alto={40} espaciado={13} grosor={4.5} semilla={41} cortes={3} rayas={0} fantasma={0.6} />
+			<rect width={800} height={800} fill="url(#vinetaLogo)" />
+			<Grano id="granoLogo" ancho={800} alto={800} fuerza={0.8} />
 		</svg>
 	</AbsoluteFill>
 );
