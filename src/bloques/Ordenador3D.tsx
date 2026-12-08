@@ -881,6 +881,11 @@ const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: 
 	camera.lookAt(mira);
 	const foco = camera.position.distanceTo(new THREE.Vector3(0, 2.2, 0.3));
 
+	// con la cámara pegada al vidrio, el reflejo de las luces del cuarto se ve como una mancha gris: se apaga
+	const reflejo = modo === 'gancho' && ev ? iv(f, [ev.azul - 12, ev.azul + 6], [1, 0]) : 1;
+	m.vidrio.opacity = 0.22 * reflejo;
+	m.vidrio.envMapIntensity = 1.4 * reflejo;
+
 	area.color.set(luz.color);
 	area.intensity = 4.2 * luz.brillo;
 
