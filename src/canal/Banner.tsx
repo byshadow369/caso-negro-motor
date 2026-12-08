@@ -58,8 +58,8 @@ const Columnas: React.FC = () => {
 };
 
 export const Banner: React.FC<{lema?: string}> = ({lema = 'Archivo de casos sin cerrar · Nuevo caso cada semana'}) => {
-	const anchoCaso = anchoTexto('CASO', 78, 34);
-	const yCaso = 512;
+	const anchoCaso = anchoTexto('CASO', 72, 34);
+	const yCaso = 532;
 	return (
 		<AbsoluteFill style={{background: '#020202'}}>
 			<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -103,13 +103,13 @@ export const Banner: React.FC<{lema?: string}> = ({lema = 'Archivo de casos sin 
 					[W / 2 + anchoCaso / 2 + 40, 210],
 				].map(([x, w], i) => (
 					<g key={i}>
-						<rect x={x} y={yCaso + 37} width={w} height={5} fill="#fff3dc" opacity={0.9} />
-						<rect x={x + (i ? 60 : 20)} y={yCaso + 30} width={w * 0.4} height={3} fill={C.ambar} opacity={0.7} />
+						<rect x={x} y={yCaso + 34} width={w} height={5} fill="#fff3dc" opacity={0.9} />
+						<rect x={x + (i ? 60 : 20)} y={yCaso + 27} width={w * 0.4} height={3} fill={C.ambar} opacity={0.7} />
 					</g>
 				))}
-				<Titulo id="caso" texto="CASO" cx={W / 2} y={yCaso} alto={78} espaciado={34} grosor={6} semilla={5} cortes={5} rayas={3} />
-				<Titulo id="negro" texto="NEGRO" cx={W / 2} y={612} alto={236} espaciado={56} grosor={13} semilla={17} cortes={11} rayas={8} />
-				<text x={W / 2} y={922} textAnchor="middle" fontFamily={F.mono} fontSize={25} letterSpacing={9} fill={C.ambar} opacity={0.8}>
+				<Titulo id="caso" texto="CASO" cx={W / 2} y={yCaso} alto={72} espaciado={34} grosor={6} semilla={5} cortes={5} rayas={3} />
+				<Titulo id="negro" texto="NEGRO" cx={W / 2} y={624} alto={222} espaciado={56} grosor={13} semilla={17} cortes={11} rayas={8} />
+				<text x={W / 2} y={908} textAnchor="middle" fontFamily={F.mono} fontSize={25} letterSpacing={9} fill={C.ambar} opacity={0.8}>
 					{lema.toUpperCase()}
 				</text>
 
