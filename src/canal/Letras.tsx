@@ -90,7 +90,7 @@ export const Titulo: React.FC<{
 	return (
 		<g>
 			<defs>
-				<path id={`${id}-p`} d={d.join(' ')} fill="none" stroke="currentColor" strokeWidth={grosor} strokeLinecap="square" strokeLinejoin="miter" />
+				<path id={`${id}-p`} d={d.join(' ')} fill="none" stroke="currentColor" strokeWidth={grosor} strokeLinecap="square" strokeLinejoin="miter" strokeMiterlimit={2.2} />
 				{franjas.map((f, i) => (
 					<clipPath key={i} id={`${id}-c${i}`}>
 						<rect x={x0 - alto * 3} y={f.a} width={ancho + alto * 6} height={Math.max(0, f.b - f.a)} />
