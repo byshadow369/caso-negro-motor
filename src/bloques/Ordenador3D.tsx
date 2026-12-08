@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo} from 'react';
-import {AbsoluteFill, random, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useFrame, useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ import {BokehPass} from 'three/examples/jsm/postprocessing/BokehPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {Vineta} from '../comun/Escena';
-import {iv} from '../comun/util';
+import {iv, rec, useTextura} from '../comun/util';
 import {
 	dibujarAzul,
 	dibujarCodigo,
@@ -125,19 +125,15 @@ const pintar = (lienzo: HTMLCanvasElement, modo: string, f: number, fps: number,
 		g.fillStyle = '#000';
 		g.fillRect(0, 0, RW, RH);
 		if (k < 1) {
+			// se aplasta en una línea que se va apagando (sin el punto blanco final: nada de destellos)
 			const alto = Math.max(6, RH * (1 - k) ** 3);
 			const tmp = document.createElement('canvas');
 			tmp.width = RW;
 			tmp.height = RH;
 			tmp.getContext('2d')!.putImageData(img, 0, 0);
+			g.globalAlpha = 1 - k * 0.6;
 			g.drawImage(tmp, 0, (RH - alto) / 2, RW, alto);
-		} else if (k < 2) {
-			const r = 60 * (2 - k);
-			const p = g.createRadialGradient(RW / 2, RH / 2, 0, RW / 2, RH / 2, r);
-			p.addColorStop(0, '#fff');
-			p.addColorStop(1, 'rgba(255,255,255,0)');
-			g.fillStyle = p;
-			g.fillRect(0, 0, RW, RH);
+			g.globalAlpha = 1;
 		}
 		brillo *= Math.max(0, 1 - k);
 	}
@@ -679,6 +675,73 @@ const Polvo3D: React.FC<{f: number}> = ({f}) => {
 	return <points geometry={geo} material={mat} position={[Math.sin(f / 200) * 0.3, -f * 0.0015, Math.cos(f / 240) * 0.2]} />;
 };
 
+// ---------- persona de espaldas (2.5D) ----------
+/**
+ * Una persona REAL (recorte sin fondo de una foto con licencia libre) sentada frente al ordenador, vista
+ * de espaldas. Queda casi en silueta: solo la ilumina el resplandor de la pantalla, que le dibuja el borde
+ * (blanco con la página, azul con la pantalla azul, nada cuando se apaga). Se mueve como un títere 2.5D:
+ * respira, se inclina para cerrar la página, se agita mientras salen ventanas y se echa atrás con el azul.
+ */
+const ANCHO_P = 6.0;
+const Persona: React.FC<{tex: THREE.Texture; f: number; ev: Ev; luz: {brillo: number; color: string}}> = ({tex, f, ev, luz}) => {
+	const {cuerpo, halo, asp, aspH, extra} = useMemo(() => {
+		const img = tex.image as HTMLImageElement;
+		const W = img.width;
+		const H = img.height;
+		// cuerpo: el borde de abajo se desvanece (la silla y las piernas se pierden en la sombra)
+		const c = document.createElement('canvas');
+		c.width = W;
+		c.height = H;
+		const g = c.getContext('2d')!;
+		g.drawImage(img, 0, 0);
+		g.globalCompositeOperation = 'destination-in';
+		const gr = g.createLinearGradient(0, H * 0.6, 0, H);
+		gr.addColorStop(0, 'rgba(0,0,0,1)');
+		gr.addColorStop(1, 'rgba(0,0,0,0)');
+		g.fillStyle = gr;
+		g.fillRect(0, 0, W, H);
+		// halo: la silueta desenfocada y blanca, para el resplandor de la pantalla en el contorno
+		const pad = Math.round(W * 0.12);
+		const h = document.createElement('canvas');
+		h.width = W + pad * 2;
+		h.height = H + pad * 2;
+		const hg = h.getContext('2d')!;
+		hg.filter = `blur(${Math.round(W * 0.025)}px)`;
+		hg.drawImage(c, pad, pad);
+		hg.filter = 'none';
+		hg.globalCompositeOperation = 'source-in';
+		hg.fillStyle = '#fff';
+		hg.fillRect(0, 0, h.width, h.height);
+		const t1 = new THREE.CanvasTexture(c);
+		t1.colorSpace = THREE.SRGBColorSpace;
+		const t2 = new THREE.CanvasTexture(h);
+		return {cuerpo: t1, halo: t2, asp: H / W, aspH: h.height / h.width, extra: h.width / W};
+	}, [tex]);
+	const alto = ANCHO_P * asp;
+	// títere 2.5D
+	const inclina = iv(f, [ev.clic - 24, ev.clic - 2], [0, 1]) * (1 - iv(f, [ev.azul, ev.azul + 10], [0, 1]));
+	const agita = iv(f, [ev.clic + 10, ev.lag], [0, 1]) * (f < ev.azul ? 1 : 0);
+	const atras = iv(f, [ev.azul, ev.azul + 9], [0, 1]);
+	const x = -1.25 + Math.sin(f * 0.55) * 0.025 * agita + Math.sin(f * 1.3) * 0.012 * agita;
+	const z = 6.3 - 0.28 * inclina + 0.4 * atras;
+	const y = 2.0 - 0.1 * inclina + 0.05 * atras + Math.sin(f / 22) * 0.012;
+	const rx = -0.06 * inclina + 0.05 * atras;
+	return (
+		<group position={[x, y, z]} rotation={[rx, 0.12, 0.012 * Math.sin(f / 37)]} scale={[1, 1 + Math.sin(f / 22) * 0.004, 1]}>
+			{/* resplandor de la pantalla en el contorno (queda detrás del cuerpo) */}
+			<mesh position={[0, 0, -0.18]}>
+				<planeGeometry args={[ANCHO_P * extra, ANCHO_P * extra * aspH]} />
+				<meshBasicMaterial map={halo} color={luz.color} transparent opacity={0.5 * luz.brillo} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+			</mesh>
+			{/* el cuerpo, casi en silueta */}
+			<mesh>
+				<planeGeometry args={[ANCHO_P, alto]} />
+				<meshBasicMaterial map={cuerpo} color={[0.085, 0.085, 0.1]} alphaTest={0.45} side={THREE.DoubleSide} />
+			</mesh>
+		</group>
+	);
+};
+
 // ---------- cámara ----------
 const curva = (pts: number[][]) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
 const suaveT = (t: number) => t * t * (3 - 2 * t);
@@ -721,7 +784,13 @@ const Post: React.FC<{foco: number}> = ({foco}) => {
 	return null;
 };
 
-const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: {brillo: number; color: string}; cursor: [number, number]}> = ({p, textura, luz, cursor}) => {
+const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: {brillo: number; color: string}; cursor: [number, number]; persona: THREE.Texture | null}> = ({
+	p,
+	textura,
+	luz,
+	cursor,
+	persona,
+}) => {
 	const f = useCurrentFrame();
 	const {camera, scene, gl} = useThree();
 	const modo: string = p.params.modo ?? 'gancho';
@@ -759,18 +828,34 @@ const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: 
 	if (modo === 'gancho' && ev) {
 		const claves = [0, ev.clic, ev.lag, ev.azul - 6, ev.azul + 18, Math.max(ev.azul + 19, dur)];
 		pos = recorrer(
-			curva([
-				[-3.6, 4.4, 15.8],
-				[-1.3, 3.3, 10.2],
-				[1.1, 2.75, 7.0],
-				[0.7, 2.5, 5.4],
-				[0.0, 2.25, 2.7],
-				[0.0, 2.22, 2.25],
-			]),
+			curva(
+				persona
+					? // por encima del hombro de la persona → pasa a su lado → entra en la pantalla
+					  [
+							[2.5, 5.1, 13.6],
+							[2.0, 4.4, 11.0],
+							[1.75, 3.5, 7.6],
+							[0.8, 2.6, 4.7],
+							[0.0, 2.25, 2.7],
+							[0.0, 2.22, 2.25],
+					  ]
+					: [
+							[-3.6, 4.4, 15.8],
+							[-1.3, 3.3, 10.2],
+							[1.1, 2.75, 7.0],
+							[0.7, 2.5, 5.4],
+							[0.0, 2.25, 2.7],
+							[0.0, 2.22, 2.25],
+					  ],
+			),
 			claves,
 			f,
 		);
-		mira = new THREE.Vector3(iv(f, [0, ev.clic, ev.lag, ev.azul], [-0.3, 0, 0.1, 0]), iv(f, [0, ev.azul], [2.0, 2.2]), 0);
+		mira = new THREE.Vector3(
+			iv(f, [0, ev.clic, ev.lag, ev.azul], persona ? [0.35, 0.15, 0.1, 0] : [-0.3, 0, 0.1, 0]),
+			iv(f, [0, ev.azul], [2.0, 2.2]),
+			0,
+		);
 		holandes = iv(f, [ev.clic, ev.lag, ev.azul - 4, ev.azul + 10], [0, 2.5, 5.5, 0]);
 		if (f >= ev.lag && f < ev.azul) {
 			// cámara «nerviosa» pero continua: ondas lentas, no saltos al azar
@@ -842,16 +927,25 @@ const Escena: React.FC<{p: BloqueProps['p']; textura: THREE.CanvasTexture; luz: 
 			<mesh position={[2.15, 0.012, 1.45]} rotation={[0, 0.4, 0]} material={m.cd} receiveShadow>
 				<cylinderGeometry args={[0.6, 0.6, 0.015, 64]} />
 			</mesh>
+			{persona && ev && <Persona tex={persona} f={f} ev={ev} luz={luz} />}
 			<Polvo3D f={f} />
 			<Post foco={foco} />
 		</>
 	);
 };
 
-/** Ordenador de 2002 en 3D. modo: gancho (la broma en acción) · codigo (cómo funcionaba) · final (se apaga). */
-export const Ordenador3D: React.FC<BloqueProps> = ({p}) => {
+/**
+ * Ordenador de 2002 en 3D. modo: gancho (la broma en acción) · codigo (cómo funcionaba) · final (se apaga).
+ * ARRANQUE (gancho con "persona" y "apagar"): una persona real de espaldas intenta cerrar la página, salen
+ * ventanas sin parar, la cámara entra en la pantalla con el azul, el tubo se apaga y recién ahí habla la voz.
+ */
+export const Ordenador3D: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {width, height, fps} = useVideoConfig();
+	const rp = rec(ep, p.params.persona);
+	const persona = useTextura(rp?.src ? staticFile(rp.src) : null);
+	const apagar: number | undefined = p.params.apagarFrame;
+	const negro = p.params.apagar && apagar !== undefined ? iv(f, [apagar + 10, apagar + 24], [0, 1]) : 0;
 	const {lienzo: lz, textura} = useMemo(() => {
 		const c = document.createElement('canvas');
 		c.width = SW * ESC;
@@ -866,7 +960,7 @@ export const Ordenador3D: React.FC<BloqueProps> = ({p}) => {
 	return (
 		<AbsoluteFill style={{backgroundColor: '#0e0e10'}}>
 			<ThreeCanvas width={width} height={height} shadows camera={{fov: 34, near: 0.1, far: 200, position: [0, 3, 14]}} gl={{antialias: false}}>
-				<Escena p={p} textura={textura} luz={luz} cursor={luz.cursor} />
+				<Escena p={p} textura={textura} luz={luz} cursor={luz.cursor} persona={persona} />
 			</ThreeCanvas>
 			<Vineta fuerza={0.55} />
 			<div
@@ -882,6 +976,8 @@ export const Ordenador3D: React.FC<BloqueProps> = ({p}) => {
 			>
 				RECREACIÓN
 			</div>
+			{/* después del apagado queda negro: ahí empieza la voz */}
+			{negro > 0 && <AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />}
 		</AbsoluteFill>
 	);
 };

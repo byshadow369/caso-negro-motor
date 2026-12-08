@@ -79,6 +79,15 @@ def _trozos_subtitulo(ws: list[dict], max_pal=4, max_car=24) -> list[list[dict]]
     return trozos
 
 
+def _tiempos_gancho(prm: dict) -> dict:
+    """Momentos (en segundos) de la recreación del Ordenador3D: cursor → clic en la X → ventanas → se traba →
+    pantalla azul → (si "apagar") se apaga el tubo. Con "persona" hay un respiro inicial para presentarla."""
+    d = prm.get("pausaInicio", 1.2 if prm.get("persona") else 0.0)
+    t = {"cursor": 1.3 + d, "clic": 2.7 + d, "lag": 7.6 + d, "azul": 9.3 + d, "vent0": 2.85 + d, "ventFin": 7.5 + d}
+    t["apagar"] = t["azul"] + prm.get("azulDura", 1.9)
+    return t
+
+
 def construir(ep_dir, estimar: bool = False) -> dict:
     sb = leer_storyboard(ep_dir)
     fmt = sb.get("formato", {})
@@ -131,6 +140,10 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             musica_desde = inicio
         dv = dur_voz.get(p["id"], palabras(texto) / PALABRAS_POR_SEG if texto else 0.0)
         vd = p.get("vozDesde", ADELANTO)
+        prm0 = p.get("params", {})
+        if p["bloque"] == "Ordenador3D" and prm0.get("modo", "gancho") == "gancho" and prm0.get("apagar"):
+            # ARRANQUE: la recreación va sin voz; el guion empieza cuando la pantalla ya se apagó
+            vd = max(vd, _tiempos_gancho(prm0)["apagar"] + 0.7)
         seg = (vd + dv + p.get("pausa", PAUSA)) if texto else 0.0
         seg = max(seg, p.get("duracion", 0), p.get("duracionMin", 0), DUR_MIN) + p.get("extra", 0)
         dur = s2f(seg)
@@ -215,12 +228,14 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             S("proyector", inicio, 0.25)
         elif b == "Ordenador3D":
             modo = prm.get("modo", "gancho")
-            S("zumbido", inicio, 0.12, hasta=inicio + dur + tr)
+            tg = _tiempos_gancho(prm)
+            apagar = modo == "gancho" and prm.get("apagar")
+            S("zumbido", inicio, 0.12, hasta=inicio + (s2f(tg["apagar"]) if apagar else dur + tr))
             if modo == "gancho":
-                ev = {"cursor": s2f(1.3), "clic": s2f(2.7), "lag": s2f(7.6), "azul": s2f(9.3)}
+                ev = {k: s2f(tg[k]) for k in ("cursor", "clic", "lag", "azul")}
                 # ventanas: cada vez más seguidas (como el virus real)
-                vents, t = [], 2.85
-                while t < 7.5:
+                vents, t = [], tg["vent0"]
+                while t < tg["ventFin"]:
                     vents.append(s2f(t))
                     t += max(0.09, 0.42 * 0.86 ** len(vents))
                 ev["ventanas"] = vents
@@ -240,6 +255,9 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 S("trabado", inicio + ev["lag"], 0.35, hasta=inicio + ev["azul"])
                 S("boom", inicio + ev["azul"], 0.85)
                 S("apagon", inicio + ev["azul"], 0.4)
+                if apagar:
+                    prm["apagarFrame"] = s2f(tg["apagar"])
+                    S("apagado", inicio + prm["apagarFrame"], 0.5)
             elif modo == "codigo":
                 S("tecleo", inicio + 8, 0.22)
             elif modo == "final":

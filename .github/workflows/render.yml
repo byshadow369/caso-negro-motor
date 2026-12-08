@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 60
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,6 +45,15 @@ jobs:
           cache-dependency-path: pipeline/requisitos.txt
       - name: ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: rclone (solo si el episodio usa escenas de YouTube, por si hay que tomarlas de Drive)
+        if: env.RCLONE_CONF != '' && hashFiles(format('episodios/{0}/storyboard.json', inputs.episodio)) != ''
+        run: |
+          if grep -q '"youtube"' "episodios/$EP/storyboard.json"; then
+            curl -s https://rclone.org/install.sh | sudo bash
+            mkdir -p ~/.config/rclone
+            printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
 
       - name: Caché de modelos (Piper, Whisper, profundidad)
         uses: actions/cache@v4

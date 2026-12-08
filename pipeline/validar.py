@@ -21,12 +21,28 @@ def validar(sb: dict) -> list[str]:
         err.append(f"Id de plano repetido: {i}")
 
     for k, r in recursos.items():
-        if "video" in r and not (0 < r.get("dura", 8) <= 20):
+        if ("video" in r or "youtube" in r) and not (0 < r.get("dura", 8) <= 20):
             err.append(f"recurso {k}: 'dura' del video entre 1 y 20 s")
-        if not any(x in r for x in ("commons", "openverse", "video", "web", "agente", "url")):
-            err.append(f"recurso {k}: falta 'commons', 'openverse', 'video', 'web', 'agente' o 'url'")
-        if any(x in r for x in ("web", "agente", "url")) and not r.get("usoJusto"):
+        if not any(x in r for x in ("commons", "openverse", "video", "web", "agente", "url", "youtube")):
+            err.append(f"recurso {k}: falta 'commons', 'openverse', 'video', 'youtube', 'web', 'agente' o 'url'")
+        if "caja" in r and not (isinstance(r["caja"], list) and len(r["caja"]) == 4
+                                and 0 <= r["caja"][0] < r["caja"][2] <= 1 and 0 <= r["caja"][1] < r["caja"][3] <= 1):
+            err.append(f"recurso {k}: 'caja' es [x0, y0, x1, y1] en fracciones de 0 a 1")
+        if any(x in r for x in ("web", "agente", "url", "youtube")) and not r.get("usoJusto"):
             err.append(f"recurso {k}: material con derechos; pon \"usoJusto\": true (solo comentario, corto)")
+
+    # ARRANQUE: no se abre con una fecha; se abre recreando el momento más fuerte del caso (ESTILO.md §0)
+    if not sb.get("legado"):
+        p0 = planos[0]
+        primeras = " ".join([p0.get("texto", "")] + [c.get("texto", "") for c in p0.get("claves", [])])[:60].lower()
+        if p0.get("bloque") in ("FechaGrande", "Anios", "LineaTiempo"):
+            err.append(f"{p0.get('id')}: el arranque no es una fecha. Abre recreando el momento más fuerte del caso"
+                       " (ver ESTILO.md §0)")
+        elif re.match(r"\s*(en |el |es )?(\d|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|veinte|treinta)"
+                      r"\w* de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)"
+                      r"|\s*(en )?(el año )?(mil|dos mil)\b", primeras):
+            err.append(f"{p0.get('id')}: el arranque empieza con una fecha. La fecha va después, cuando empieza la"
+                       " historia; primero la recreación (ESTILO.md §0)")
 
     t = 0.0
     ultimo_3d = 0.0
@@ -71,6 +87,8 @@ def validar(sb: dict) -> list[str]:
         for campo in ("revelarEn", "desintegrarEn", "dialogoEn", "alertaEn"):
             if prm.get(campo) and buscar_ancla(texto, prm[campo]) < 0:
                 err.append(f"{pid}: {campo}='{prm[campo]}' no está en el texto")
+        if b == "Ordenador3D" and prm.get("persona") and prm["persona"] not in recursos:
+            err.append(f"{pid}: persona '{prm['persona']}' no está en 'recursos' (un recorte de alguien de espaldas)")
         if b in ("Personaje",) and "agente" not in recursos.get(prm.get("agente"), {}):
             err.append(f"{pid}: Personaje necesita 'agente' = un recurso con \"agente\": \"Bonzi\"")
         if b == "Notas" and not prm.get("notas"):

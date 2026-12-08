@@ -187,6 +187,7 @@ EFECTOS = {
     "sello": ("rubber stamp hitting paper on a wooden desk", 0.7),
     "obturador": ("vintage film camera shutter click", 0.6),
     "estatica": ("old CRT television static white noise crackle", 2.0),
+    "apagado": ("old CRT computer monitor switching off, soft electric click and a high whine fading down, quiet room", 1.6),
 }
 
 

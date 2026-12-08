@@ -2,6 +2,14 @@
 
 Estas reglas salen de comparar cuadro por cuadro un documental de referencia con cinco versiones de un clon de estudio, y de las correcciones del dueño del canal. **Léelas antes de escribir o cambiar un storyboard, un bloque o una transición.** `pipeline/validar.py` revisa todas las que puede.
 
+## 0. El arranque: una recreación, nunca una fecha
+Decisión del dueño del canal: **los videos NO empiezan con una fecha** («4 de enero de 2012…»). Empiezan **recreando lo más impactante o interesante del caso**, como una escena de película sin voz, y el guion arranca cuando esa escena termina.
+- **HACER:** que los primeros 8-15 s sean la escena misma, contada solo con imagen y sonido, y que termine en un corte fuerte (pantalla que se apaga, golpe a negro, puerta que se cierra). **Recién ahí entra la voz**, con la primera frase del guion.
+- **Ejemplo (EP001, You Are an Idiot):** una persona real de espaldas frente al ordenador. Quiere cerrar la página, le salen miniventanas y cada vez más, hasta que se traba y aparece la pantalla azul mientras la cámara se acerca. El tubo se apaga y, ya en negro, la voz dice «Solo tenías que abrir un enlace.». Se hace con `Ordenador3D` en modo `gancho` con `"persona": "<recorte>"` y `"apagar": true`: el motor sabe cuándo se apaga y hace esperar a la voz.
+- **Personas en la recreación:** una persona REAL recortada (Commons u Openverse con `"recorte": true` y, si la foto tiene más gente, `"caja": [x0, y0, x1, y1]` para quedarse con una sola), **de espaldas o en silueta**. Nada de muñecos dibujados.
+- **Escenas de películas:** solo como recurso `"youtube"` (ver §9), cortas y con `"usoJusto": true`.
+- **EVITAR:** abrir con `FechaGrande`, `Anios` o una frase que empiece con una fecha (`validar.py` lo marca). La fecha va después, cuando empieza la historia.
+
 ## 1. El escenario: tarjeta o pantalla completa
 - **HACER:** usar un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
 - **HACER:** mezclar. **Algunas escenas van en tarjeta y otras a pantalla completa.** La tarjeta se usa **solo cuando hace falta**; no todo tiene que ser tarjetitas.
@@ -49,7 +57,7 @@ Estas reglas salen de comparar cuadro por cuadro un documental de referencia con
 - **HACER:** dibujar en código solo el texto, los números, las líneas, los mapas y la pizarra.
 - **EVITAR:** dibujar a mano sitios web, ventanas, logos, personas o caritas, porque se ve falso. Una rosa de los vientos dibujada tampoco sirve: busca un objeto real fotografiado.
 - **EVITAR:** usar material con licencia NC, ND o SA (`recursos.py` lo rechaza).
-- **EVITAR:** publicar material de otros creadores (videos de YouTube, voces). Eso solo vale para estudiar, en el repo privado.
+- **EVITAR:** subir al repo material de otros (videos, voces). Las escenas de películas solo entran como recurso `"youtube"` de uso justo, que se baja al renderizar (§9).
 
 ## 6. Variedad de escenas (2D, 2.5D y 3D)
 Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y haya algo en 3D por lo menos cada 90 s.
@@ -81,9 +89,10 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 La primera versión de BonziBuddy se veía rancia: imágenes de stock que no eran el tema, gráficos de plantilla, una voz plana y música sintetizada. La referencia, en cambio, muestra **el objeto real del caso todo el tiempo**.
 - **Mostrar el tema de verdad.** Si el caso es un programa, una página o un personaje, hay que verlos: capturas de época, el personaje original y su página. Para eso están los recursos de **uso justo** (`"usoJusto": true`). Se bajan en la nube al renderizar, nunca se suben al repo, y quedan en `creditos.json`. Úsalos cortos y siempre con la voz comentando.
   - `"web": "http://sitio.com/", "fecha": "AAAAMMDD…"`: captura de la página en Wayback Machine. Se muestra con el bloque **Navegador** (Internet Explorer de XP), que puede sumar un diálogo de descarga o una alerta falsa.
+  - `"youtube": "ID o URL", "desde": 83, "dura": 6, "titulo": "Película (año)"`: **escena de una película o de un video, siempre sacada de YouTube** (no de otro lado). Se baja solo ese trozo, a 720p y sin audio, en la nube al renderizar. Se usa con `Medio` (`"video": "<clave>"`) como cualquier video. Máximo 20 s por recurso; mejor 3-8 s y con la voz encima. Si YouTube bloquea a la nube («confirma que no eres un bot»), corre en la PC `python pipeline/clip_youtube.py EPxxx <clave>`: deja el trozo en Drive (`CasoNegro/clips/EPxxx/`) y el render lo toma de ahí. **Ojo:** las escenas de películas pueden traer reclamos de Content ID (la ganancia del video se va al dueño); cuanto más cortas y comentadas, menos riesgo.
   - `"agente": "Bonzi"`: los sprites y animaciones ORIGINALES de un personaje de Microsoft Agent (Bonzi, Peedy, Clippy, Merlin, Genie…), con el bloque **Personaje**: silueta que se revela, rótulo enorme detrás y desintegración.
 - **Nada de stock genérico** (manos tecleando, gente cualquiera) cuando el tema tiene su propio material.
-- **Abrir con un gancho visual**, como hace la referencia: años grandes en serif (**Anios**) → la silueta del protagonista → la revelación.
+- **Abrir con la recreación del momento más fuerte** (ver §0), no con años ni fechas. **Anios** queda para más adelante, cuando la historia salta en el tiempo.
 - **Música real:** `"musica": {"pista": ["Investigations"]}` baja pistas de Kevin MacLeod (incompetech, CC BY 4.0, se acredita sola). No uses la música sintetizada en episodios nuevos.
 - **Voz de ElevenLabs:** `"voz": {"motor": "elevenlabs", "elevenlabs": "Brian", "ajustes": {...}}` (nombre de la voz de la cuenta o su voice_id). El tono sale de la voz elegida y de `ajustes` (stability más baja = más expresiva, `style` = más dramática, `speed`); escribe el guion como un buen canal de YouTube: cercano, contando un secreto, con frases cortas antes de las revelaciones. Mide la duración con la voz real, no con la estimación.
 - **Efectos de ElevenLabs:** boom, aire, pop, clic, error, golpe, subida… se generan una vez con ElevenLabs y quedan en caché (`EFECTOS` en `pipeline/elevenlabs.py`). Para volver a los sintetizados: `"efectos": "sintetizados"`.

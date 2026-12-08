@@ -1,5 +1,6 @@
 """Descarga imágenes y videos del storyboard (Wikimedia Commons / Openverse) y guarda licencia y autor.
-PNG con transparencia se conservan; "recorte": true quita el fondo (rembg); "video" baja solo un trozo.
+PNG con transparencia se conservan; "recorte": true quita el fondo (rembg); "caja" recorta antes un trozo
+de la foto; "video" baja solo un trozo; "youtube" baja solo el trozo de una escena (uso justo).
 Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo dice."""
 import io
 from pathlib import Path
@@ -186,6 +187,57 @@ def _quitar_fondo(img):
     return remove(img, session=_SESION_REMBG, post_process_mask=True)
 
 
+def _caja(img, r):
+    """"caja": [x0, y0, x1, y1] en fracciones: se queda con ese trozo (p. ej. una sola persona de la foto)."""
+    c = r.get("caja")
+    if not c:
+        return img
+    w, h = img.size
+    return img.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h)))
+
+
+def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
+    """Escena de una película o un video de YouTube (uso justo): baja SOLO el trozo [desde, desde+dura],
+    a 720p y sin audio. Si YouTube bloquea a la nube («confirma que no eres un bot»), lo busca en Drive
+    (CasoNegro/clips/<episodio>/<clave>.mp4), donde lo deja `python pipeline/clip_youtube.py` desde la PC."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+    vid = r["youtube"]
+    url = vid if vid.startswith("http") else f"https://www.youtube.com/watch?v={vid}"
+    desde, dura = float(r.get("desde", 0)), float(r.get("dura", 6))
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    bruto = salida.with_name(f"{clave}_yt.mp4")
+    cmd = [sys.executable, "-m", "yt_dlp", "--no-warnings", "-q", "--no-playlist",
+           "-f", "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]",
+           "--download-sections", f"*{desde}-{desde + dura}", "--force-keyframes-at-cuts",
+           "--remux-video", "mp4", "-o", str(bruto), "--", url]
+    if shutil.which("node"):
+        cmd[3:3] = ["--js-runtimes", "node"]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    if res.returncode != 0 or not bruto.exists():
+        print(f"  YouTube no dejó bajar {clave} desde la nube: {res.stderr.strip()[-160:]}")
+        ep = os.environ.get("EP", "")
+        if not (shutil.which("rclone") and ep):
+            raise SystemExit(f"{clave}: no se pudo bajar de YouTube y no hay copia en Drive. "
+                             f"Desde la PC: python pipeline/clip_youtube.py {ep or 'EPxxx'} {clave}")
+        res = subprocess.run(["rclone", "copyto", f"drive:CasoNegro/clips/{ep}/{clave}.mp4", str(bruto)],
+                             capture_output=True, text=True)
+        if res.returncode != 0 or not bruto.exists():
+            raise SystemExit(f"{clave}: tampoco está en Drive (CasoNegro/clips/{ep}/{clave}.mp4). "
+                             f"Desde la PC: python pipeline/clip_youtube.py {ep} {clave}")
+        print(f"  {clave}: copia de Drive")
+    # en los dos casos «bruto» ya es solo el trozo pedido
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(bruto), "-t", str(dura), "-an",
+                    "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(salida)], check=True)
+    bruto.unlink()
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
+                         capture_output=True, text=True).stdout.strip()
+    return round(float(out or dura), 2), url
+
+
 def _primer_cuadro(mp4):
     import subprocess
     from PIL import Image
@@ -204,10 +256,17 @@ def descargar(ep_dir):
     dest.mkdir(parents=True, exist_ok=True)
     meta, creditos = {}, []
     for clave, r in sb.get("recursos", {}).items():
-        if any(k in r for k in ("web", "agente", "url")):
+        if any(k in r for k in ("web", "agente", "url", "youtube")):
             if not r.get("usoJusto"):
                 raise SystemExit(f"{clave}: material con derechos; marca \"usoJusto\": true si es comentario y va corto")
-            if "web" in r:
+            if "youtube" in r:
+                mp4 = PUBLIC_EP / "vid" / f"{clave}.mp4"
+                dur, fuente = _clip_youtube(clave, r, mp4)
+                img = _primer_cuadro(mp4)
+                img.save(dest / f"{clave}.jpg", quality=90)
+                meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dur}
+                archivo = f"{r.get('titulo', r['youtube'])} ({r.get('desde', 0)} s, {dur} s)"
+            elif "web" in r:
                 png = dest / f"{clave}.png"
                 fuente = _captura_web(r, png)
                 img = Image.open(png).convert("RGB")
@@ -221,7 +280,7 @@ def descargar(ep_dir):
                 fuente = "https://github.com/smore-inc/clippy.js"
                 archivo = f"{r['agente']} (Microsoft Agent)"
             else:
-                img = Image.open(io.BytesIO(_get(r["url"])))
+                img = _caja(Image.open(io.BytesIO(_get(r["url"]))), r)
                 alfa = "A" in img.convert("RGBA").getbands() and img.mode in ("RGBA", "LA", "P")
                 if r.get("recorte"):
                     img, alfa = _quitar_fondo(img.convert("RGB")), True
@@ -256,7 +315,7 @@ def descargar(ep_dir):
             meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dur}
             print(f"video {clave}: {img.width}x{img.height} · {dur} s · {info['licencia']}")
         else:
-            img = Image.open(io.BytesIO(_get(info["url"])))
+            img = _caja(Image.open(io.BytesIO(_get(info["url"]))), r)
             alfa = img.mode in ("RGBA", "LA", "P") and "A" in img.convert("RGBA").getbands()
             if r.get("recorte"):
                 img = _quitar_fondo(img.convert("RGB"))
