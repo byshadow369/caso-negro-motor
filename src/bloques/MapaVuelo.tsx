@@ -69,7 +69,12 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 	);
 
 	// cuándo llega a cada parada
-	const llegadas = paradas.map((q, i) => q.enFrame ?? Math.round((dur * (i + 0.4)) / Math.max(1, paradas.length)));
+	const llegadas: number[] = [];
+	paradas.forEach((q, i) => {
+		const base = q.enFrame ?? Math.round((dur * (i + 0.4)) / Math.max(1, paradas.length));
+		// Si una palabra ancla cae antes que la parada anterior, se empuja para que el viaje siempre avance.
+		llegadas.push(i === 0 ? base : Math.max(base, llegadas[i - 1] + 12));
+	});
 	let i = 0;
 	while (i + 1 < paradas.length && f >= llegadas[i + 1] - Math.min(48, (llegadas[i + 1] - llegadas[i]) * 0.75)) i++;
 	const a = paradas[Math.max(0, i - 1)] ?? paradas[0];
