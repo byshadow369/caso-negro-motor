@@ -31,7 +31,7 @@ export const Banner: React.FC<{lema?: string}> = ({lema = 'Aquí se revelan los 
 						<stop offset="0.6" stopColor="#000" stopOpacity="0.7" />
 						<stop offset="1" stopColor="#000" stopOpacity="0" />
 					</radialGradient>
-					<FiltroTinta id="tinta" semilla={4} />
+					<FiltroTinta id="tinta" semilla={4} desgaste={0.85} />
 					<FiltroTinta id="tintaChica" semilla={9} desgaste={0.8} borde={1.5} />
 				</defs>
 
@@ -46,21 +46,19 @@ export const Banner: React.FC<{lema?: string}> = ({lema = 'Aquí se revelan los 
 				</g>
 				{(
 					[
-						[180, 250, 290, 3, 'farola', 'EXP. 017'],
-						[560, 230, 270, -4, 'bosque', ''],
-						[930, 300, 240, 2, 'carretera', '03:12 A.M.'],
-						[1330, 260, 230, -2, 'pasillo', ''],
-						[1720, 300, 250, 4, 'casa', 'N.º 44'],
-						[2110, 240, 280, -3, 'bosque', ''],
-						[2440, 250, 290, 2, 'pasillo', 'EXP. 009'],
+						[700, 230, 270, -4, 'bosque', 'EXP. 017'],
+						[1015, 290, 235, 2, 'carretera', '03:12 A.M.'],
+						[1325, 250, 225, -2, 'pasillo', ''],
+						[1625, 290, 245, 4, 'casa', 'N.º 44'],
+						[1925, 230, 270, -3, 'farola', ''],
 					] as const
 				).map(([x, w, h, g, e, pie], i) => (
 					<Copia key={i} id={`a${i}`} x={x} y={arriba.yEn(x) - 6} w={w} h={h} giro={g} escena={e} pie={pie || undefined} />
 				))}
 				<Copia id="i0" x={150} y={izq.yEn(150) - 6} w={250} h={360} giro={-3} escena="casa" pie="SIN RESOLVER" />
 				<Copia id="i1" x={400} y={izq.yEn(400) - 6} w={190} h={250} giro={4} escena="farola" />
-				<Copia id="d0" x={2160} y={der.yEn(2160) - 6} w={200} h={260} giro={-4} escena="carretera" />
-				<Copia id="d1" x={2410} y={der.yEn(2410) - 6} w={250} h={360} giro={3} escena="pasillo" pie="ÚLTIMA FOTO" />
+				<Copia id="d0" x={2190} y={der.yEn(2190) - 6} w={200} h={260} giro={-4} escena="carretera" />
+				<Copia id="d1" x={2430} y={der.yEn(2430) - 6} w={250} h={360} giro={3} escena="pasillo" pie="ÚLTIMA FOTO" />
 
 				{/* Negativos sobre la mesa (solo se ven en la TV) */}
 				<Negativos id="neg" x={-60} y={1090} ancho={2700} alto={210} giro={-1.5} escenas={['bosque', 'farola', 'casa', 'pasillo', 'carretera', 'bosque', 'farola', 'casa']} numero={11} />
@@ -76,10 +74,10 @@ export const Banner: React.FC<{lema?: string}> = ({lema = 'Aquí se revelan los 
 				<text x={W / 2} y={596} textAnchor="middle" fontFamily={F.maquina} fontSize={30} letterSpacing={12} fill={ROJO_LUZ} filter="url(#tintaChica)">
 					MISTERIOS · CRÍMENES REALES · CASOS SIN RESOLVER
 				</text>
-				<text x={W / 2 + 4} y={782} textAnchor="middle" fontFamily={PLAYFAIR} fontWeight={900} fontSize={156} textLength={1280} lengthAdjust="spacing" dy={dy} rotate={GIROS} fill={ROJO} opacity={0.7} filter="url(#tinta)">
+				<text x={W / 2 + 4} y={782} textAnchor="middle" fontFamily={PLAYFAIR} fontWeight={900} fontSize={136} textLength={1420} lengthAdjust="spacing" dy={dy} rotate={GIROS} fill={ROJO} opacity={0.7} filter="url(#tinta)">
 					CUARTO OSCURO
 				</text>
-				<text x={W / 2} y={778} textAnchor="middle" fontFamily={PLAYFAIR} fontWeight={900} fontSize={156} textLength={1280} lengthAdjust="spacing" dy={dy} rotate={GIROS} fill={PAPEL} filter="url(#tinta)">
+				<text x={W / 2} y={778} textAnchor="middle" fontFamily={PLAYFAIR} fontWeight={900} fontSize={136} textLength={1420} lengthAdjust="spacing" dy={dy} rotate={GIROS} fill={PAPEL} filter="url(#tinta)">
 					CUARTO OSCURO
 				</text>
 				<rect x={W / 2 - 640} y={818} width={590} height={2} fill={PAPEL} opacity={0.45} />

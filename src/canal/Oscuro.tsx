@@ -205,7 +205,7 @@ export const Negativos: React.FC<{id: string; x: number; y: number; ancho: numbe
 		<g transform={`translate(${x} ${y}) rotate(${giro})`}>
 			<defs>
 				<filter id={`${id}-inv`}>
-					<feColorMatrix values="-0.9 0 0 0 0.95  -0.9 0 0 0 0.92  -0.9 0 0 0 0.88  0 0 0 1 0" />
+					<feColorMatrix values="-0.75 0 0 0 0.78  -0.6 0 0 0 0.55  -0.45 0 0 0 0.38  0 0 0 1 0" />
 				</filter>
 			</defs>
 			<rect width={ancho} height={alto} fill="#17110d" />
