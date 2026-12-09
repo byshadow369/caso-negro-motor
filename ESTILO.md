@@ -74,6 +74,7 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 
 ### Recursos nuevos (en `storyboard.json`, sección `recursos`)
 - **Recorte sin fondo:** `{"commons": "Foto.jpg", "recorte": true}`. Se recorta en la nube con rembg (isnet-general-use). Funciona bien con retratos sobre fondo liso y objetos de museo. Un PNG de Commons que ya viene transparente se usa tal cual.
+- **Hecho con Google Flow:** `{"flow": "pasillo_hotel.jpg"}` (o un clip `.mp4` con `"desde"` y `"dura"`). El archivo va en `episodios/<EP>/flow/` y se sube con el episodio: es nuestro. Sirve para recrear lo que no tiene foto real: escenas, lugares, objetos y **personas de espaldas, en silueta o con la cara en sombra** (nunca la cara reconocible de una persona real). Estilo de las peticiones: foto real cinematográfica 16:9, documental de crimen, luz baja, grano de película, la época del caso, sin textos ni logos ni sangre. Acepta `"recorte"`, `"caja"` y `"borrar"` igual que las fotos. Lo que existe de verdad (documentos, fotos de archivo, mapas) sigue saliendo de Commons y Openverse.
 - **Video:** `{"video": "Archivo.webm", "desde": 18, "dura": 12}`. Se baja el archivo entero y se recorta a un mp4 sin audio. **Elige videos cortos** (menos de 2 min): Commons limita las descargas y no deja saltar dentro de un webm por HTTP.
 
 ## 7. Sonido

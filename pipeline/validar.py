@@ -23,8 +23,8 @@ def validar(sb: dict) -> list[str]:
     for k, r in recursos.items():
         if ("video" in r or "youtube" in r) and not (0 < r.get("dura", 8) <= 20):
             err.append(f"recurso {k}: 'dura' del video entre 1 y 20 s")
-        if not any(x in r for x in ("commons", "openverse", "video", "web", "agente", "url", "youtube")):
-            err.append(f"recurso {k}: falta 'commons', 'openverse', 'video', 'youtube', 'web', 'agente' o 'url'")
+        if not any(x in r for x in ("commons", "openverse", "video", "web", "agente", "url", "youtube", "flow")):
+            err.append(f"recurso {k}: falta 'flow', 'commons', 'openverse', 'video', 'youtube', 'web', 'agente' o 'url'")
         if "caja" in r and not (isinstance(r["caja"], list) and len(r["caja"]) == 4
                                 and 0 <= r["caja"][0] < r["caja"][2] <= 1 and 0 <= r["caja"][1] < r["caja"][3] <= 1):
             err.append(f"recurso {k}: 'caja' es [x0, y0, x1, y1] en fracciones de 0 a 1")

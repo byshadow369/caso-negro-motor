@@ -1,11 +1,13 @@
 """Descarga imágenes y videos del storyboard (Wikimedia Commons / Openverse) y guarda licencia y autor.
 PNG con transparencia se conservan; "recorte": true quita el fondo (rembg); "caja" recorta antes un trozo
-de la foto; "video" baja solo un trozo; "youtube" baja solo el trozo de una escena (uso justo).
+de la foto; "video" baja solo un trozo; "youtube" baja solo el trozo de una escena (uso justo);
+"flow" toma una imagen o un clip hecho con Google Flow que está en episodios/<EP>/flow/.
 Solo acepta licencias que permiten monetizar; si una no sirve, se detiene y lo dice."""
 import io
 from pathlib import Path
 import json
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -277,6 +279,38 @@ def descargar(ep_dir):
     dest.mkdir(parents=True, exist_ok=True)
     meta, creditos = {}, []
     for clave, r in sb.get("recursos", {}).items():
+        if "flow" in r:
+            # Hecho con Google Flow desde la PC (imagen o clip); el archivo vive en episodios/<EP>/flow/.
+            local = ep_dir / "flow" / r["flow"]
+            if not local.exists():
+                raise SystemExit(f"{clave}: no está el archivo episodios/{ep_dir.name}/flow/{r['flow']}")
+            if local.suffix.lower() in (".mp4", ".mov", ".webm"):
+                mp4 = PUBLIC_EP / "vid" / f"{clave}.mp4"
+                mp4.parent.mkdir(parents=True, exist_ok=True)
+                desde, dura = float(r.get("desde", 0)), float(r.get("dura", 8))
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(desde), "-i", str(local), "-t", str(dura), "-an",
+                                "-vf", "scale='min(1920,iw)':-2,fps=30", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                                str(mp4)], check=True)
+                img = _primer_cuadro(mp4)
+                img.save(dest / f"{clave}.jpg", quality=90)
+                meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dura}
+            else:
+                img = _caja(Image.open(local), r)
+                alfa = img.mode in ("RGBA", "LA", "P") and "A" in img.convert("RGBA").getbands()
+                if r.get("recorte"):
+                    img, alfa = _borrar(_quitar_fondo(img.convert("RGB")), r), True
+                img = img.convert("RGBA" if alfa else "RGB")
+                if alfa:
+                    caja = img.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+                    if caja:
+                        img = img.crop(caja)
+                ext = "png" if alfa else "jpg"
+                img.save(dest / f"{clave}.{ext}", **({"optimize": True} if alfa else {"quality": 92}))
+                meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
+            creditos.append({"recurso": clave, "archivo": r["flow"], "autor": "Cuarto Oscuro (generada con Google Flow)",
+                             "licencia": "Propia (imagen o clip generado con IA)", "fuente": "https://labs.google/flow"})
+            print(f"flow {clave}: {meta[clave]['w']}x{meta[clave]['h']}{' · video' if meta[clave].get('video') else ''}")
+            continue
         if any(k in r for k in ("web", "agente", "url", "youtube")):
             if not r.get("usoJusto"):
                 raise SystemExit(f"{clave}: material con derechos; marca \"usoJusto\": true si es comentario y va corto")

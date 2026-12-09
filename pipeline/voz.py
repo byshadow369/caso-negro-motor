@@ -5,6 +5,9 @@ Motor principal: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY)
     para no volver a gastar créditos en otro render.
   - ElevenLabs devuelve el tiempo de cada letra: con eso se corta el audio por plano
     y se sincronizan las palabras clave con la voz.
+Motor "estudio": la narración se graba en la PC con Flow Studio (pestaña Voz, voces de Google en español)
+  y se sube en episodios/<EP>/voz/ ("voz": {"motor": "estudio", "tomas": ["voz/01.wav", ...]}).
+  Aquí se juntan las tomas en orden, Whisper marca el tiempo de cada palabra y se corta por plano.
 Respaldo: Piper (MIT) con es_MX-claude-high (Apache 2.0) si no hay clave o se acabaron los créditos;
 ahí Whisper marca el tiempo de cada palabra.
 
@@ -130,6 +133,34 @@ def _por_elevenlabs(sb, planos) -> dict:
     if not oidas:  # sin tiempos por letra: que los marque Whisper
         oidas = _whisper(todo)
     print(f"ElevenLabs: {_dur(todo):.1f} s de narración")
+    return _cortar(todo, planos, oidas, cfg)
+
+
+def _por_estudio(sb, planos, ep_dir) -> dict:
+    """Tomas grabadas con Flow Studio en la PC: se juntan en orden y Whisper marca cada palabra."""
+    cfg = sb.get("voz", {})
+    tomas = [ep_dir / t for t in cfg.get("tomas", [])]
+    if not tomas:
+        raise SystemExit('voz "estudio": faltan las tomas ("tomas": ["voz/01.wav", ...])')
+    faltan = [str(t) for t in tomas if not t.exists()]
+    if faltan:
+        raise SystemExit(f"voz \"estudio\": no están {faltan}")
+    todo = CACHE / "narracion.wav"
+    todo.parent.mkdir(parents=True, exist_ok=True)
+    pausa = float(cfg.get("pausaEntreTomas", 0.35))
+    entradas, filtro = [], []
+    for i, t in enumerate(tomas):
+        entradas += ["-i", t]
+        filtro.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=mono,apad=pad_dur={pausa}[a{i}]")
+    filtro.append("".join(f"[a{i}]" for i in range(len(tomas))) + f"concat=n={len(tomas)}:v=0:a=1[s]")
+    _ffmpeg(*entradas, "-filter_complex", ";".join(filtro), "-map", "[s]", "-ar", 44100, "-ac", 1, todo)
+    oidas = [o for o in _whisper(todo) if _norm(o["w"])]
+    print(f"Flow Studio: {len(tomas)} tomas, {_dur(todo):.1f} s de narración, {len(oidas)} palabras oídas")
+    return _cortar(todo, planos, oidas, cfg)
+
+
+def _cortar(todo, planos, oidas, cfg) -> dict:
+    """Corta la narración entera en un audio por plano, según dónde cae la primera palabra de cada uno."""
     tokens, dueño = [], []
     for k, p in enumerate(planos):
         t = _tokens(p["texto"])
@@ -283,14 +314,16 @@ def generar(ep_dir):
     planos = [p for p in sb["planos"] if p.get("texto", "").strip()]
     motor = sb.get("voz", {}).get("motor", "elevenlabs")
     palabras = None
-    if motor == "elevenlabs":
+    if motor == "estudio":
+        palabras = _por_estudio(sb, planos, ep_dir)  # sin respaldo: si faltan las tomas, se detiene
+    elif motor == "elevenlabs":
         try:
             palabras = _por_elevenlabs(sb, planos)
         except Exception as e:  # noqa: BLE001
             print(f"⚠ ElevenLabs no disponible ({e}). Uso Piper de respaldo.")
             motor = "piper"
     elif motor != "piper":
-        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: elevenlabs, piper). Uso Piper.")
+        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: estudio, elevenlabs, piper). Uso Piper.")
         motor = "piper"
     if palabras is None:
         palabras = _por_piper(sb, planos)

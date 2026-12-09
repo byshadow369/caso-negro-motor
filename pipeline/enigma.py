@@ -17,7 +17,19 @@ from validar import validar  # noqa: E402
 
 
 def cmd_validar(ep):
-    errores = validar(leer_storyboard(ep))
+    sb = leer_storyboard(ep)
+    errores = validar(sb)
+    # archivos que viven en la carpeta del episodio (hechos en la PC con Flow y Flow Studio)
+    for k, r in sb.get("recursos", {}).items():
+        if "flow" in r and not (Path(ep) / "flow" / r["flow"]).exists():
+            errores.append(f"recurso {k}: falta episodios/{Path(ep).name}/flow/{r['flow']}")
+    voz_cfg = sb.get("voz", {})
+    if voz_cfg.get("motor") == "estudio":
+        if not voz_cfg.get("tomas"):
+            errores.append('voz "estudio": faltan las tomas ("tomas": ["voz/01.wav", ...])')
+        for t in voz_cfg.get("tomas", []):
+            if not (Path(ep) / t).exists():
+                errores.append(f"voz: falta la toma episodios/{Path(ep).name}/{t}")
     for e in errores:
         print("✗", e)
     if errores:
@@ -31,7 +43,14 @@ def _acreditar_elevenlabs(ep, efectos: bool):
 
     from comun import PUBLIC_EP
     f_motor = PUBLIC_EP / "voz" / "motor.json"
-    voz_el = f_motor.exists() and json.loads(f_motor.read_text(encoding="utf-8")).get("motor") == "elevenlabs"
+    motor = json.loads(f_motor.read_text(encoding="utf-8")).get("motor") if f_motor.exists() else None
+    voz_el = motor == "elevenlabs"
+    if motor == "estudio":
+        f_cred = Path(ep) / "creditos.json"
+        creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
+        creditos.append({"recurso": "narracion", "archivo": "voz del narrador", "autor": "Google (Gemini TTS) con Flow Studio",
+                         "licencia": "Voz sintética generada para el canal", "fuente": "https://aistudio.google.com"})
+        f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
     if not (voz_el or efectos):
         return
     que = " y ".join(x for x, si in (("voz", voz_el), ("efectos de sonido", efectos)) if si)
