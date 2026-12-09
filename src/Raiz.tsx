@@ -22,7 +22,7 @@ export const Raiz: React.FC = () => (
 		/>
 		{/* Marca del canal (workflow marca.yml) */}
 		<Still id="Logo" component={Logo} width={800} height={800} />
-		<Still id="Banner" component={Banner} width={2560} height={1440} defaultProps={{lema: 'Archivo de casos sin cerrar · Nuevo caso cada semana'}} />
+		<Still id="Banner" component={Banner} width={2560} height={1440} defaultProps={{lema: 'Aquí se revelan los casos que nadie cerró  ·  Nuevo caso cada semana'}} />
 		<Still id="MarcaAgua" component={MarcaAgua} width={300} height={300} />
 	</>
 );

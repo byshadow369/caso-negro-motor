@@ -1,31 +1,28 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {Titulo} from './Letras';
-import {Grano, Lluvia} from './Lluvia';
+import {Copia, ROJO_LUZ, Textura, cuerda} from './Oscuro';
 
 /** Avatar del canal, 800×800. YouTube lo recorta en círculo: todo queda dentro del radio de 400 px.
- *  «CN» con las letras rayadas del canal, trazo grueso para que se lea a 48 px, sobre lluvia de código. */
-export const Logo: React.FC = () => (
-	<AbsoluteFill style={{background: '#020202'}}>
-		<svg width={800} height={800} viewBox="0 0 800 800">
-			<defs>
-				<radialGradient id="neblinaLogo" cx="50%" cy="48%" r="50%">
-					<stop offset="0" stopColor="#6a3606" stopOpacity="0.9" />
-					<stop offset="0.5" stopColor="#2a1203" stopOpacity="0.6" />
-					<stop offset="1" stopColor="#000" stopOpacity="0" />
-				</radialGradient>
-				<radialGradient id="vinetaLogo" cx="50%" cy="50%" r="50%">
-					<stop offset="0.6" stopColor="#000" stopOpacity="0" />
-					<stop offset="1" stopColor="#000" stopOpacity="0.85" />
-				</radialGradient>
-			</defs>
-			<Lluvia id="logoLejos" ancho={800} alto={800} semilla={3} capas={[{tam: 16, paso: 20, densidad: 0.7, opacidad: 0.32, desenfoque: 0.4}]} hueco={{cx: 400, cy: 400, rx: 300, ry: 260}} />
-			<rect width={800} height={800} fill="url(#neblinaLogo)" />
-			<Lluvia id="logoCerca" ancho={800} alto={800} semilla={8} capas={[{tam: 60, paso: 110, densidad: 0.8, opacidad: 0.35, desenfoque: 6, soloLados: 0.22}]} />
-			<Titulo id="cn" texto="CN" cx={400} y={232} alto={300} espaciado={46} grosor={30} semilla={29} cortes={7} rayas={5} />
-			<Titulo id="cnSub" texto="CASO NEGRO" cx={400} y={578} alto={40} espaciado={13} grosor={4.5} semilla={41} cortes={3} rayas={0} fantasma={0.6} />
-			<rect width={800} height={800} fill="url(#vinetaLogo)" />
-			<Grano id="granoLogo" ancho={800} alto={800} fuerza={0.8} />
-		</svg>
-	</AbsoluteFill>
-);
+ *  Una copia recién revelada colgada de su pinza bajo la luz roja: se reconoce a 48 px por la forma blanca. */
+export const Logo: React.FC = () => {
+	const c = cuerda(-20, 150, 820, 170, 40);
+	return (
+		<AbsoluteFill style={{background: '#030303'}}>
+			<svg width={800} height={800} viewBox="0 0 800 800">
+				<defs>
+					<radialGradient id="lamparaLogo" cx="50%" cy="10%" r="80%">
+						<stop offset="0" stopColor={ROJO_LUZ} stopOpacity="0.75" />
+						<stop offset="0.5" stopColor="#4a0a06" stopOpacity="0.45" />
+						<stop offset="1" stopColor="#000" stopOpacity="0" />
+					</radialGradient>
+				</defs>
+				<rect width={800} height={800} fill="url(#lamparaLogo)" />
+				<path d={c.d} stroke="#2a1a14" strokeWidth={5} fill="none" />
+				<Copia id="logo" x={400} y={c.yEn(400) - 8} w={430} h={540} giro={-4} escena="pasillo" pie="CUARTO OSCURO" />
+				<rect width={800} height={800} fill="#b3281c" opacity={0.3} style={{mixBlendMode: 'multiply'}} />
+				<rect width={800} height={800} fill="url(#lamparaLogo)" opacity={0.45} style={{mixBlendMode: 'screen'}} />
+				<Textura id="texLogo" ancho={800} alto={800} semilla={5} fuerza={0.85} polvo={0.6} />
+			</svg>
+		</AbsoluteFill>
+	);
+};
