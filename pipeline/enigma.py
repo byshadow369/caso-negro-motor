@@ -45,10 +45,10 @@ def _acreditar_elevenlabs(ep, efectos: bool):
     f_motor = PUBLIC_EP / "voz" / "motor.json"
     motor = json.loads(f_motor.read_text(encoding="utf-8")).get("motor") if f_motor.exists() else None
     voz_el = motor == "elevenlabs"
-    if motor == "estudio":
+    if motor in ("estudio", "gemini"):
         f_cred = Path(ep) / "creditos.json"
         creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
-        creditos.append({"recurso": "narracion", "archivo": "voz del narrador", "autor": "Google (Gemini TTS) con Flow Studio",
+        creditos.append({"recurso": "narracion", "archivo": "voz del narrador", "autor": "Google AI Studio (Gemini TTS)",
                          "licencia": "Voz sintética generada para el canal", "fuente": "https://aistudio.google.com"})
         f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
     if not (voz_el or efectos):

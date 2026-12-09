@@ -1,6 +1,9 @@
 """Narración del episodio. Corre en la nube (Linux).
 
-Motor principal: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY).
+Motor principal: Gemini TTS de Google AI Studio (pipeline/gemini.py, secreto GEMINI_API_KEY).
+  Narra en trozos de ~2 min con caché; si se acaba la cuota gratis del día, el render se detiene y al otro
+  día sigue donde quedó. Whisper marca el tiempo de cada palabra.
+Opción: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY).
   - Narra el guion entero de una vez (en trozos si es largo) y lo guarda en .cache/tts
     para no volver a gastar créditos en otro render.
   - ElevenLabs devuelve el tiempo de cada letra: con eso se corta el audio por plano
@@ -22,6 +25,7 @@ import urllib.request
 import wave
 
 import elevenlabs
+import gemini
 from comun import CACHE, PUBLIC_EP, escribir_json, leer_storyboard
 
 PIPER_URL = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz"
@@ -156,6 +160,19 @@ def _por_estudio(sb, planos, ep_dir) -> dict:
     _ffmpeg(*entradas, "-filter_complex", ";".join(filtro), "-map", "[s]", "-ar", 44100, "-ac", 1, todo)
     oidas = [o for o in _whisper(todo) if _norm(o["w"])]
     print(f"Flow Studio: {len(tomas)} tomas, {_dur(todo):.1f} s de narración, {len(oidas)} palabras oídas")
+    return _cortar(todo, planos, oidas, cfg)
+
+
+def _por_gemini(sb, planos) -> dict:
+    cfg = sb.get("voz", {})
+    todo = CACHE / "narracion.wav"
+    todo.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        gemini.narrar([p["texto"].strip() for p in planos], todo, cfg)
+    except gemini.CuotaAgotada as e:
+        raise SystemExit(f"✗ {e}. Lo ya narrado quedó en caché: vuelve a lanzar el render mañana y seguirá donde quedó.")
+    oidas = [o for o in _whisper(todo) if _norm(o["w"])]
+    print(f"Gemini: {_dur(todo):.1f} s de narración, {len(oidas)} palabras oídas")
     return _cortar(todo, planos, oidas, cfg)
 
 
@@ -312,9 +329,11 @@ def generar(ep_dir):
     sb = leer_storyboard(ep_dir)
     SALIDA.mkdir(parents=True, exist_ok=True)
     planos = [p for p in sb["planos"] if p.get("texto", "").strip()]
-    motor = sb.get("voz", {}).get("motor", "elevenlabs")
+    motor = sb.get("voz", {}).get("motor", "gemini")
     palabras = None
-    if motor == "estudio":
+    if motor == "gemini":
+        palabras = _por_gemini(sb, planos)  # sin respaldo: mejor detenerse que mezclar voces
+    elif motor == "estudio":
         palabras = _por_estudio(sb, planos, ep_dir)  # sin respaldo: si faltan las tomas, se detiene
     elif motor == "elevenlabs":
         try:
@@ -323,7 +342,7 @@ def generar(ep_dir):
             print(f"⚠ ElevenLabs no disponible ({e}). Uso Piper de respaldo.")
             motor = "piper"
     elif motor != "piper":
-        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: estudio, elevenlabs, piper). Uso Piper.")
+        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: gemini, estudio, elevenlabs, piper). Uso Piper.")
         motor = "piper"
     if palabras is None:
         palabras = _por_piper(sb, planos)

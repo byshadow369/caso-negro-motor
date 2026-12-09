@@ -1,13 +1,13 @@
-name: Voces ElevenLabs
+name: Voces Google AI Studio
 
-# Muestra el plan y los créditos de la cuenta (no gasta nada).
-# Si pones voces, hace una muestra de cada una con el mismo párrafo: artefacto «muestras_voz».
+# Hace una muestra de cada voz de Gemini con el mismo párrafo (artefacto «muestras_voz»).
+# Cada muestra es un pedido: la capa gratis tiene un límite de pedidos por día.
 on:
   workflow_dispatch:
     inputs:
       voces:
-        description: "Voces para probar, separadas por comas (vacío = solo ver plan y créditos)"
-        default: ""
+        description: "Voces de Gemini separadas por comas (Charon, Orus, Fenrir, Iapetus, Algenib, Enceladus…)"
+        default: "Charon,Orus,Fenrir,Iapetus,Algenib"
 
 permissions:
   contents: read
@@ -15,23 +15,21 @@ permissions:
 jobs:
   voces:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: ffmpeg
-        if: inputs.voces != ''
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Plan, créditos y muestras
-        working-directory: pipeline
-        run: python elevenlabs.py "${{ inputs.voces }}"
+      - name: Muestras
+        run: python pipeline/gemini.py "${{ inputs.voces }}"
       - uses: actions/upload-artifact@v4
-        if: inputs.voces != ''
         with:
           name: muestras_voz
-          path: pipeline/muestras_voz/
+          path: muestras_voz/
+          if-no-files-found: ignore
           retention-days: 7
