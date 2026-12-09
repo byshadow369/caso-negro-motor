@@ -26,6 +26,8 @@ import {Medio} from './bloques/Medio';
 import {Personaje} from './bloques/Personaje';
 import {Navegador} from './bloques/Navegador';
 import {Anios} from './bloques/Anios';
+import {Escena25D} from './bloques/Escena25D';
+import {MapaVuelo} from './bloques/MapaVuelo';
 import {Losa, medida, useFlota} from './comun/Losa';
 import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
@@ -62,6 +64,8 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Personaje,
 	Navegador,
 	Anios,
+	Escena25D,
+	MapaVuelo,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (

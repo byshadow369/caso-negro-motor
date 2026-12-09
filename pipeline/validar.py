@@ -68,7 +68,8 @@ def validar(sb: dict) -> list[str]:
         prm = p.get("params", {})
         refs = ([prm.get("img"), prm.get("video"), (prm["fondo"].get("img") if isinstance(prm.get("fondo"), dict) else None)] + list(prm.get("imgs", []))
                 + [f.get("img") for f in prm.get("fotos", [])] + [g.get("img") for g in prm.get("personas", [])]
-                + [it.get("img") for it in prm.get("items", [])] + [prm.get("agente")])
+                + [it.get("img") for it in prm.get("items", [])] + [prm.get("agente")]
+                + [c.get("img") for c in prm.get("capas", [])] + ([prm.get("fondo")] if isinstance(prm.get("fondo"), str) else []))
         for campo in ("marco", "formato"):
             if prm.get(campo) and prm[campo] not in FORMATOS:
                 err.append(f"{pid}: {campo} '{prm[campo]}' no vale; usa {', '.join(sorted(FORMATOS))}")
@@ -91,6 +92,26 @@ def validar(sb: dict) -> list[str]:
             err.append(f"{pid}: persona '{prm['persona']}' no está en 'recursos' (un recorte de alguien de espaldas)")
         if b in ("Personaje",) and "agente" not in recursos.get(prm.get("agente"), {}):
             err.append(f"{pid}: Personaje necesita 'agente' = un recurso con \"agente\": \"Bonzi\"")
+        if b == "Escena25D":
+            if not prm.get("fondo"):
+                err.append(f"{pid}: Escena25D necesita 'fondo' (un plano SIN personas: las personas van en 'capas')")
+            for c in prm.get("capas", []):
+                rr = recursos.get(c.get("img"), {})
+                if rr and not c.get("papel") and not rr.get("recorte") and not (rr.get("commons", "") + rr.get("openverse", "")).lower().endswith(".png"):
+                    err.append(f"{pid}: la capa '{c.get('img')}' no tiene fondo transparente; pon \"recorte\": true en el recurso (o \"papel\": true en la capa)")
+            cam = prm.get("camara", {})
+            for e in cam.get("foco", []) + cam.get("sacudones", []):
+                if e.get("en") and buscar_ancla(texto, e["en"]) < 0:
+                    err.append(f"{pid}: camara con en='{e['en']}', que no está en el texto")
+            for e in cam.get("foco", []):
+                if e.get("capa") != "fondo" and not (isinstance(e.get("capa"), int) and 0 <= e["capa"] < len(prm.get("capas", []))):
+                    err.append(f"{pid}: camara.foco apunta a la capa {e.get('capa')!r}, que no existe")
+        if b == "MapaVuelo":
+            if not prm.get("paradas"):
+                err.append(f"{pid}: MapaVuelo necesita 'paradas' [{{c: [lon, lat], nivel, t, en}}]")
+            for q in prm.get("paradas", []) + ([prm["contagio"]] if prm.get("contagio") else []):
+                if q.get("en") and buscar_ancla(texto, q["en"]) < 0:
+                    err.append(f"{pid}: MapaVuelo con en='{q['en']}', que no está en el texto")
         if b == "Notas" and not prm.get("notas"):
             err.append(f"{pid}: Notas necesita 'notas'")
         if "tarjeta" in prm and not isinstance(prm["tarjeta"], bool):
@@ -98,7 +119,7 @@ def validar(sb: dict) -> list[str]:
         for r in refs:
             if r and r not in recursos:
                 err.append(f"{pid}: usa el recurso '{r}', que no está en 'recursos'")
-        for lista in ("fotos", "personas", "hitos", "etiquetas", "items", "notas", "acciones", "anios"):
+        for lista in ("fotos", "personas", "hitos", "etiquetas", "items", "notas", "acciones", "anios", "capas"):
             for f in prm.get(lista, []):
                 if f.get("en") and buscar_ancla(texto, f["en"]) < 0:
                     err.append(f"{pid}: {lista} con en='{f['en']}', que no está en el texto")

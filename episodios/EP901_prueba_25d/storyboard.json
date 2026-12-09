@@ -1,0 +1,253 @@
+{
+ "id": "EP901_prueba_25d",
+ "caso": "Prueba 2.5D",
+ "expediente": "901",
+ "formato": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30
+ },
+ "voz": {
+  "motor": "gemini",
+  "gemini": "Iapetus"
+ },
+ "musica": {
+  "pista": [
+   "Investigations"
+  ]
+ },
+ "subtitulos": false,
+ "fuentes": [
+  "https://commons.wikimedia.org/",
+  "https://en.wikipedia.org/wiki/ILOVEYOU"
+ ],
+ "recursos": {
+  "calle": {
+   "commons": "Jeepneys in Metro Manila 04.jpg",
+   "profundidad": true
+  },
+  "espalda": {
+   "commons": "2015 FDA Science Writers Symposium - 1164 (21545084306).jpg",
+   "caja": [
+    0.0,
+    0.2,
+    0.35,
+    0.86
+   ],
+   "borrar": [
+    [
+     0.207,
+     0.2,
+     0.35,
+     0.428
+    ],
+    [
+     0.214,
+     0.428,
+     0.35,
+     0.446
+    ]
+   ],
+   "recorte": true
+  },
+  "cuadrante": {
+   "commons": "Davis quadrant (backstaff), England, c. 1700-1725, brass and boxwood - Royal Ontario Museum - DSC00264.JPG",
+   "recorte": true
+  },
+  "mesa": {
+   "commons": "Lap desk of Captain Benjamin Briggs from the Mary Celeste (PEM M6557) 01.jpg",
+   "profundidad": true
+  },
+  "westminster": {
+   "commons": "Palace of Westminster London 2023 01.jpg"
+  },
+  "pentagono": {
+   "commons": "Aerial photograph of the Pentagon.jpg"
+  },
+  "briggs": {
+   "commons": "Benjamin Briggs captain of Mary Celeste.jpg"
+  },
+  "sarah": {
+   "commons": "Sarah Briggs wife of Benjamin.JPG"
+  }
+ },
+ "planos": [
+  {
+   "id": "t01",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "duracion": 5,
+   "params": {
+    "fondo": "calle",
+    "capas": [
+     {
+      "img": "espalda",
+      "x": -260,
+      "y": 120,
+      "alto": 900,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     },
+     {
+      "img": "cuadrante",
+      "x": 560,
+      "y": 330,
+      "alto": 520,
+      "z": 5.2,
+      "giro": -12
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "golpe",
+     "temblor": 0.5,
+     "foco": [
+      {
+       "t": 2.4,
+       "capa": 1
+      }
+     ],
+     "sacudones": [
+      {
+       "t": 3.6
+      }
+     ]
+    },
+    "luz": {
+     "x": -200,
+     "y": -100,
+     "parpadeo": true
+    }
+   }
+  },
+  {
+   "id": "t02",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "duracion": 5,
+   "params": {
+    "fondo": "mesa",
+    "capas": [
+     {
+      "img": "westminster",
+      "x": -330,
+      "y": -60,
+      "alto": 380,
+      "z": 0.7,
+      "papel": true,
+      "giro": -5
+     },
+     {
+      "img": "pentagono",
+      "x": 300,
+      "y": 90,
+      "alto": 420,
+      "z": 1.4,
+      "papel": true,
+      "giro": 4
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der",
+     "rampa": "suave",
+     "temblor": 0.2,
+     "foco": [
+      {
+       "t": 2.6,
+       "capa": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t03",
+   "bloque": "MapaVuelo",
+   "transicion": "corte",
+   "duracion": 6,
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 6,
+      "t": "MANILA"
+     },
+     {
+      "c": [
+       103.82,
+       1.35
+      ],
+      "nivel": 6,
+      "t": "SINGAPUR"
+     },
+     {
+      "c": [
+       -0.12,
+       51.5
+      ],
+      "nivel": 4,
+      "t": "LONDRES"
+     }
+    ],
+    "resaltar": [
+     "Philippines"
+    ],
+    "contagio": {
+     "desde": [
+      120.98,
+      14.6
+     ],
+     "hacia": [
+      [
+       114.17,
+       22.3
+      ],
+      [
+       139.7,
+       35.7
+      ],
+      [
+       151.2,
+       -33.9
+      ],
+      [
+       -77.0,
+       38.9
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "t04",
+   "bloque": "Pizarra",
+   "transicion": "corte",
+   "texto": "Esta es una prueba del motor.",
+   "duracionMin": 5,
+   "params": {
+    "fotos": [
+     {
+      "img": "briggs",
+      "pie": "Persona real"
+     },
+     {
+      "img": "sarah",
+      "pie": "Otra persona real"
+     },
+     {
+      "silueta": true,
+      "pie": "Sospechoso"
+     }
+    ],
+    "sello": "PRUEBA",
+    "hilo": "rojo",
+    "marco": "16:9",
+    "tarjeta": false
+   }
+  }
+ ]
+}

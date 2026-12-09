@@ -17,12 +17,15 @@ BLOQUES = {
     "Recorte", "Notas", "Medio",
     # personaje original animado, navegador de época (Wayback) y años en serif
     "Personaje", "Navegador", "Anios",
+    # escena 2.5D en capas (fondo + recortes, cámara real) y mapa con vuelo de cámara
+    "Escena25D", "MapaVuelo",
 }
 BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D", "Ordenador3D", "Titulo3D", "MapaRed",
-              "LineaTiempo", "Galeria", "Recorte", "Personaje", "Navegador"}
+              "LineaTiempo", "Galeria", "Recorte", "Personaje", "Navegador", "Escena25D", "MapaVuelo"}
 # Bloques que pueden durar más de 9 s
 BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
-                  "LineaTiempo", "Personas", "Notas", "Medio", "Recorte", "Personaje", "Navegador"}
+                  "LineaTiempo", "Personas", "Notas", "Medio", "Recorte", "Personaje", "Navegador",
+                  "Escena25D", "MapaVuelo"}
 # Transición -> cuadros que dura (0 = corte seco)
 TRANSICIONES = {
     # PANEOS (lo aprendido en el clon, ver ESTILO.md): lo que sale se va ENTERO por un lado acelerando

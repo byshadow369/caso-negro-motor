@@ -65,13 +65,15 @@ const Notas: React.FC = () => (
 const TAB_W = 2400;
 const TAB_H = 1350;
 
-/** Pizarra de investigación: polaroids con chinchetas, hilo ámbar que las une y sello final. */
+/** Pizarra de investigación: polaroids con chinchetas, hilo que las une (ámbar, o rojo de detective con
+ *  params.hilo = "rojo") y sello final. Las fotos pueden ser personas reales (img) o siluetas. */
 export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {width: W, height: H, fps} = useVideoConfig();
 	const dur = p.duracion;
 	const fotos: FotoP[] = p.params.fotos ?? [];
 	const selloF: number = p.params.selloFrame ?? dur - 40;
+	const colorHilo = p.params.hilo === 'rojo' ? '#c8161d' : C.ambar;
 
 	// Recorrido de cámara: cada foto en su palabra, y al final el tablero entero
 	const marcas = fotos.map((ft, i) => ({fr: Math.max(i === 0 ? 18 : 24, ft.enFrame), x: POS[i][0], y: POS[i][1], z: 1.45}));
@@ -164,10 +166,10 @@ export const Pizarra: React.FC<BloqueProps> = ({p, ep}) => {
 						const ey = a[1] + (b[1] - a[1]) * t;
 						const qx = a[0] + (mx - a[0]) * t;
 						const qy = a[1] + (my - a[1]) * t;
-						return <path key={i} d={`M${a[0]},${a[1]} Q${qx},${qy} ${ex},${ey}`} stroke={C.ambar} strokeWidth={5} fill="none" />;
+						return <path key={i} d={`M${a[0]},${a[1]} Q${qx},${qy} ${ex},${ey}`} stroke={colorHilo} strokeWidth={5} fill="none" style={{filter: 'drop-shadow(3px 6px 3px rgba(0,0,0,0.45))'}} />;
 					})}
 					{pins.map((q, i) => (
-						<circle key={i} cx={q[0]} cy={q[1]} r={14} fill={C.ambar} stroke="#5a3a00" strokeWidth={3} opacity={i === 0 ? 1 : iv(f, [Math.max(0, fotos[i].enFrame - 4), fotos[i].enFrame + 4], [0, 1])} />
+						<circle key={i} cx={q[0]} cy={q[1]} r={14} fill={colorHilo} stroke="#3a0000" strokeWidth={3} opacity={i === 0 ? 1 : iv(f, [Math.max(0, fotos[i].enFrame - 4), fotos[i].enFrame + 4], [0, 1])} />
 					))}
 				</svg>
 			</AbsoluteFill>

@@ -354,6 +354,38 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 anios.append(dict(a, enFrame=fr))
                 S("golpe_suave", inicio + fr, 0.22 + 0.06 * k)
             prm["anios"] = anios
+        elif b == "Escena25D":
+            capas = []
+            for k, c in enumerate(prm.get("capas", [])):
+                fr = ancla(c["en"]) if c.get("en") else 0
+                capas.append(dict(c, enFrame=fr))
+                if c.get("en"):
+                    S("aire", inicio + fr - 4, 0.16)
+            prm["capas"] = capas
+            cam = dict(prm.get("camara", {}))
+            cam["foco"] = [dict(e, enFrame=ancla(e["en"]) if e.get("en") else s2f(e.get("t", 0))) for e in cam.get("foco", [])]
+            cam["sacudones"] = [dict(e, enFrame=ancla(e["en"]) if e.get("en") else s2f(e.get("t", 0))) for e in cam.get("sacudones", [])]
+            for e in cam["sacudones"]:
+                S("golpe", inicio + e["enFrame"], 0.45)
+            if cam.get("rampa") == "golpe":
+                S("whoosh", inicio, 0.22)
+            prm["camara"] = cam
+        elif b == "MapaVuelo":
+            paradas = []
+            for k, q in enumerate(prm.get("paradas", [])):
+                q = dict(q)
+                if q.get("en"):
+                    q["enFrame"] = ancla(q["en"])
+                if k and q.get("enFrame") is not None:
+                    S("aire", inicio + q["enFrame"] - 30, 0.25)
+                    S("tic", inicio + q["enFrame"], 0.3)
+                paradas.append(q)
+            prm["paradas"] = paradas
+            if prm.get("contagio"):
+                cg = dict(prm["contagio"])
+                cg["enFrame"] = ancla(cg["en"]) if cg.get("en") else s2f(0.4)
+                prm["contagio"] = cg
+                S("subida", inicio + cg["enFrame"] - s2f(0.4), 0.15)
         elif b == "Notas":
             notas = []
             for k, nt in enumerate(prm.get("notas", [])):
