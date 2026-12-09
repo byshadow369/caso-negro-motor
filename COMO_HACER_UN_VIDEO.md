@@ -58,7 +58,7 @@ caso-negro-motor/episodios/EP003_iloveyou/
 ```
 
 - **El video terminado** queda en GitHub, en la pestaña **Actions**, como un archivo descargable durante 14 días. **No se guardan videos en la PC.**
-- **La voz** la genera ElevenLabs en la nube. No hay que grabar nada. Para monetizar, la cuenta de ElevenLabs tiene que estar en un plan pago (Starter o superior).
+- **La voz** la genera Google AI Studio (las voces de Gemini) en la nube. No hay que grabar nada. Si un día se acaba la cuota gratis, el video sigue al día siguiente donde quedó.
 
 ---
 
