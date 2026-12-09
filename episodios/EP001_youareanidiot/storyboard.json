@@ -9,17 +9,16 @@
     "fps": 30
   },
   "voz": {
-    "motor": "elevenlabs",
-    "elevenlabs": "Brian",
-    "ajustes": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.3, "speed": 1.0 },
-    "modelo": "es_MX-claude-high",
-    "velocidad": 0.95,
+    "motor": "gemini",
+    "gemini": "Charon",
     "grave": 0.95
   },
   "vocesExtra": {
     "idiota": {
-      "texto": "You are an idiot! <laugh> Ha ha ha ha ha!",
-      "motor": "piper"
+      "texto": "You are an idiot! Ha ha ha ha ha!",
+      "voz": "Puck",
+      "estilo": "voz burlona de caricatura, aguda y risueña",
+      "tono": 1.3
     }
   },
   "musica": {

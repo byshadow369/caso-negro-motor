@@ -20,7 +20,7 @@ Convierte un `storyboard.json` en un documental con voz, música, efectos, 3D y 
 - Nunca tres planos seguidos con el mismo bloque; un plano 3D cada ≤ 90 s; planos de ≤ 9 s salvo Tarjetas/Pizarra/Mapa/Carpeta.
 
 ## Licencias
-- Voz: Piper (MIT) con `es_MX-claude-high` (Apache 2.0).
+- Voz: Google AI Studio (Gemini TTS), secreto GEMINI_API_KEY.
 - Profundidad: Depth Anything V2 Small (Apache 2.0).
 - Recortes: rembg (MIT) con el modelo isnet-general-use (Apache 2.0).
 - Notas a mano: fuente Caveat (OFL).

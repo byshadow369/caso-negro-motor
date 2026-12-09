@@ -3,7 +3,7 @@
 - **Los episodios no empiezan con una fecha:** empiezan recreando el momento más fuerte del caso, sin voz, y la voz entra cuando la escena termina (ESTILO.md §0).
 - **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
 - Este repo es **público**:
-  - nunca subas claves (ELEVENLABS_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
+  - nunca subas claves (GEMINI_API_KEY, ELEVENLABS_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
   - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas se usan solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9);
   - no pongas correos personales.
 - Todo el render corre en GitHub Actions (`.github/workflows/render.yml`). En la PC solo se edita texto, se valida y se revisan tipos.
@@ -16,7 +16,7 @@
   - En el storyboard: `"voz": {"motor": "gemini", "gemini": "Charon", "estilo": "…"}`. Es el motor por defecto.
   - Narra en trozos de ~2 min con caché. Si se acaba la cuota gratis del día, el render se detiene con un aviso; al otro día se relanza y sigue donde quedó.
   - Muestras de voces: workflow «Voces Google AI Studio» (`voces.yml`).
-  - ElevenLabs queda como opción (la cuenta está en el plan gratis: no deja monetizar).
+  - **Es la única voz del canal:** Piper, ElevenLabs, VoiceStudio y Edge se quitaron el 9-dic-2026. De ElevenLabs solo quedan los efectos de sonido (`pipeline/elevenlabs.py`).
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
-- Para episodios de prueba usa `"voz": {"motor": "piper"}`. ElevenLabs (`pipeline/elevenlabs.py`) queda como opción; su plan gratis no permite monetizar, así que con él conviene `"efectos": "sintetizados"`.
+- **Efectos:** con el plan gratis de ElevenLabs usa `"efectos": "sintetizados"`, porque esos efectos no se pueden monetizar.
 - Los episodios viejos llevan `"legado": true` porque usan transiciones que ahora están prohibidas. No copies sus transiciones.

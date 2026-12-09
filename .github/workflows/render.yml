@@ -56,18 +56,15 @@ jobs:
             printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           fi
 
-      - name: Caché de modelos (Piper, Whisper, profundidad)
+      - name: Caché de modelos (Whisper, profundidad)
         uses: actions/cache@v4
         with:
           path: |
-            .cache/piper
-            .cache/piper.tar.gz
-            .cache/voces
             ~/.cache/huggingface
             ~/.u2net
-          key: modelos-v3
+          key: modelos-v4
 
-      - name: Caché de voces ya narradas (Gemini y ElevenLabs no se piden dos veces)
+      - name: Caché de voces ya narradas con Gemini (no se piden dos veces)
         uses: actions/cache/restore@v4
         with:
           path: .cache/tts

@@ -3,7 +3,7 @@
   "caso": "Mary Celeste",
   "expediente": "900",
   "formato": { "ancho": 1920, "alto": 1080, "fps": 30 },
-  "voz": { "motor": "piper", "modelo": "es_MX-claude-high", "velocidad": 1.0, "grave": 0.93 },
+  "voz": { "motor": "gemini", "gemini": "Charon", "grave": 0.93 },
   "musica": { "estilo": "tension" },
   "subtitulos": false,
   "fuentes": [

@@ -4,7 +4,7 @@
   "caso": "Mary Celeste",
   "expediente": "001",
   "formato": { "ancho": 1920, "alto": 1080, "fps": 30 },
-  "voz": { "modelo": "es_MX-claude-high", "velocidad": 1.08, "grave": 0.93 },
+  "voz": { "motor": "gemini", "gemini": "Charon", "grave": 0.93 },
   "musica": { "estilo": "tension" },
   "fuentes": [
     "https://es.wikipedia.org/wiki/Mary_Celeste",

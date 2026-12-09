@@ -3,35 +3,21 @@
 Motor principal: Gemini TTS de Google AI Studio (pipeline/gemini.py, secreto GEMINI_API_KEY).
   Narra en trozos de ~2 min con caché; si se acaba la cuota gratis del día, el render se detiene y al otro
   día sigue donde quedó. Whisper marca el tiempo de cada palabra.
-Opción: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY).
-  - Narra el guion entero de una vez (en trozos si es largo) y lo guarda en .cache/tts
-    para no volver a gastar créditos en otro render.
-  - ElevenLabs devuelve el tiempo de cada letra: con eso se corta el audio por plano
-    y se sincronizan las palabras clave con la voz.
 Motor "estudio": la narración se graba en la PC con Flow Studio (pestaña Voz, voces de Google en español)
   y se sube en episodios/<EP>/voz/ ("voz": {"motor": "estudio", "tomas": ["voz/01.wav", ...]}).
   Aquí se juntan las tomas en orden, Whisper marca el tiempo de cada palabra y se corta por plano.
-Respaldo: Piper (MIT) con es_MX-claude-high (Apache 2.0) si no hay clave o se acabaron los créditos;
-ahí Whisper marca el tiempo de cada palabra.
+Solo voces de Google: no hay respaldo con otras voces (mejor detenerse que mezclar voces).
 
 Escribe public/ep/voz/<plano>.wav, duraciones.json, palabras.json y extra_<nombre>.wav."""
 import difflib
 import re
-import shutil
 import subprocess
-import tarfile
 import unicodedata
-import urllib.request
 import wave
 
-import elevenlabs
 import gemini
 from comun import CACHE, PUBLIC_EP, escribir_json, leer_storyboard
 
-PIPER_URL = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz"
-VOCES_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
-PERMITIDAS = {"es_MX-claude-high", "es_MX-ald-medium", "es_ES-davefx-medium",
-              "en_US-ljspeech-high"}  # LJSpeech: dataset de dominio público
 SALIDA = PUBLIC_EP / "voz"
 
 
@@ -53,16 +39,6 @@ def _dur(ruta) -> float:
 
 def _ffmpeg(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], check=True)
-
-
-def _bajar(url, destino):
-    if not destino.exists():
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        print("descargando", url)
-        req = urllib.request.Request(url, headers={"User-Agent": "caso-negro-motor/0.2"})
-        with urllib.request.urlopen(req) as r, open(destino, "wb") as f:
-            shutil.copyfileobj(r, f)
-    return destino
 
 
 def _pulir(entrada, salida, grave: float = 1.0, recortar=True):
@@ -127,19 +103,6 @@ def _alinear(tokens: list[str], oidas: list[dict]) -> list[tuple[float, float] |
 
 
 # ---------- motores ----------
-def _por_elevenlabs(sb, planos) -> dict:
-    cfg = sb.get("voz", {})
-    todo = CACHE / "narracion.wav"
-    todo.parent.mkdir(parents=True, exist_ok=True)
-    oidas = elevenlabs.narrar([p["texto"].strip() for p in planos], todo, cfg.get("elevenlabs", elevenlabs.VOZ),
-                              cfg.get("modeloElevenlabs", elevenlabs.MODELO), cfg.get("ajustes"))
-    oidas = [o for o in oidas if _norm(o["w"])]
-    if not oidas:  # sin tiempos por letra: que los marque Whisper
-        oidas = _whisper(todo)
-    print(f"ElevenLabs: {_dur(todo):.1f} s de narración")
-    return _cortar(todo, planos, oidas, cfg)
-
-
 def _por_estudio(sb, planos, ep_dir) -> dict:
     """Tomas grabadas con Flow Studio en la PC: se juntan en orden y Whisper marca cada palabra."""
     cfg = sb.get("voz", {})
@@ -216,110 +179,17 @@ def _silencio_inicial(ruta) -> float:
     return 0.0
 
 
-def _preparar_piper(modelo: str):
-    if modelo not in PERMITIDAS:
-        raise SystemExit(f"Voz {modelo} no está en la lista de voces con licencia comercial: {PERMITIDAS}")
-    tgz = _bajar(PIPER_URL, CACHE / "piper.tar.gz")
-    exe = CACHE / "piper" / "piper"
-    if not exe.exists():
-        with tarfile.open(tgz) as t:
-            t.extractall(CACHE)
-    loc, nombre, calidad = modelo.split("-")
-    base = f"{VOCES_URL}/{loc[:2]}/{loc}/{nombre}/{calidad}/{modelo}.onnx"
-    onnx = _bajar(base, CACHE / "voces" / f"{modelo}.onnx")
-    _bajar(base + ".json", CACHE / "voces" / f"{modelo}.onnx.json")
-    return exe, onnx
-
-
-def _por_piper(sb, planos) -> dict:
-    cfg = sb.get("voz", {})
-    exe, onnx = _preparar_piper(cfg.get("modelo", "es_MX-claude-high"))
-    res = {}
-    for p in planos:
-        crudo = CACHE / f"crudo_{p['id']}.wav"
-        texto = re.sub(r"<[^>]+>", " ", p["texto"])
-        subprocess.run([str(exe), "-m", str(onnx), "--length_scale", str(cfg.get("velocidad", 1.0)),
-                        "--sentence_silence", "0.2", "-f", str(crudo)],
-                       input=texto.encode("utf-8"), check=True, capture_output=True)
-        destino = SALIDA / f"{p['id']}.wav"
-        _pulir(crudo, destino, cfg.get("grave", 0.93))
-        tokens = _tokens(p["texto"])
-        res[p["id"]] = [{"w": t, "a": a, "b": b} for t, (a, b) in zip(tokens, _alinear(tokens, _whisper(destino)))]
-    return res
-
-
-def _leer_mono(ruta):
-    import numpy as np
-    with wave.open(str(ruta)) as w:
-        sr = w.getframerate()
-        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
-        if w.getnchannels() == 2:
-            x = x.reshape(-1, 2).mean(1)
-    return x, sr
-
-
-def _sin_silencios(x, umbral=0.02):
-    import numpy as np
-    idx = np.where(np.abs(x) > umbral)[0]
-    return x[idx[0]: idx[-1] + 1] if len(idx) else x
-
-
-def _tono(x, k):
-    """Sube el tono k veces (y acelera), como una voz de caricatura."""
-    import numpy as np
-    n = max(1, int(len(x) / k))
-    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
-
-
-def _burla_piper(cfg, destino):
-    """Sin ElevenLabs: frase y risa cantada con Piper (LJSpeech, dominio público), con el tono subido."""
-    import numpy as np
-    exe, onnx = _preparar_piper("en_US-ljspeech-high")
-    texto = re.sub(r"<[^>]+>", " ", cfg["texto"])
-    frase = texto.split("!")[0].strip() + "!"
-    risas = max(3, len(re.findall(r"\bha\b", texto, re.I)))
-    trozos = {}
-    for clave, t in (("frase", frase), ("ja", "Ha!")):
-        crudo = CACHE / f"burla_{clave}.wav"
-        subprocess.run([str(exe), "-m", str(onnx), "--length_scale", "0.85", "-f", str(crudo)],
-                       input=t.encode("utf-8"), check=True, capture_output=True)
-        trozos[clave] = _leer_mono(crudo)
-    (fr, sr), (ja, _) = trozos["frase"], trozos["ja"]
-    fr = _tono(_sin_silencios(fr), 1.42)
-    ja = _sin_silencios(ja)
-    hueco = np.zeros(int(sr * 0.1), np.float32)
-    partes = [fr, hueco]
-    # risa que sube y baja como una cancioncita: ha-ha-ha-ha-HA-ha-ha
-    melodia = [1.55, 1.68, 1.55, 1.42, 1.85, 1.68, 1.55, 1.42][:risas + 1]
-    for k in melodia:
-        r = _tono(ja, k)
-        r = r[: int(sr * 0.14)] * np.hanning(min(len(r), int(sr * 0.14)) * 2)[min(len(r), int(sr * 0.14)):]
-        partes += [r, np.zeros(int(sr * 0.05), np.float32)]
-    x = np.concatenate(partes)
-    x = x / max(1e-6, np.abs(x).max()) * 0.9
-    tmp = CACHE / "burla_mezcla.wav"
-    with wave.open(str(tmp), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(sr)
-        w.writeframes((x * 32767).astype("<i2").tobytes())
-    _ffmpeg("-i", tmp, "-af", "highpass=f=180,equalizer=f=2500:t=q:w=1:g=3,aecho=0.8:0.5:40:0.25,"
-            "acompressor=threshold=-18dB:ratio=3", "-ar", 44100, "-ac", 1, destino)
-
-
-def _extras(sb, motor):
-    """Voces sueltas fuera de la narración (p. ej. la burla del virus)."""
+def _extras(sb):
+    """Voces sueltas fuera de la narración (p. ej. la burla del virus), también con Gemini.
+    "vocesExtra": {"nombre": {"texto": "...", "voz": "Puck", "estilo": "...", "tono": 1.3}}"""
     for nombre, cfg in sb.get("vocesExtra", {}).items():
         destino = SALIDA / f"extra_{nombre}.wav"
         try:
-            if motor != "elevenlabs" or cfg.get("motor") == "piper":
-                _burla_piper(cfg, destino)
-                print(f"voz extra {nombre} (Piper): {_dur(destino):.2f} s")
-                continue
-            crudo = CACHE / f"extra_{nombre}.wav"
-            elevenlabs.frase(cfg["texto"], crudo, cfg.get("voz", elevenlabs.VOZ), cfg.get("modelo", elevenlabs.MODELO),
-                             cfg.get("ajustes"))
-            _ffmpeg("-i", crudo, "-af", "highpass=f=90,acompressor=threshold=-18dB:ratio=3", "-ar", 44100, "-ac", 1, destino)
+            crudo = gemini.hablar(cfg["texto"], cfg.get("voz", "Puck"), cfg.get("estilo", "voz burlona de caricatura"))
+            k = float(cfg.get("tono", 1.0))  # >1 sube el tono (voz de caricatura)
+            filtro = f"asetrate=44100*{k},aresample=44100," if k != 1.0 else ""
+            _ffmpeg("-i", crudo, "-af", filtro + "highpass=f=90,acompressor=threshold=-18dB:ratio=3",
+                    "-ar", 44100, "-ac", 1, destino)
             print(f"voz extra {nombre}: {_dur(destino):.2f} s")
         except Exception as e:  # noqa: BLE001 - la voz extra es opcional
             print(f"voz extra {nombre}: omitida ({e})")
@@ -330,27 +200,18 @@ def generar(ep_dir):
     SALIDA.mkdir(parents=True, exist_ok=True)
     planos = [p for p in sb["planos"] if p.get("texto", "").strip()]
     motor = sb.get("voz", {}).get("motor", "gemini")
-    palabras = None
-    if motor == "gemini":
-        palabras = _por_gemini(sb, planos)  # sin respaldo: mejor detenerse que mezclar voces
-    elif motor == "estudio":
-        palabras = _por_estudio(sb, planos, ep_dir)  # sin respaldo: si faltan las tomas, se detiene
-    elif motor == "elevenlabs":
-        try:
-            palabras = _por_elevenlabs(sb, planos)
-        except Exception as e:  # noqa: BLE001
-            print(f"⚠ ElevenLabs no disponible ({e}). Uso Piper de respaldo.")
-            motor = "piper"
-    elif motor != "piper":
-        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: gemini, estudio, elevenlabs, piper). Uso Piper.")
-        motor = "piper"
-    if palabras is None:
-        palabras = _por_piper(sb, planos)
+    if motor == "estudio":
+        palabras = _por_estudio(sb, planos, ep_dir)  # tomas grabadas con Flow Studio (voces de Google)
+    elif motor == "gemini":
+        palabras = _por_gemini(sb, planos)
+    else:
+        raise SystemExit(f"motor de voz «{motor}» no existe: el canal usa solo voces de Google "
+                         '("gemini", o "estudio" con tomas de Flow Studio)')
     dur = {p["id"]: round(_dur(SALIDA / f"{p['id']}.wav"), 3) for p in planos}
     for pid, d in dur.items():
         print(f"voz {pid}: {d:.2f} s")
     escribir_json(SALIDA / "duraciones.json", dur)
     escribir_json(SALIDA / "palabras.json", palabras)
     escribir_json(SALIDA / "motor.json", {"motor": motor})
-    _extras(sb, motor)
+    _extras(sb)
     print(f"voz total: {sum(dur.values()):.1f} s · motor: {motor}")
