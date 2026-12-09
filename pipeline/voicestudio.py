@@ -132,38 +132,54 @@ def _trozos(textos):
     return trozos
 
 
-def narrar(textos, salida_wav, cfg: dict, ep_dir: Path | None = None):
-    """Narra el guion entero en salida_wav (mono 44,1 kHz). Los tiempos de palabra los marca Whisper después."""
+def _ajustes(cfg):
     motor = cfg.get("motorVoicestudio", MOTOR)
     voz = cfg.get("vozVoicestudio", "M1" if motor == "supertonic3" else "default")
-    diseño = None
-    if motor == "voxcpm2":
-        ref = cfg.get("referencia")
-        if ref and ep_dir is not None:
-            voz = clonar(ep_dir / ref)
-            print(f"VoiceStudio: voz clonada de {ref} (perfil {voz})")
-        else:
-            diseño = cfg.get("diseño", DISEÑO)
-    aceptar_licencia(motor)
-    trozos = _trozos(textos)
-    wavs = []
-    for k, texto in enumerate(trozos):
-        pedido = [motor, voz if not cfg.get("referencia") else cfg["referencia"], diseño, texto,
-                  cfg.get("semilla", 7), cfg.get("velocidad")]
+    ref = cfg.get("referencia") if motor == "voxcpm2" else None
+    diseño = cfg.get("diseño", DISEÑO) if motor == "voxcpm2" and not ref else None
+    return motor, voz, ref, diseño
+
+
+def plan(textos, cfg) -> list[tuple[Path, str]]:
+    """Los trozos del guion y el archivo de caché de cada uno (el nombre sale del hash de lo pedido)."""
+    motor, voz, ref, diseño = _ajustes(cfg)
+    res = []
+    for texto in _trozos(textos):
+        pedido = [motor, ref or voz, diseño, texto, cfg.get("semilla", 7), cfg.get("velocidad")]
         llave = hashlib.sha256(json.dumps(pedido, ensure_ascii=False).encode()).hexdigest()[:24]
-        wav = CACHE / "tts" / f"vs_{llave}.wav"
-        if wav.exists():
-            print(f"  voz desde caché {wav.name}")
-        else:
-            crudo = CACHE / f"vs_crudo{k}.wav"
-            seg = hablar(texto, crudo, motor, voz, cfg.get("idioma", "es"), cfg.get("semilla", 7),
-                         cfg.get("velocidad"), diseño)
-            wav.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(crudo), "-ar", "44100", "-ac", "1", str(wav)],
-                           check=True)
-            print(f"  VoiceStudio ({motor}): trozo {k + 1}/{len(trozos)} · {len(texto)} letras · "
-                  f"{_dur(wav):.1f} s de voz en {seg:.0f} s")
-        wavs.append(wav)
+        res.append((CACHE / "tts" / f"vs_{llave}.wav", texto))
+    return res
+
+
+def generar(textos, cfg: dict, ep_dir: Path | None = None, parte=0, de=1, solo_contar=False) -> int:
+    """Narra los trozos que faltan en la caché. Con parte/de, solo los que le tocan a esta máquina."""
+    trozos = plan(textos, cfg)
+    faltan = [(k, w, t) for k, (w, t) in enumerate(trozos) if k % de == parte and not w.exists()]
+    print(f"VoiceStudio: {len(trozos)} trozos en total; a esta parte ({parte + 1}/{de}) le faltan {len(faltan)}")
+    if not faltan or solo_contar:
+        return len(faltan)
+    motor, voz, ref, diseño = _ajustes(cfg)
+    esperar()
+    aceptar_licencia(motor)
+    if ref:
+        voz = clonar((ep_dir or Path(".")) / ref)
+        print(f"VoiceStudio: voz clonada de {ref} (perfil {voz})")
+    for k, wav, texto in faltan:
+        crudo = CACHE / f"vs_crudo{k}.wav"
+        seg = hablar(texto, crudo, motor, voz, cfg.get("idioma", "es"), cfg.get("semilla", 7),
+                     cfg.get("velocidad"), diseño)
+        wav.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(crudo), "-ar", "44100", "-ac", "1", str(wav)],
+                       check=True)
+        print(f"  VoiceStudio ({motor}): trozo {k + 1}/{len(trozos)} · {len(texto)} letras · "
+              f"{_dur(wav):.1f} s de voz en {seg:.0f} s")
+    return 0
+
+
+def narrar(textos, salida_wav, cfg: dict, ep_dir: Path | None = None):
+    """Narra el guion entero en salida_wav (mono 44,1 kHz). Los tiempos de palabra los marca Whisper después."""
+    generar(textos, cfg, ep_dir)
+    wavs = [w for w, _ in plan(textos, cfg)]
     pausa = float(cfg.get("pausaEntreTrozos", 0.3))
     silencio = CACHE / "vs_pausa.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
@@ -208,5 +224,19 @@ if __name__ == "__main__":
         prueba(sys.argv[2:] or ["supertonic3", "voxcpm2"])
     elif len(sys.argv) >= 2 and sys.argv[1] == "esperar":
         esperar()
+    elif len(sys.argv) >= 3 and sys.argv[1] == "episodio":
+        # python pipeline/voicestudio.py episodio EP003_iloveyou [parte de]
+        from comun import carpeta_episodio, leer_storyboard
+        ep = carpeta_episodio(sys.argv[2])
+        sb = leer_storyboard(ep)
+        textos = [p["texto"].strip() for p in sb["planos"] if p.get("texto", "").strip()]
+        parte, de = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) >= 5 else (0, 1)
+        n = generar(textos, sb.get("voz", {}), ep, parte, de, solo_contar="--contar" in sys.argv)
+        sys.exit(3 if n and "--contar" in sys.argv else 0)  # 3 = faltan trozos
+    elif len(sys.argv) >= 3 and sys.argv[1] == "motor":
+        # imprime el motor de voz del episodio (lo usa render.yml para saber si levantar VoiceStudio)
+        from comun import carpeta_episodio, leer_storyboard
+        cfg = leer_storyboard(carpeta_episodio(sys.argv[2])).get("voz", {})
+        print(cfg.get("motor", "elevenlabs"), cfg.get("motorVoicestudio", MOTOR) if cfg.get("motor") == "voicestudio" else "")
     else:
         print(__doc__)

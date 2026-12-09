@@ -24,6 +24,11 @@ def cmd_validar(ep):
         if "flow" in r and not (Path(ep) / "flow" / r["flow"]).exists():
             errores.append(f"recurso {k}: falta episodios/{Path(ep).name}/flow/{r['flow']}")
     voz_cfg = sb.get("voz", {})
+    if voz_cfg.get("motor") == "voicestudio":
+        if voz_cfg.get("motorVoicestudio", "voxcpm2") not in ("voxcpm2", "supertonic3"):
+            errores.append('voz "voicestudio": motorVoicestudio va "voxcpm2" o "supertonic3" (OmniVoice no permite monetizar)')
+        if voz_cfg.get("referencia") and not (Path(ep) / voz_cfg["referencia"]).exists():
+            errores.append(f"voz: falta la referencia episodios/{Path(ep).name}/{voz_cfg['referencia']}")
     if voz_cfg.get("motor") == "estudio":
         if not voz_cfg.get("tomas"):
             errores.append('voz "estudio": faltan las tomas ("tomas": ["voz/01.wav", ...])')
@@ -50,6 +55,18 @@ def _acreditar_elevenlabs(ep, efectos: bool):
         creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
         creditos.append({"recurso": "narracion", "archivo": "voz del narrador", "autor": "Google (Gemini TTS) con Flow Studio",
                          "licencia": "Voz sintética generada para el canal", "fuente": "https://aistudio.google.com"})
+        f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
+    if motor == "voicestudio":
+        cfg = leer_storyboard(ep).get("voz", {})
+        modelo = {"voxcpm2": "VoxCPM2 de OpenBMB (Apache-2.0)",
+                  "supertonic3": "Supertonic-3 de Supertone (OpenRAIL-M)"}.get(cfg.get("motorVoicestudio", "voxcpm2"),
+                                                                            cfg.get("motorVoicestudio"))
+        f_cred = Path(ep) / "creditos.json"
+        creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
+        creditos.append({"recurso": "narracion", "archivo": "voz del narrador",
+                         "autor": f"VoiceStudio (debpalash/VoiceStudio, AGPL-3.0) con {modelo}",
+                         "licencia": "Voz sintética generada para el canal",
+                         "fuente": "https://github.com/debpalash/VoiceStudio"})
         f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
     if not (voz_el or efectos):
         return
