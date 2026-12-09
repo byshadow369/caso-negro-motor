@@ -1,0 +1,43 @@
+name: Prueba de voz VoiceStudio
+
+# Levanta VoiceStudio en el runner, narra un párrafo con cada motor y mide cuánto tarda.
+# Sirve para elegir motor y voz antes de un render. Los audios quedan en el artefacto "prueba_voz".
+on:
+  workflow_dispatch:
+    inputs:
+      motores:
+        description: "Motores a probar (separados por espacio): supertonic3 voxcpm2"
+        default: "supertonic3 voxcpm2"
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar disco (la imagen de VoiceStudio pesa varios GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Clave de un solo uso
+        run: |
+          K=$(openssl rand -hex 32)
+          echo "::add-mask::$K"
+          echo "OMNIVOICE_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Levantar VoiceStudio
+        env:
+          VOICESTUDIO_MOTORES: ${{ inputs.motores }}
+        run: bash pipeline/voicestudio.sh
+      - name: Narrar el párrafo de prueba
+        run: python3 pipeline/voicestudio.py prueba ${{ inputs.motores }}
+      - name: Registro de VoiceStudio
+        if: always()
+        run: docker logs vs 2>&1 | tail -150 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba_voz
+          path: prueba_voz/
+          retention-days: 7
