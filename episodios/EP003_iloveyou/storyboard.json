@@ -1,0 +1,3037 @@
+{
+ "id": "EP003_iloveyou",
+ "caso": "ILOVEYOU",
+ "expediente": "004",
+ "formato": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30
+ },
+ "voz": {
+  "motor": "gemini",
+  "gemini": "Iapetus",
+  "estilo": "narrador de thriller documental en español latino neutro; voz clara y calmada, con tensión contenida; frases cortas con pausas antes de cada revelación, como contando un secreto"
+ },
+ "musica": {
+  "pista": [
+   "Investigations"
+  ]
+ },
+ "subtitulos": false,
+ "fuentes": [
+  "https://en.wikipedia.org/wiki/ILOVEYOU",
+  "https://time.com/archive/6955437/attack-of-the-love-bug/",
+  "https://www.ibtimes.sg/love-bug-virus-creator-onel-de-guzman-admits-to-releasing-it-20-years-ago-says-he-regrets-it-43795",
+  "https://www.nytimes.com/2000/08/22/business/philippines-to-drop-charges-on-e-mail-virus.html"
+ ],
+ "recursos": {
+  "f_oficina": {
+   "flow": "fondo_oficina.jpg",
+   "profundidad": true
+  },
+  "f_cuarto": {
+   "flow": "fondo_cuarto.jpg",
+   "profundidad": true
+  },
+  "f_cibercafe": {
+   "flow": "fondo_cibercafe.jpg",
+   "profundidad": true
+  },
+  "f_pasillo": {
+   "flow": "fondo_pasillo.jpg",
+   "profundidad": true
+  },
+  "f_hongkong": {
+   "flow": "fondo_hongkong.jpg",
+   "profundidad": true
+  },
+  "f_redaccion": {
+   "flow": "fondo_redaccion.jpg",
+   "profundidad": true
+  },
+  "f_servidores": {
+   "flow": "fondo_servidores.jpg",
+   "profundidad": true
+  },
+  "f_soporte": {
+   "flow": "fondo_soporte.jpg",
+   "profundidad": true
+  },
+  "f_escritorio": {
+   "flow": "fondo_escritorio.jpg",
+   "profundidad": true
+  },
+  "f_edificio": {
+   "flow": "fondo_edificio.jpg",
+   "profundidad": true
+  },
+  "f_conferencia": {
+   "flow": "fondo_conferencia.jpg",
+   "profundidad": true
+  },
+  "f_celda": {
+   "flow": "fondo_celda.jpg",
+   "profundidad": true
+  },
+  "f_calle": {
+   "flow": "fondo_calle.jpg",
+   "profundidad": true
+  },
+  "f_mercado": {
+   "flow": "fondo_mercado.jpg",
+   "profundidad": true
+  },
+  "f_puesto": {
+   "flow": "fondo_puesto.jpg",
+   "profundidad": true
+  },
+  "f_cocina": {
+   "flow": "fondo_cocina.jpg",
+   "profundidad": true
+  },
+  "f_museo": {
+   "flow": "fondo_museo.jpg",
+   "profundidad": true
+  },
+  "f_ciudad": {
+   "flow": "fondo_ciudad.jpg",
+   "profundidad": true
+  },
+  "f_casa": {
+   "flow": "fondo_casa.jpg",
+   "profundidad": true
+  },
+  "f_moderno": {
+   "flow": "fondo_moderno.jpg",
+   "profundidad": true
+  },
+  "p_oficinista": {
+   "flow": "per_oficinista.jpg",
+   "recorte": true
+  },
+  "p_joven_espalda": {
+   "flow": "per_joven_espalda.jpg",
+   "recorte": true
+  },
+  "p_joven_sombra": {
+   "flow": "per_joven_sombra.jpg",
+   "recorte": true
+  },
+  "p_mujer_hk": {
+   "flow": "per_mujer_hk.jpg",
+   "recorte": true
+  },
+  "p_hombre_cabeza": {
+   "flow": "per_hombre_cabeza.jpg",
+   "recorte": true
+  },
+  "p_tecnico": {
+   "flow": "per_tecnico.jpg",
+   "recorte": true
+  },
+  "p_operadora": {
+   "flow": "per_operadora.jpg",
+   "recorte": true
+  },
+  "p_agente": {
+   "flow": "per_agente.jpg",
+   "recorte": true
+  },
+  "p_madre": {
+   "flow": "per_madre.jpg",
+   "recorte": true
+  },
+  "p_cubre_cara": {
+   "flow": "per_cubre_cara.jpg",
+   "recorte": true
+  },
+  "p_abogado": {
+   "flow": "per_abogado.jpg",
+   "recorte": true
+  },
+  "p_periodista": {
+   "flow": "per_periodista.jpg",
+   "recorte": true
+  },
+  "p_reparador": {
+   "flow": "per_reparador.jpg",
+   "recorte": true
+  },
+  "o_sobre": {
+   "flow": "obj_sobre.jpg",
+   "recorte": true
+  },
+  "o_crt": {
+   "flow": "obj_crt.jpg",
+   "recorte": true
+  },
+  "o_raton": {
+   "flow": "obj_raton.jpg",
+   "recorte": true
+  },
+  "o_tarjeta": {
+   "flow": "obj_tarjeta.jpg",
+   "recorte": true
+  },
+  "o_disquetes": {
+   "flow": "obj_disquetes.jpg",
+   "recorte": true
+  },
+  "o_cuaderno": {
+   "flow": "obj_cuaderno.jpg",
+   "recorte": true
+  },
+  "o_lupa": {
+   "flow": "obj_lupa.jpg",
+   "recorte": true
+  },
+  "o_microfonos": {
+   "flow": "obj_microfonos.jpg",
+   "recorte": true
+  },
+  "o_laptop": {
+   "flow": "obj_laptop.jpg",
+   "recorte": true
+  },
+  "o_radio": {
+   "flow": "obj_radio.jpg",
+   "recorte": true
+  },
+  "o_carpeta": {
+   "flow": "obj_carpeta.jpg",
+   "recorte": true
+  },
+  "o_flores": {
+   "flow": "obj_flores.jpg",
+   "recorte": true
+  },
+  "o_telefono": {
+   "flow": "obj_telefono.jpg",
+   "recorte": true
+  },
+  "westminster": {
+   "commons": "Palace of Westminster London 2023 01.jpg"
+  },
+  "pentagono": {
+   "commons": "Aerial photograph of the Pentagon.jpg"
+  },
+  "capitolio": {
+   "commons": "United States Capitol west front edit2.jpg"
+  },
+  "malacanang": {
+   "commons": "0248jfManila Malacañang Palace San Miguel Barangays Solano Streetfvf 02.jpg"
+  },
+  "correo_real": {
+   "commons": "Loveletter-wurm.png"
+  },
+  "bacon": {
+   "commons": "Kenneth H. Bacon.jpg"
+  },
+  "estrada": {
+   "commons": "Joseph Estrada official presidential portrait.jpg"
+  }
+ },
+ "planos": [
+  {
+   "id": "p001",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "duracion": 3.4,
+   "params": {
+    "fondo": "f_oficina",
+    "capas": [
+     {
+      "img": "p_oficinista",
+      "x": -120,
+      "y": 170,
+      "alto": 860,
+      "z": 2.6,
+      "pin": "persona",
+      "foco": true
+     },
+     {
+      "img": "o_raton",
+      "x": 420,
+      "y": 400,
+      "alto": 260,
+      "z": 5.0
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida",
+     "temblor": 0.4,
+     "foco": [
+      {
+       "t": 2.4,
+       "capa": 1
+      }
+     ]
+    },
+    "luz": {
+     "x": 330,
+     "y": -60,
+     "color": "rgba(120,170,255,0.38)",
+     "radio": 560,
+     "parpadeo": true
+    }
+   }
+  },
+  {
+   "id": "p002",
+   "bloque": "Documento",
+   "duracion": 2.8,
+   "params": {
+    "tipo": "diario",
+    "titulo": "ILOVEYOU",
+    "lineas": [
+     "De: alguien que conoces",
+     "Asunto: ILOVEYOU",
+     "kindly check the attached LOVELETTER coming from me."
+    ],
+    "resaltar": 1,
+    "recreacion": true
+   },
+   "claves": [
+    {
+     "texto": "ILOVEYOU",
+     "en": "",
+     "rojo": [
+      "ILOVEYOU"
+     ],
+     "estilo": "titulo",
+     "tam": 130
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p003",
+   "bloque": "Escena25D",
+   "duracion": 2.4,
+   "params": {
+    "fondo": "f_oficina",
+    "capas": [
+     {
+      "img": "o_crt",
+      "x": -60,
+      "y": 60,
+      "alto": 620,
+      "z": 1.6
+     },
+     {
+      "img": "o_raton",
+      "x": 360,
+      "y": 330,
+      "alto": 360,
+      "z": 4.6,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "golpe",
+     "temblor": 0.5,
+     "sacudones": [
+      {
+       "t": 1.6
+      }
+     ]
+    },
+    "luz": {
+     "x": 330,
+     "y": -60,
+     "color": "rgba(120,170,255,0.38)",
+     "radio": 560,
+     "parpadeo": true
+    }
+   },
+   "sfx": [
+    {
+     "s": "clic",
+     "t": 1.0,
+     "vol": 0.8
+    },
+    {
+     "s": "clic",
+     "t": 1.25,
+     "vol": 0.8
+    },
+    {
+     "s": "boom",
+     "t": 1.6,
+     "vol": 0.5
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p004",
+   "bloque": "Contador",
+   "duracion": 3.2,
+   "params": {
+    "numero": 900,
+    "etiqueta": "CORREOS ENVIADOS",
+    "icono": "ventana",
+    "iconos": 20
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p005",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "duracion": 3.4,
+   "params": {
+    "fondo": "f_ciudad",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": 380,
+      "y": 200,
+      "alto": 300,
+      "z": 4.8,
+      "giro": -8
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "rampa": "rapida-lenta"
+    }
+   }
+  },
+  {
+   "id": "p006",
+   "bloque": "Ordenador3D",
+   "texto": "No es una carta. No es una broma. No es un error. Es un virus… y se contagia con dos palabras: te quiero.",
+   "pausa": 0.6,
+   "params": {
+    "modo": "codigo",
+    "rig": false
+   },
+   "claves": [
+    {
+     "texto": "ILOVEYOU",
+     "en": "quiero",
+     "rojo": [
+      "ILOVEYOU"
+     ],
+     "estilo": "titulo",
+     "hastaFin": true
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p007",
+   "bloque": "FechaGrande",
+   "texto": "Cuatro de mayo del año dos mil. Millones de personas abren el mismo correo.",
+   "params": {
+    "dia": "4 MAY",
+    "anio": "2000",
+    "sub": "MILLONES DE BANDEJAS DE ENTRADA"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p008",
+   "bloque": "Escena25D",
+   "texto": "Viene de alguien conocido. Un compañero. Un jefe. Un amigo. El asunto son tres palabras en inglés, pegadas: I love you. Adentro hay una sola línea: «por favor, revisa la carta de amor adjunta que te envío».",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "correo_real",
+      "x": 0,
+      "y": -10,
+      "alto": 560,
+      "z": 1.2,
+      "papel": true,
+      "giro": -2,
+      "foco": true
+     },
+     {
+      "img": "o_sobre",
+      "x": -560,
+      "y": 260,
+      "alto": 300,
+      "z": 3.6,
+      "giro": 12,
+      "en": "carta"
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "foco": [
+      {
+       "en": "carta",
+       "capa": 1
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "ILOVEYOU",
+     "en": "pegadas",
+     "rojo": [
+      "ILOVEYOU"
+     ]
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p009",
+   "bloque": "MapaVuelo",
+   "texto": "En pocas horas, el Parlamento británico apaga su correo. El Pentágono revisa sus redes. Ford y Microsoft desconectan servidores enteros.",
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 3
+     },
+     {
+      "c": [
+       -0.12,
+       51.5
+      ],
+      "nivel": 5,
+      "t": "LONDRES",
+      "en": "británico"
+     },
+     {
+      "c": [
+       -77.0,
+       38.9
+      ],
+      "nivel": 5,
+      "t": "WASHINGTON",
+      "en": "Pentágono"
+     }
+    ],
+    "contagio": {
+     "desde": [
+      120.98,
+      14.6
+     ],
+     "hacia": [
+      [
+       114.17,
+       22.32
+      ],
+      [
+       139.7,
+       35.7
+      ],
+      [
+       151.2,
+       -33.87
+      ],
+      [
+       -0.12,
+       51.5
+      ],
+      [
+       4.35,
+       50.85
+      ],
+      [
+       13.4,
+       52.52
+      ],
+      [
+       -77.0,
+       38.9
+      ]
+     ],
+     "en": "horas"
+    },
+    "resaltar": [
+     "Philippines"
+    ]
+   },
+   "claves": [
+    {
+     "texto": "servidores desconectados",
+     "en": "desconectan",
+     "rojo": [
+      "desconectados"
+     ]
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p010",
+   "bloque": "Contador",
+   "texto": "Más de cuarenta y cinco millones de computadoras.",
+   "params": {
+    "numero": 45,
+    "prefijo": "+",
+    "sufijo": " M",
+    "etiqueta": "COMPUTADORAS INFECTADAS",
+    "icono": "ventana",
+    "iconos": 20,
+    "en": "cuarenta"
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p011",
+   "bloque": "Contador",
+   "texto": "Unos diez mil millones de dólares en pérdidas.",
+   "params": {
+    "numero": 10000,
+    "prefijo": "US$ ",
+    "sufijo": " M",
+    "etiqueta": "EN PÉRDIDAS",
+    "icono": "ventana",
+    "iconos": 10,
+    "en": "diez"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p012",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "Pero lo más extraño no es lo que hace el virus. Es quién lo escribió… y por qué nadie va a pagar por ello.",
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "p_joven_espalda",
+      "x": 60,
+      "y": 160,
+      "alto": 820,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida",
+     "temblor": 0.35
+    },
+    "luz": {
+     "x": -420,
+     "y": -40,
+     "color": "rgba(120,170,255,0.35)",
+     "radio": 520,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "nadie va a pagar",
+     "en": "nadie",
+     "rojo": [
+      "pagar"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p013",
+   "bloque": "Escena25D",
+   "texto": "Esta es la historia de la carta de amor más peligrosa jamás enviada. De un estudiante que no puede pagar internet.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": 0,
+      "y": 20,
+      "alto": 520,
+      "z": 1.8,
+      "foco": true
+     },
+     {
+      "img": "o_tarjeta",
+      "x": 520,
+      "y": 280,
+      "alto": 300,
+      "z": 3.6,
+      "giro": 14,
+      "en": "estudiante"
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "fuerza": 0.8
+    }
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p014",
+   "bloque": "Titulo3D",
+   "transicion": "corte",
+   "texto": "Y de un país que está a punto de descubrir que no tiene ninguna ley para castigarlo.",
+   "pausa": 2.2,
+   "params": {
+    "titulo": "ILOVEYOU",
+    "sub": "LA CARTA QUE APAGÓ EL MUNDO"
+   }
+  },
+  {
+   "id": "p015",
+   "bloque": "Escena25D",
+   "texto": "Para entender lo que viene, hay que volver a un mundo que ya no existe.",
+   "params": {
+    "fondo": "f_casa",
+    "capas": [],
+    "camara": {
+     "mov": "paneo-der"
+    }
+   },
+   "sfx": [
+    {
+     "s": "modem",
+     "t": 0.5,
+     "vol": 0.35
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p016",
+   "bloque": "LineaTiempo",
+   "texto": "Hace cuatro meses el mundo sobrevivió al efecto dos mil. Se temía que las computadoras enloquecieran al cambiar de siglo. No pasó casi nada.",
+   "params": {
+    "hitos": [
+     {
+      "anio": "1999",
+      "t": "MIEDO AL Y2K",
+      "d": "¿Y si las computadoras fallan con el cambio de siglo?"
+     },
+     {
+      "anio": "2000",
+      "t": "NO PASÓ CASI NADA",
+      "d": "El susto se olvida",
+      "en": "nada"
+     }
+    ]
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p017",
+   "bloque": "Escena25D",
+   "texto": "Y mucha gente se convenció de que el peligro informático era exagerado. El correo electrónico ya manda en las oficinas. Pero casi nadie sabe que un archivo adjunto puede ser un programa.",
+   "params": {
+    "fondo": "f_oficina",
+    "capas": [
+     {
+      "img": "p_mujer_hk",
+      "x": -380,
+      "y": 150,
+      "alto": 840,
+      "z": 2.2,
+      "pin": "persona"
+     },
+     {
+      "img": "o_crt",
+      "x": 420,
+      "y": 170,
+      "alto": 440,
+      "z": 3.8,
+      "en": "adjunto"
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq",
+     "foco": [
+      {
+       "en": "adjunto",
+       "capa": 1
+      }
+     ]
+    },
+    "luz": {
+     "x": 330,
+     "y": -60,
+     "color": "rgba(120,170,255,0.38)",
+     "radio": 560,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "un adjunto puede ser un programa",
+     "en": "adjunto",
+     "rojo": [
+      "programa"
+     ]
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p018",
+   "bloque": "Notas",
+   "texto": "Hace un año hubo un aviso. Un virus llamado Melissa viajaba dentro de un documento de Word. Se reenviaba solo a los primeros cincuenta contactos de cada víctima.",
+   "params": {
+    "estilo": "libreta",
+    "titulo": "Melissa · 1999",
+    "notas": [
+     {
+      "texto": "Dentro de un Word",
+      "en": "Word"
+     },
+     {
+      "texto": "Se reenvía solo",
+      "en": "reenviaba"
+     },
+     {
+      "texto": "A 50 contactos",
+      "en": "cincuenta"
+     }
+    ]
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p019",
+   "bloque": "Ordenador3D",
+   "transicion": "corte",
+   "texto": "Fue un susto. Pero el próximo no se va a conformar con cincuenta.",
+   "params": {
+    "modo": "codigo",
+    "rig": false
+   },
+   "claves": [
+    {
+     "texto": "el próximo no se conforma",
+     "en": "próximo",
+     "rojo": [
+      "próximo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p020",
+   "bloque": "MapaVuelo",
+   "texto": "Manila, Filipinas.",
+   "duracionMin": 3.2,
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       10,
+       20
+      ],
+      "nivel": 1.6
+     },
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 6.5,
+      "t": "MANILA",
+      "en": "Manila"
+     }
+    ],
+    "resaltar": [
+     "Philippines"
+    ]
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p021",
+   "bloque": "Escena25D",
+   "texto": "Internet llega por la línea del teléfono. Se conecta con un pitido largo. Y se paga por hora. Para un estudiante sin dinero, es un lujo.",
+   "params": {
+    "fondo": "f_cibercafe",
+    "capas": [
+     {
+      "img": "p_joven_espalda",
+      "x": -300,
+      "y": 170,
+      "alto": 780,
+      "z": 2.3,
+      "pin": "persona"
+     },
+     {
+      "img": "o_tarjeta",
+      "x": 470,
+      "y": 300,
+      "alto": 330,
+      "z": 4.8,
+      "giro": -10,
+      "en": "estudiante"
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der",
+     "foco": [
+      {
+       "en": "estudiante",
+       "capa": 1
+      }
+     ]
+    }
+   },
+   "sfx": [
+    {
+     "s": "modem",
+     "en": "pitido",
+     "vol": 0.45
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p022",
+   "bloque": "Escena25D",
+   "texto": "Uno de esos estudiantes se llama Onel de Guzmán. Según la prensa de la época, tiene veintitrés años. Estudia Informática en el AMA Computer College.",
+   "params": {
+    "fondo": "f_pasillo",
+    "capas": [
+     {
+      "img": "p_joven_sombra",
+      "x": -80,
+      "y": 120,
+      "alto": 880,
+      "z": 2.6,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "temblor": 0.3
+    }
+   },
+   "claves": [
+    {
+     "texto": "ONEL DE GUZMÁN",
+     "en": "Onel",
+     "rojo": [
+      "GUZMÁN"
+     ],
+     "pos": "arriba"
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p023",
+   "bloque": "Silueta",
+   "texto": "Según contará él mismo años después, su problema es simple: quiere internet y no puede pagarlo.",
+   "transicion": "sube"
+  },
+  {
+   "id": "p024",
+   "bloque": "Escena25D",
+   "texto": "Su solución también es simple: robar contraseñas. Para su tesis propone un programa que robe las claves de internet de otras personas. La escuela la rechaza. La llama ilegal.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_cuaderno",
+      "x": -200,
+      "y": 0,
+      "alto": 600,
+      "z": 1.4,
+      "papel": true,
+      "giro": -4,
+      "foco": true
+     },
+     {
+      "img": "o_lupa",
+      "x": 420,
+      "y": 200,
+      "alto": 420,
+      "z": 3.8,
+      "giro": -20,
+      "en": "tesis"
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "foco": [
+      {
+       "en": "tesis",
+       "capa": 1
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "robar contraseñas",
+     "en": "robar",
+     "rojo": [
+      "contraseñas"
+     ]
+    },
+    {
+     "texto": "RECHAZADA",
+     "en": "rechaza",
+     "rojo": [
+      "RECHAZADA"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p025",
+   "bloque": "Documento",
+   "texto": "Y, según varios informes, le responde que ahí no forman ladrones.",
+   "params": {
+    "tipo": "diario",
+    "titulo": "TESIS · AMA COMPUTER COLLEGE",
+    "lineas": [
+     "Propuesta: programa para robar claves de internet",
+     "Dictamen: ilegal",
+     "«Aquí no formamos ladrones»"
+    ],
+    "resaltar": 2,
+    "sello": "RECHAZADA",
+    "recreacion": true
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p026",
+   "bloque": "Escena25D",
+   "texto": "De Guzmán dirá después que sus profesores eran cerrados de mente. Deja los estudios. Pero no deja el programa.",
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "p_joven_espalda",
+      "x": -40,
+      "y": 180,
+      "alto": 800,
+      "z": 2.4,
+      "pin": "persona"
+     },
+     {
+      "img": "o_disquetes",
+      "x": 520,
+      "y": 320,
+      "alto": 300,
+      "z": 4.6
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "temblor": 0.3
+    },
+    "luz": {
+     "x": -420,
+     "y": -40,
+     "color": "rgba(120,170,255,0.35)",
+     "radio": 520,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "no deja el programa",
+     "en": "no deja el",
+     "rojo": [
+      "programa"
+     ]
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p027",
+   "bloque": "Notas",
+   "texto": "Según su relato, lo usa con gente de Filipinas que conoce en salas de chat. Las contraseñas solo le sirven si son de su zona. Así que el programa está hecho para funcionar solo en Manila.",
+   "params": {
+    "estilo": "postit",
+    "notas": [
+     {
+      "texto": "Salas de chat",
+      "en": "chat",
+      "color": "amarillo"
+     },
+     {
+      "texto": "Claves de su zona",
+      "en": "zona",
+      "color": "celeste"
+     },
+     {
+      "texto": "Solo en Manila",
+      "en": "Manila",
+      "color": "rosa"
+     }
+    ]
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p028",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "Hasta que le quita ese límite.",
+   "duracionMin": 3.0,
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "o_crt",
+      "x": -380,
+      "y": 60,
+      "alto": 520,
+      "z": 2.0,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "golpe",
+     "sacudones": [
+      {
+       "en": "límite"
+      }
+     ]
+    },
+    "luz": {
+     "x": -420,
+     "y": -40,
+     "color": "rgba(255,80,80,0.35)",
+     "radio": 520,
+     "parpadeo": true
+    }
+   },
+   "sfx": [
+    {
+     "s": "boom",
+     "en": "límite",
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "p029",
+   "bloque": "Titulo3D",
+   "texto": "La versión nueva tiene dos cambios.",
+   "params": {
+    "titulo": "DOS CAMBIOS",
+    "sub": "LA VERSIÓN NUEVA"
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p030",
+   "bloque": "MapaRed",
+   "texto": "El primero: ya no espera a que nadie la reenvíe. Se mete en Outlook, el programa de correo de Microsoft. Y se manda sola a todos los contactos de la libreta.",
+   "params": {
+    "etiquetas": [
+     {
+      "t": "OUTLOOK",
+      "en": "Outlook"
+     },
+     {
+      "t": "TODOS",
+      "en": "todos"
+     }
+    ],
+    "tarjeta": false
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p031",
+   "bloque": "Contador",
+   "texto": "A todos. Sin límite.",
+   "duracionMin": 3.5,
+   "params": {
+    "numero": 50,
+    "etiqueta": "MELISSA: 50 · ILOVEYOU: TODOS",
+    "icono": "persona",
+    "iconos": 20
+   },
+   "claves": [
+    {
+     "texto": "TODOS",
+     "en": "todos",
+     "rojo": [
+      "TODOS"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p032",
+   "bloque": "Documento",
+   "texto": "El segundo cambio es el disfraz. El archivo se llama LOVE-LETTER-FOR-YOU punto TXT punto VBS.",
+   "params": {
+    "tipo": "diario",
+    "titulo": "LO QUE VE LA GENTE",
+    "lineas": [
+     "LOVE-LETTER-FOR-YOU.TXT",
+     "LOVE-LETTER-FOR-YOU.TXT.vbs"
+    ],
+    "resaltar": 1,
+    "sello": ".VBS",
+    "recreacion": true
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p033",
+   "bloque": "Ordenador3D",
+   "texto": "Windows esconde la última parte del nombre. La gente ve un simple archivo de texto. Pero no es texto. Es un programa. Y se ejecuta con un doble clic.",
+   "params": {
+    "modo": "codigo",
+    "rig": false
+   },
+   "claves": [
+    {
+     "texto": "es un programa",
+     "en": "programa",
+     "rojo": [
+      "programa"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "s": "clic",
+     "en": "doble",
+     "vol": 0.7
+    },
+    {
+     "s": "clic",
+     "en": "doble",
+     "mas": 0.22,
+     "vol": 0.7
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p034",
+   "bloque": "Escena25D",
+   "texto": "Al abrirse, se esconde dentro de Windows con nombres que parecen del sistema. Reemplaza fotos, páginas web y otros archivos por copias de sí mismo.",
+   "params": {
+    "fondo": "f_servidores",
+    "capas": [
+     {
+      "img": "o_crt",
+      "x": 380,
+      "y": 140,
+      "alto": 480,
+      "z": 3.2,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der",
+     "temblor": 0.25
+    }
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p035",
+   "bloque": "Notas",
+   "texto": "Esconde la música. Si la computadora usa un chat llamado IRC, también se reparte por ahí.",
+   "params": {
+    "estilo": "postit",
+    "notas": [
+     {
+      "texto": "Fotos → copias del virus",
+      "en": "Esconde",
+      "color": "rosa"
+     },
+     {
+      "texto": "La música, escondida",
+      "en": "música",
+      "color": "amarillo"
+     },
+     {
+      "texto": "Se reparte por IRC",
+      "en": "IRC",
+      "color": "celeste"
+     }
+    ]
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p036",
+   "bloque": "Escena25D",
+   "texto": "Y cambia la página de inicio del navegador. La nueva página baja otro programa, con nombre de reparación: WIN-BUGSFIX. Es un ladrón de contraseñas.",
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "o_crt",
+      "x": -200,
+      "y": 40,
+      "alto": 560,
+      "z": 2.2,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida"
+    },
+    "luz": {
+     "x": -200,
+     "y": -20,
+     "color": "rgba(255,80,80,0.3)",
+     "radio": 520,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "WIN-BUGSFIX.EXE",
+     "en": "WIN",
+     "rojo": [
+      "WIN-BUGSFIX.EXE"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p037",
+   "bloque": "Escena25D",
+   "texto": "¿Por qué una carta de amor? Veinte años después, De Guzmán lo explicará así: «Me di cuenta de que mucha gente quiere un novio, quieren estar juntos, quieren amor. Así que lo llamé así.»",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": -300,
+      "y": 0,
+      "alto": 520,
+      "z": 1.6,
+      "foco": true
+     },
+     {
+      "img": "o_flores",
+      "x": 420,
+      "y": 220,
+      "alto": 420,
+      "z": 3.4,
+      "giro": 10
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq"
+    }
+   },
+   "claves": [
+    {
+     "texto": "«Mucha gente quiere amor. Así que lo llamé así.»",
+     "en": "Me",
+     "rojo": [
+      "amor."
+     ],
+     "pos": "centro",
+     "tam": 64,
+     "hastaFin": true
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p038",
+   "bloque": "MapaVuelo",
+   "texto": "Según su relato, una de las primeras copias va a una persona en Singapur. En otra versión de su relato, la manda por error, después de una noche de copas con un amigo.",
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 5.5,
+      "t": "MANILA"
+     },
+     {
+      "c": [
+       103.82,
+       1.35
+      ],
+      "nivel": 5.5,
+      "t": "SINGAPUR",
+      "en": "Singapur"
+     }
+    ]
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p039",
+   "bloque": "Silueta",
+   "texto": "Cuando le pregunten si se escapó por accidente, contestará: «Es posible».",
+   "claves": [
+    {
+     "texto": "«Es posible»",
+     "en": "posible",
+     "rojo": [
+      "posible»"
+     ],
+     "pos": "izquierda"
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p040",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "Sea como sea, la carta ya salió. Y en unas horas va a amanecer.",
+   "params": {
+    "fondo": "f_ciudad",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": -420,
+      "y": 220,
+      "alto": 280,
+      "z": 4.4,
+      "giro": -12
+     }
+    ],
+    "camara": {
+     "mov": "sube"
+    }
+   },
+   "sfx": [
+    {
+     "s": "pop",
+     "en": "amanecer",
+     "mas": 0.8,
+     "vol": 0.5
+    }
+   ]
+  },
+  {
+   "id": "p041",
+   "bloque": "FechaGrande",
+   "texto": "Jueves cuatro de mayo. El virus no necesita hackear a nadie. Solo necesita que la gente vaya a trabajar.",
+   "params": {
+    "dia": "JUE 4 MAY",
+    "anio": "2000",
+    "sub": "EL DÍA DEL ATAQUE"
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p042",
+   "bloque": "MapaVuelo",
+   "texto": "Y la gente va a trabajar siguiendo al sol.",
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 2.5
+     },
+     {
+      "c": [
+       114.17,
+       22.32
+      ],
+      "nivel": 3.2,
+      "t": "ASIA"
+     },
+     {
+      "c": [
+       13.4,
+       52.52
+      ],
+      "nivel": 3.2,
+      "t": "EUROPA"
+     },
+     {
+      "c": [
+       -77.0,
+       38.9
+      ],
+      "nivel": 3.2,
+      "t": "AMÉRICA"
+     }
+    ]
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p043",
+   "bloque": "Escena25D",
+   "texto": "Hong Kong. Amanece en Asia y se encienden las oficinas. Los primeros empleados abren su correo. Una de ellas le cuenta después a la prensa que ni siquiera leyó lo de «I love you». Solo vio el adjunto. Y lo abrió.",
+   "params": {
+    "fondo": "f_hongkong",
+    "capas": [
+     {
+      "img": "p_mujer_hk",
+      "x": -160,
+      "y": 150,
+      "alto": 860,
+      "z": 2.5,
+      "pin": "persona",
+      "foco": true
+     },
+     {
+      "img": "o_crt",
+      "x": 440,
+      "y": 210,
+      "alto": 420,
+      "z": 3.9
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "sacudones": [
+      {
+       "en": "abrió"
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "HONG KONG",
+     "en": "Hong",
+     "rojo": [
+      "KONG"
+     ],
+     "estilo": "titulo",
+     "tam": 120
+    }
+   ],
+   "sfx": [
+    {
+     "s": "clic",
+     "en": "abrió",
+     "vol": 0.7
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p044",
+   "bloque": "MapaRed",
+   "texto": "Cada persona que lo abre lo manda a todos sus contactos. Cada contacto lo manda a todos los suyos.",
+   "params": {
+    "etiquetas": [
+     {
+      "t": "1",
+      "en": "Cada"
+     },
+     {
+      "t": "10",
+      "en": "todos"
+     },
+     {
+      "t": "100",
+      "en": "contacto"
+     },
+     {
+      "t": "1 000",
+      "en": "suyos"
+     }
+    ],
+    "tarjeta": false
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p045",
+   "bloque": "Escena25D",
+   "texto": "Europa. El sol llega a Europa y el virus ya está esperando en las bandejas de entrada.",
+   "params": {
+    "fondo": "f_redaccion",
+    "capas": [
+     {
+      "img": "p_hombre_cabeza",
+      "x": 300,
+      "y": 150,
+      "alto": 840,
+      "z": 2.4,
+      "pin": "persona",
+      "en": "esperando"
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq"
+    }
+   },
+   "claves": [
+    {
+     "texto": "EUROPA",
+     "en": "Europa",
+     "rojo": [
+      "EUROPA"
+     ],
+     "estilo": "titulo",
+     "tam": 120
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p046",
+   "bloque": "Escena25D",
+   "texto": "En Londres, la Cámara de los Comunes y la de los Lores cortan el correo durante horas.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "westminster",
+      "x": -60,
+      "y": -20,
+      "alto": 560,
+      "z": 1.2,
+      "papel": true,
+      "giro": -3,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin"
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p047",
+   "bloque": "Notas",
+   "texto": "En Bélgica, según informes de la época, fallan cajeros automáticos. En Alemania, un diario pierde dos mil fotos de su archivo.",
+   "params": {
+    "estilo": "postit",
+    "notas": [
+     {
+      "texto": "Bélgica: fallan cajeros",
+      "en": "Bélgica",
+      "color": "amarillo"
+     },
+     {
+      "texto": "Alemania: 2 000 fotos perdidas",
+      "en": "Alemania",
+      "color": "rosa"
+     }
+    ]
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p048",
+   "bloque": "Escena25D",
+   "texto": "En las oficinas nadie entiende qué pasa. Los archivos desaparecen. Las fotos se convierten en otra cosa. Y el correo no para de llegar. Un empleado lo resume en dos palabras: «Estaba aterrado». Otro dice que su estrés está «por las nubes».",
+   "params": {
+    "fondo": "f_redaccion",
+    "capas": [
+     {
+      "img": "p_hombre_cabeza",
+      "x": -260,
+      "y": 150,
+      "alto": 860,
+      "z": 2.6,
+      "pin": "persona",
+      "foco": true
+     },
+     {
+      "img": "o_crt",
+      "x": 470,
+      "y": 230,
+      "alto": 400,
+      "z": 4.0
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "temblor": 0.5,
+     "sacudones": [
+      {
+       "en": "aterrado"
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "«Estaba aterrado»",
+     "en": "Estaba",
+     "rojo": [
+      "aterrado»"
+     ],
+     "pos": "centro",
+     "tam": 72
+    }
+   ],
+   "sfx": [
+    {
+     "s": "error",
+     "en": "desaparecen",
+     "vol": 0.4
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p049",
+   "bloque": "Escena25D",
+   "texto": "Estados Unidos. Amanece en la costa este. Y la carta ya llegó antes que la gente. En Washington caen los correos del Congreso.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "capitolio",
+      "x": 0,
+      "y": -20,
+      "alto": 560,
+      "z": 1.2,
+      "papel": true,
+      "giro": 2,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der"
+    }
+   },
+   "claves": [
+    {
+     "texto": "ESTADOS UNIDOS",
+     "en": "Estados",
+     "rojo": [
+      "UNIDOS"
+     ],
+     "estilo": "titulo",
+     "tam": 110
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p050",
+   "bloque": "Pizarra",
+   "texto": "El Pentágono también lo recibe. Su portavoz, Kenneth Bacon, asegura que no hay ninguna prueba de que haya llegado a las redes clasificadas. La CIA dice que el efecto es mínimo.",
+   "params": {
+    "hilo": "rojo",
+    "fotos": [
+     {
+      "img": "pentagono",
+      "pie": "El Pentágono",
+      "en": "Pentágono"
+     },
+     {
+      "img": "bacon",
+      "pie": "Kenneth Bacon, portavoz",
+      "en": "Bacon"
+     },
+     {
+      "silueta": true,
+      "pie": "CIA: «efecto mínimo»",
+      "en": "CIA"
+     }
+    ],
+    "marco": "16:9"
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p051",
+   "bloque": "Contador",
+   "texto": "Pero el Ejército de Estados Unidos cuenta dos mil doscientas cincuenta y ocho computadoras infectadas.",
+   "params": {
+    "numero": 2258,
+    "etiqueta": "COMPUTADORAS DEL EJÉRCITO",
+    "icono": "ventana",
+    "iconos": 20,
+    "en": "dos"
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p052",
+   "bloque": "Contador",
+   "texto": "El departamento de Veteranos recibe unos siete millones de correos.",
+   "params": {
+    "numero": 7,
+    "sufijo": " M",
+    "etiqueta": "CORREOS EN VETERANOS",
+    "icono": "ventana",
+    "iconos": 20,
+    "en": "siete"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p053",
+   "bloque": "Escena25D",
+   "texto": "Ford apaga su correo. Microsoft, la empresa que hizo Outlook, corta su propio correo externo.",
+   "params": {
+    "fondo": "f_servidores",
+    "capas": [
+     {
+      "img": "p_tecnico",
+      "x": -280,
+      "y": 150,
+      "alto": 860,
+      "z": 2.5,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der",
+     "sacudones": [
+      {
+       "en": "corta"
+      }
+     ]
+    }
+   },
+   "sfx": [
+    {
+     "s": "golpe",
+     "en": "apaga",
+     "vol": 0.4
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p054",
+   "bloque": "Titulo3D",
+   "texto": "En solo dos horas, el virus da la vuelta al planeta. A Melissa le llevó seis.",
+   "params": {
+    "titulo": "2 HORAS",
+    "sub": "LA VUELTA AL MUNDO"
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p055",
+   "bloque": "Escena25D",
+   "texto": "La empresa de antivirus McAfee recibe pedidos de ayuda de diez mil empresas el primer día. Pero internet está tan saturada de correos que las vacunas tardan días en llegar.",
+   "params": {
+    "fondo": "f_soporte",
+    "capas": [
+     {
+      "img": "p_operadora",
+      "x": 260,
+      "y": 170,
+      "alto": 820,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq",
+     "temblor": 0.35
+    }
+   },
+   "claves": [
+    {
+     "texto": "diez mil empresas",
+     "en": "diez",
+     "rojo": [
+      "empresas"
+     ]
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p056",
+   "bloque": "Escena25D",
+   "texto": "Un experto en seguridad lo dice sin rodeos: «No hace falta ser un genio». Al día siguiente ya circula una copia. Se disfraza de pedido del Día de la Madre.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_lupa",
+      "x": -260,
+      "y": 40,
+      "alto": 520,
+      "z": 2.0,
+      "giro": -15,
+      "foco": true
+     },
+     {
+      "img": "o_flores",
+      "x": 380,
+      "y": 160,
+      "alto": 440,
+      "z": 3.2,
+      "en": "Madre"
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "foco": [
+      {
+       "en": "Madre",
+       "capa": 1
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "«No hace falta ser un genio»",
+     "en": "No",
+     "rojo": [
+      "genio»"
+     ],
+     "pos": "centro",
+     "tam": 68
+    },
+    {
+     "texto": "Día de la Madre",
+     "en": "Madre",
+     "rojo": [
+      "Madre"
+     ]
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p057",
+   "bloque": "MapaVuelo",
+   "texto": "En diez días hay decenas de millones de infecciones. Más o menos una de cada diez computadoras conectadas a internet.",
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       20,
+       20
+      ],
+      "nivel": 1.3
+     }
+    ],
+    "contagio": {
+     "desde": [
+      120.98,
+      14.6
+     ],
+     "hacia": [
+      [
+       114.17,
+       22.32
+      ],
+      [
+       139.7,
+       35.7
+      ],
+      [
+       151.2,
+       -33.87
+      ],
+      [
+       103.82,
+       1.35
+      ],
+      [
+       -0.12,
+       51.5
+      ],
+      [
+       4.35,
+       50.85
+      ],
+      [
+       13.4,
+       52.52
+      ],
+      [
+       -77.0,
+       38.9
+      ],
+      [
+       -46.6,
+       -23.5
+      ],
+      [
+       -99.1,
+       19.4
+      ],
+      [
+       37.6,
+       55.7
+      ],
+      [
+       28.0,
+       -26.2
+      ]
+     ],
+     "en": "diez"
+    }
+   },
+   "claves": [
+    {
+     "texto": "1 DE CADA 10",
+     "en": "una",
+     "rojo": [
+      "10"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p058",
+   "bloque": "Silueta",
+   "transicion": "corte",
+   "texto": "Y entonces el mundo se hace la pregunta obvia. ¿Quién escribió la carta?",
+   "claves": [
+    {
+     "texto": "¿Quién escribió la carta?",
+     "en": "Quién",
+     "rojo": [
+      "carta?"
+     ],
+     "pos": "izquierda"
+    }
+   ]
+  },
+  {
+   "id": "p059",
+   "bloque": "Escena25D",
+   "texto": "Los investigadores empiezan por el propio virus. Y el virus habla.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "correo_real",
+      "x": 0,
+      "y": 0,
+      "alto": 560,
+      "z": 1.2,
+      "papel": true,
+      "giro": 3
+     },
+     {
+      "img": "o_lupa",
+      "x": 300,
+      "y": 80,
+      "alto": 520,
+      "z": 3.0,
+      "giro": -25,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida"
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p060",
+   "bloque": "Documento",
+   "texto": "Dentro del código hay firmas. «Barok». «spyder». «Manila, Filipinas». Y una frase en inglés: «odio ir a la escuela».",
+   "params": {
+    "tipo": "diario",
+    "titulo": "LOVE-LETTER-FOR-YOU.TXT.vbs",
+    "lineas": [
+     "rem  barok -loveletter(vbe) <i hate go to school>",
+     "rem  by: spyder  /  @GRAMMERSoft Group",
+     "rem  Manila, Philippines"
+    ],
+    "resaltar": 0,
+    "sello": "FIRMADO",
+    "recreacion": true
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p061",
+   "bloque": "MapaVuelo",
+   "texto": "El ladrón de contraseñas está alojado en un proveedor de internet filipino. Las claves robadas viajan a dos cuentas de correo de Manila. Cuentas abiertas con tarjetas prepago.",
+   "params": {
+    "paradas": [
+     {
+      "c": [
+       -77.0,
+       38.9
+      ],
+      "nivel": 4.5,
+      "t": "FBI"
+     },
+     {
+      "c": [
+       120.98,
+       14.6
+      ],
+      "nivel": 6.5,
+      "t": "MANILA",
+      "en": "Manila"
+     }
+    ],
+    "resaltar": [
+     "Philippines"
+    ]
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p062",
+   "bloque": "Escena25D",
+   "texto": "Con ayuda del FBI, la Oficina Nacional de Investigación de Filipinas sigue el rastro. Lleva a un departamento en Pandacán, un barrio de Manila.",
+   "params": {
+    "fondo": "f_edificio",
+    "capas": [
+     {
+      "img": "p_agente",
+      "x": -300,
+      "y": 170,
+      "alto": 880,
+      "z": 2.8,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "temblor": 0.4
+    }
+   },
+   "claves": [
+    {
+     "texto": "PANDACÁN",
+     "en": "Pandacán",
+     "rojo": [
+      "PANDACÁN"
+     ],
+     "estilo": "titulo",
+     "tam": 110
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p063",
+   "bloque": "Escena25D",
+   "texto": "Pero alguien se les adelanta. Según los relatos de la época, la madre de De Guzmán esconde la computadora.",
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "p_madre",
+      "x": 200,
+      "y": 170,
+      "alto": 820,
+      "z": 2.5,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-der"
+    },
+    "luz": {
+     "x": -420,
+     "y": -40,
+     "color": "rgba(120,170,255,0.35)",
+     "radio": 520,
+     "parpadeo": true
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p064",
+   "bloque": "FechaGrande",
+   "texto": "Ocho de mayo. Cuatro días después del ataque.",
+   "params": {
+    "dia": "8 MAY",
+    "anio": "2000",
+    "sub": "EL ALLANAMIENTO"
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p065",
+   "bloque": "Escena25D",
+   "texto": "Los agentes entran. Encuentran disquetes y cables. La computadora no está.",
+   "params": {
+    "fondo": "f_cuarto",
+    "capas": [
+     {
+      "img": "p_agente",
+      "x": -420,
+      "y": 180,
+      "alto": 880,
+      "z": 2.8,
+      "pin": "persona",
+      "en": "entran"
+     },
+     {
+      "img": "o_disquetes",
+      "x": 380,
+      "y": 300,
+      "alto": 320,
+      "z": 4.4,
+      "en": "disquetes"
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "golpe",
+     "temblor": 0.6,
+     "sacudones": [
+      {
+       "en": "entran"
+      }
+     ],
+     "foco": [
+      {
+       "en": "disquetes",
+       "capa": 1
+      }
+     ]
+    },
+    "luz": {
+     "x": 0,
+     "y": 0,
+     "color": "rgba(255,240,200,0.3)",
+     "radio": 420,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "la computadora no está",
+     "en": "computadora",
+     "rojo": [
+      "no",
+      "está"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "s": "golpe",
+     "en": "entran",
+     "vol": 0.5
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p066",
+   "bloque": "Pizarra",
+   "texto": "Detienen a un joven que vive ahí: el novio de la hermana de De Guzmán. Al principio, él y la hermana son los principales sospechosos. Lo sueltan poco después, por falta de pruebas. Todas las miradas se vuelven hacia Onel.",
+   "params": {
+    "hilo": "rojo",
+    "fotos": [
+     {
+      "silueta": true,
+      "pie": "El novio de la hermana",
+      "en": "novio"
+     },
+     {
+      "silueta": true,
+      "pie": "La hermana",
+      "en": "hermana"
+     },
+     {
+      "silueta": true,
+      "pie": "Onel de Guzmán",
+      "en": "Onel"
+     }
+    ],
+    "sello": "SOSPECHOSOS",
+    "marco": "16:9"
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p067",
+   "bloque": "Escena25D",
+   "texto": "Once de mayo. Aparece en una conferencia de prensa.",
+   "params": {
+    "fondo": "f_calle",
+    "capas": [],
+    "camara": {
+     "mov": "baja"
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p068",
+   "bloque": "Escena25D",
+   "texto": "Se tapa la cara. Casi no habla: la mayoría de las preguntas las responde su abogado. Le preguntan si soltó el virus. Dice que posiblemente sí… por accidente.",
+   "params": {
+    "fondo": "f_conferencia",
+    "capas": [
+     {
+      "img": "p_cubre_cara",
+      "x": -200,
+      "y": 200,
+      "alto": 760,
+      "z": 2.2,
+      "pin": "persona",
+      "foco": true
+     },
+     {
+      "img": "p_abogado",
+      "x": 330,
+      "y": 160,
+      "alto": 820,
+      "z": 2.6,
+      "pin": "persona",
+      "en": "abogado"
+     },
+     {
+      "img": "o_microfonos",
+      "x": 0,
+      "y": 380,
+      "alto": 360,
+      "z": 4.6
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "foco": [
+      {
+       "en": "abogado",
+       "capa": 1
+      },
+      {
+       "en": "posiblemente",
+       "capa": 0
+      }
+     ],
+     "sacudones": [
+      {
+       "en": "accidente"
+      }
+     ]
+    },
+    "luz": {
+     "x": -500,
+     "y": -200,
+     "color": "rgba(255,255,255,0.35)",
+     "radio": 600,
+     "parpadeo": true
+    }
+   },
+   "claves": [
+    {
+     "texto": "«Posiblemente»",
+     "en": "posiblemente",
+     "rojo": [
+      "«Posiblemente»"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "sfx": [
+    {
+     "s": "obturador",
+     "en": "cara",
+     "vol": 0.5
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p069",
+   "bloque": "Ordenador3D",
+   "transicion": "corte",
+   "texto": "Todo indica que lo tienen. Pero hay un problema. Y no es de pruebas.",
+   "params": {
+    "modo": "codigo",
+    "rig": false
+   }
+  },
+  {
+   "id": "p070",
+   "bloque": "Titulo3D",
+   "texto": "En mayo del año dos mil, Filipinas no tiene ninguna ley contra los delitos informáticos. Escribir un virus no es delito. Soltarlo, tampoco.",
+   "params": {
+    "titulo": "SIN LEY",
+    "sub": "FILIPINAS · MAYO DE 2000"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p071",
+   "bloque": "Escena25D",
+   "texto": "Los fiscales usan lo que tienen. Una ley pensada para el fraude con tarjetas de crédito. Y el delito de daño malicioso.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_carpeta",
+      "x": -120,
+      "y": 0,
+      "alto": 600,
+      "z": 1.4,
+      "foco": true
+     },
+     {
+      "img": "o_tarjeta",
+      "x": 420,
+      "y": 220,
+      "alto": 320,
+      "z": 3.4,
+      "giro": 8,
+      "en": "tarjetas"
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq"
+    }
+   },
+   "claves": [
+    {
+     "texto": "fraude con tarjetas",
+     "en": "fraude",
+     "rojo": [
+      "tarjetas"
+     ]
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p072",
+   "bloque": "LineaTiempo",
+   "texto": "En junio, seis semanas después del ataque, el presidente Joseph Estrada firma la Ley de Comercio Electrónico. Por fin el hackeo es delito en Filipinas.",
+   "params": {
+    "hitos": [
+     {
+      "anio": "MAYO",
+      "t": "EL ATAQUE",
+      "d": "No hay ley contra los virus"
+     },
+     {
+      "anio": "JUNIO",
+      "t": "LEY 8792",
+      "d": "Comercio Electrónico: el hackeo es delito",
+      "en": "firma"
+     }
+    ]
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p073",
+   "bloque": "Escena25D",
+   "texto": "Pero la Constitución prohíbe castigar con una ley lo que se hizo antes de que existiera.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "malacanang",
+      "x": -260,
+      "y": -20,
+      "alto": 520,
+      "z": 1.2,
+      "papel": true,
+      "giro": -3
+     },
+     {
+      "img": "estrada",
+      "x": 360,
+      "y": 40,
+      "alto": 560,
+      "z": 2.2,
+      "papel": true,
+      "giro": 4,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin"
+    }
+   },
+   "claves": [
+    {
+     "texto": "la ley no es retroactiva",
+     "en": "prohíbe",
+     "rojo": [
+      "retroactiva"
+     ],
+     "pos": "derecha"
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p074",
+   "bloque": "Contador",
+   "texto": "Mientras tanto, en Estados Unidos, al autor de Melissa lo detienen en una semana. Termina condenado a veinte meses de prisión.",
+   "params": {
+    "numero": 20,
+    "etiqueta": "MESES DE PRISIÓN · AUTOR DE MELISSA",
+    "icono": "persona",
+    "iconos": 20,
+    "en": "veinte"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p075",
+   "bloque": "Contador",
+   "texto": "En Filipinas no hay nada que hacer.",
+   "duracionMin": 3.2,
+   "params": {
+    "numero": 0,
+    "etiqueta": "DÍAS DE PRISIÓN · ILOVEYOU",
+    "icono": "persona",
+    "iconos": 10
+   },
+   "claves": [
+    {
+     "texto": "MELISSA: 20 MESES · ILOVEYOU: 0",
+     "en": "nada",
+     "rojo": [
+      "0"
+     ],
+     "pos": "abajo"
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p076",
+   "bloque": "Escena25D",
+   "texto": "En agosto, la fiscalía retira todos los cargos. Dice que las pruebas no sostienen la acusación.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_carpeta",
+      "x": 0,
+      "y": 0,
+      "alto": 640,
+      "z": 1.6,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "rampa": "rapida-lenta"
+    }
+   },
+   "claves": [
+    {
+     "texto": "cargos retirados",
+     "en": "retira",
+     "rojo": [
+      "retirados"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "s": "sello",
+     "en": "retira",
+     "vol": 0.5
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p077",
+   "bloque": "Escena25D",
+   "texto": "El virus que dio la vuelta al mundo no tiene juicio. Ni condena.",
+   "params": {
+    "fondo": "f_celda",
+    "capas": [],
+    "camara": {
+     "mov": "pushin"
+    }
+   },
+   "claves": [
+    {
+     "texto": "sin juicio · sin condena",
+     "en": "juicio",
+     "rojo": [
+      "condena"
+     ]
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p078",
+   "bloque": "Silueta",
+   "texto": "Según la prensa, empresas de tecnología le ofrecen trabajo. Dice que no. Y desaparece.",
+   "transicion": "derecha"
+  },
+  {
+   "id": "p079",
+   "bloque": "Escena25D",
+   "texto": "Pero la carta no desaparece con él.",
+   "params": {
+    "fondo": "f_escritorio",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": -300,
+      "y": -60,
+      "alto": 360,
+      "z": 1.4,
+      "giro": -10
+     },
+     {
+      "img": "o_sobre",
+      "x": 120,
+      "y": 40,
+      "alto": 420,
+      "z": 2.4,
+      "giro": 8
+     },
+     {
+      "img": "o_sobre",
+      "x": 460,
+      "y": 220,
+      "alto": 460,
+      "z": 3.6,
+      "giro": -4,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "sube"
+    }
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p080",
+   "bloque": "Contador",
+   "texto": "Aparecen más de veinticinco versiones. Con otros asuntos. Otros disfraces. Una, llamada NewLove, es todavía más destructiva.",
+   "params": {
+    "numero": 25,
+    "prefijo": "+",
+    "etiqueta": "VERSIONES DEL VIRUS",
+    "icono": "ventana",
+    "iconos": 25,
+    "en": "veinticinco"
+   },
+   "claves": [
+    {
+     "texto": "NEWLOVE",
+     "en": "NewLove",
+     "rojo": [
+      "NEWLOVE"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p081",
+   "bloque": "Escena25D",
+   "texto": "Un mes después, Microsoft saca una actualización de Outlook que frena los programas que llegan por correo.",
+   "params": {
+    "fondo": "f_oficina",
+    "capas": [
+     {
+      "img": "o_crt",
+      "x": 0,
+      "y": 80,
+      "alto": 560,
+      "z": 2.2,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pullout"
+    },
+    "luz": {
+     "x": 330,
+     "y": -60,
+     "color": "rgba(120,170,255,0.38)",
+     "radio": 560,
+     "parpadeo": true
+    }
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p082",
+   "bloque": "Escena25D",
+   "texto": "Años más tarde, una computadora portátil infectada con este virus y otros cinco se vende en una subasta como obra de arte. Se llama La persistencia del caos.",
+   "params": {
+    "fondo": "f_museo",
+    "capas": [
+     {
+      "img": "o_laptop",
+      "x": 0,
+      "y": 60,
+      "alto": 400,
+      "z": 1.6,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "orbita"
+    }
+   },
+   "claves": [
+    {
+     "texto": "La persistencia del caos",
+     "en": "persistencia",
+     "rojo": [
+      "caos"
+     ]
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p083",
+   "bloque": "Silueta",
+   "transicion": "corte",
+   "texto": "Durante casi veinte años nadie sabe nada del autor. Pero alguien lo sigue buscando."
+  },
+  {
+   "id": "p084",
+   "bloque": "Documento",
+   "texto": "Dos mil dieciséis. Un usuario de un foro filipino deja una pista. Onel de Guzmán, dice, repara teléfonos en Quiapo, un barrio de Manila.",
+   "params": {
+    "tipo": "diario",
+    "titulo": "FORO · 2016",
+    "lineas": [
+     "¿Alguien sabe qué fue del autor de ILOVEYOU?",
+     "Repara teléfonos en Quiapo, Manila."
+    ],
+    "resaltar": 1,
+    "recreacion": true
+   },
+   "claves": [
+    {
+     "texto": "QUIAPO",
+     "en": "Quiapo",
+     "rojo": [
+      "QUIAPO"
+     ],
+     "estilo": "rojo"
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p085",
+   "bloque": "Escena25D",
+   "texto": "Abril de dos mil diecinueve. El periodista británico Geoff White va a buscarlo. Lleva el nombre escrito en un papel. Encuentra decenas de puestos de reparación. Pregunta. Alguien le dice que De Guzmán trabaja en otro puesto, en otra parte de Manila.",
+   "params": {
+    "fondo": "f_mercado",
+    "capas": [
+     {
+      "img": "p_periodista",
+      "x": -120,
+      "y": 170,
+      "alto": 880,
+      "z": 2.6,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "temblor": 0.45
+    }
+   },
+   "claves": [
+    {
+     "texto": "Geoff White · periodista",
+     "en": "Geoff",
+     "rojo": [
+      "White"
+     ],
+     "pos": "arriba"
+    }
+   ],
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p086",
+   "bloque": "Escena25D",
+   "texto": "Y ahí está.",
+   "duracionMin": 3.2,
+   "params": {
+    "fondo": "f_puesto",
+    "capas": [
+     {
+      "img": "p_reparador",
+      "x": 60,
+      "y": 170,
+      "alto": 820,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "golpe",
+     "sacudones": [
+      {
+       "en": "ahí"
+      }
+     ]
+    }
+   },
+   "sfx": [
+    {
+     "s": "boom",
+     "en": "ahí",
+     "vol": 0.45
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p087",
+   "bloque": "Titulo3D",
+   "texto": "Ya pasa los cuarenta. Y por primera vez admite que fue él.",
+   "params": {
+    "titulo": "20 AÑOS DESPUÉS",
+    "sub": "LA CONFESIÓN"
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p088",
+   "bloque": "Escena25D",
+   "texto": "Cuenta que el virus era una versión renovada del ladrón de contraseñas de su tesis. Que lo hizo para conectarse a internet sin pagar.",
+   "params": {
+    "fondo": "f_puesto",
+    "capas": [
+     {
+      "img": "p_reparador",
+      "x": -260,
+      "y": 170,
+      "alto": 820,
+      "z": 2.4,
+      "pin": "persona"
+     },
+     {
+      "img": "o_telefono",
+      "x": 420,
+      "y": 300,
+      "alto": 320,
+      "z": 4.4,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq"
+    }
+   },
+   "claves": [
+    {
+     "texto": "para no pagar internet",
+     "en": "sin",
+     "rojo": [
+      "pagar"
+     ]
+    }
+   ],
+   "transicion": "baja"
+  },
+  {
+   "id": "p089",
+   "bloque": "Escena25D",
+   "texto": "Y que se enteró del caos por su madre, cuando ella le dijo que la policía buscaba a un hacker en Manila.",
+   "params": {
+    "fondo": "f_cocina",
+    "capas": [
+     {
+      "img": "o_radio",
+      "x": -240,
+      "y": 200,
+      "alto": 340,
+      "z": 3.4,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin"
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p090",
+   "bloque": "Silueta",
+   "texto": "«No esperaba que llegara a Estados Unidos y a Europa», dice. «Me sorprendió.»",
+   "claves": [
+    {
+     "texto": "«No esperaba que llegara a Estados Unidos y a Europa»",
+     "en": "No",
+     "rojo": [
+      "sorprendió"
+     ],
+     "pos": "izquierda",
+     "tam": 54,
+     "hastaFin": true
+    }
+   ],
+   "transicion": "sube"
+  },
+  {
+   "id": "p091",
+   "bloque": "Escena25D",
+   "texto": "Dice que se arrepiente del daño. Y despeja a todos los que fueron acusados de ayudarlo: según él, no tuvieron nada que ver. La entrevista sale en mayo de dos mil veinte. Justo veinte años después de la carta.",
+   "params": {
+    "fondo": "f_puesto",
+    "capas": [
+     {
+      "img": "p_reparador",
+      "x": 200,
+      "y": 170,
+      "alto": 840,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "orbita"
+    }
+   },
+   "transicion": "derecha"
+  },
+  {
+   "id": "p092",
+   "bloque": "Notas",
+   "texto": "Sobre la fama, dice una sola cosa: «A veces mi foto aparece en internet. Mis amigos dicen: “¡Eres tú!”. Soy una persona tímida. No quiero esto.»",
+   "params": {
+    "estilo": "libreta",
+    "titulo": "Onel de Guzmán, 2020",
+    "notas": [
+     {
+      "texto": "«¡Eres tú!»",
+      "en": "Eres"
+     },
+     {
+      "texto": "«Soy una persona tímida»",
+      "en": "tímida"
+     },
+     {
+      "texto": "«No quiero esto»",
+      "en": "quiero"
+     }
+    ]
+   },
+   "transicion": "sube"
+  },
+  {
+   "id": "p093",
+   "bloque": "Escena25D",
+   "texto": "El hombre que escribió el virus que paralizó al mundo arregla teléfonos en un puesto de Manila.",
+   "params": {
+    "fondo": "f_puesto",
+    "capas": [],
+    "camara": {
+     "mov": "pullout"
+    }
+   },
+   "transicion": "izquierda"
+  },
+  {
+   "id": "p094",
+   "bloque": "Notas",
+   "texto": "Nunca fue juzgado. Nunca pagó un dólar de esos diez mil millones.",
+   "params": {
+    "estilo": "libreta",
+    "titulo": "Onel de Guzmán",
+    "notas": [
+     {
+      "texto": "Nunca fue juzgado",
+      "en": "juzgado"
+     },
+     {
+      "texto": "Nunca pagó un dólar",
+      "en": "pagó"
+     }
+    ]
+   },
+   "transicion": "baja"
+  },
+  {
+   "id": "p095",
+   "bloque": "Escena25D",
+   "texto": "Y queda una pregunta. Si mañana te llega un correo que dice «te quiero»… ¿lo abrirías?",
+   "params": {
+    "fondo": "f_moderno",
+    "capas": [
+     {
+      "img": "o_sobre",
+      "x": 380,
+      "y": 240,
+      "alto": 320,
+      "z": 4.4,
+      "giro": -8,
+      "en": "quiero"
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida"
+    }
+   },
+   "claves": [
+    {
+     "texto": "¿lo abrirías?",
+     "en": "abrirías",
+     "rojo": [
+      "abrirías?"
+     ],
+     "estilo": "titulo",
+     "hastaFin": true
+    }
+   ],
+   "transicion": "derecha"
+  },
+  {
+   "id": "p096",
+   "bloque": "Carpeta",
+   "texto": "Porque el virus ya no existe. Pero la carta… sigue llegando.",
+   "extra": 2.5,
+   "params": {
+    "img": "o_sobre",
+    "estado": "CASO CERRADO SIN CONDENA"
+   },
+   "claves": [
+    {
+     "texto": "ILOVEYOU",
+     "en": "llegando",
+     "rojo": [
+      "ILOVEYOU"
+     ],
+     "estilo": "titulo",
+     "hastaFin": true
+    }
+   ],
+   "transicion": "baja"
+  }
+ ]
+}
