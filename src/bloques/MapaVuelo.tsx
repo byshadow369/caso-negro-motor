@@ -34,8 +34,12 @@ const P = (c: LonLat) => proy(c) as [number, number];
 const BASE = (1920 * 1.1) / MW;
 
 // el lienzo se dibuja a la resolución de la pantalla en cada cuadro (nítido a cualquier zoom)
+// el lienzo está inclinado: hacia arriba se aleja (puede ser alto), hacia abajo se acerca a la
+// cámara y no puede pasar la perspectiva (1500 px) o Chrome deja de dibujarlo
 const LW = 4400;
 const LC = LW / 2;
+const LH = 3700;
+const CY = 3000;
 const arco = (a: LonLat, b: LonLat, n = 64) => {
 	const fn = geoInterpolate(a, b);
 	return new Array(n + 1).fill(0).map((_, i) => fn(i / n) as LonLat);
@@ -86,8 +90,8 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 	// proyección de este cuadro: el punto (x, y) del mapa base cae en el centro del lienzo
 	const pr = geoMercator()
 		.scale((MW / (2 * Math.PI)) * s)
-		.translate([(MW / 2 - x) * s + LC, (MW / 2 - y) * s + LC])
-		.clipExtent([[-50, -50], [LW + 50, LW + 50]]);
+		.translate([(MW / 2 - x) * s + LC, (MW / 2 - y) * s + CY])
+		.clipExtent([[-50, -50], [LW + 50, LH + 50]]);
 	const dib = geoPath(pr);
 	const Q = (c: LonLat) => pr(c) as [number, number];
 	const paises = dib(tierra) ?? '';
@@ -102,14 +106,14 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 					position: 'absolute',
 					left: 0,
 					top: 0,
-					width: MW,
-					height: MW,
+					width: LW,
+					height: LH,
 					transformOrigin: '0 0',
 					transformStyle: 'preserve-3d',
-					transform: `translate(960px, 600px) rotateX(${tilt}deg) rotateZ(${giro}deg) scale(${s}) translate(${-x}px, ${-y}px)`,
+					transform: `translate(960px, 600px) rotateX(${tilt}deg) rotateZ(${giro}deg) translate(${-LC}px, ${-CY}px)`,
 				}}
 			>
-				<svg width={LW} height={LW} style={{position: 'absolute', overflow: 'visible'}}>
+				<svg width={LW} height={LH} style={{position: 'absolute', overflow: 'visible'}}>
 					<path d={reticula} fill="none" stroke="rgba(120,170,210,0.07)" strokeWidth={inv} />
 					<path d={paises} fill="#1f2c39" stroke="#4f6274" strokeWidth={1.1 * inv} />
 					{marcados.map((d, k) => (
