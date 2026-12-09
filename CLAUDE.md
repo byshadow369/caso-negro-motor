@@ -7,7 +7,10 @@
   - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas se usan solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9);
   - no pongas correos personales.
 - Todo el render corre en GitHub Actions (`.github/workflows/render.yml`). En la PC solo se edita texto, se valida y se revisan tipos.
-- **Los episodios se hacen con la skill `/cuarto-oscuro`**, en 4 pasos con el visto bueno del usuario en cada uno: idea, gancho, guion, y después imágenes, voz y render.
+- **Los episodios se hacen con la skill `/cuarto-oscuro`**, en 6 pasos: idea → gancho → guion → voz e imágenes → video → publicar.
+  - Cada decisión se le pregunta al usuario con botones y alternativas virales.
+  - El proceso, explicado para personas, está en `COMO_HACER_UN_VIDEO.md`.
+  - Cada episodio tiene su `ESTADO.md`, que dice en qué paso va y qué se decidió. Léelo antes de tocar un episodio y actualízalo después.
 - **Imágenes:** recreaciones con Google Flow (recurso `"flow"`, archivos en `episodios/<EP>/flow/`) y material real de Commons u Openverse.
 - **Voz de los episodios reales: VoiceStudio en la nube** (github.com/debpalash/VoiceStudio).
   - En el storyboard: `"voz": {"motor": "voicestudio", "motorVoicestudio": "voxcpm2"}`.
