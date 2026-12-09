@@ -206,3 +206,42 @@ def efectos(nombres: list[str] | None = None) -> dict[str, str]:
             print(f"  efecto ElevenLabs: {nombre} ({seg} s)")
         res[nombre] = str(mp3)
     return res
+
+
+# ---------- cuenta y muestras (workflow «Voces ElevenLabs») ----------
+def cuenta() -> dict:
+    """Plan y créditos de la cuenta, sin gastar nada. Nunca imprime la clave."""
+    s = json.loads(_pedir("/v1/user/subscription"))
+    return {"plan": s.get("tier"), "usados": s.get("character_count"), "limite": s.get("character_limit"),
+            "renueva": s.get("next_character_count_reset_unix"), "estado": s.get("status")}
+
+
+MUESTRA = ("Cuatro de mayo del año dos mil. Millones de personas abren el mismo correo. "
+           "No es una carta. No es una broma. No es un error. "
+           "Es un virus… y se contagia con dos palabras: te quiero.")
+
+
+if __name__ == "__main__":
+    import sys
+    from datetime import datetime, timezone
+    c = cuenta()
+    renueva = datetime.fromtimestamp(c["renueva"], timezone.utc).strftime("%Y-%m-%d") if c.get("renueva") else "?"
+    libres = (c["limite"] or 0) - (c["usados"] or 0)
+    print(f"Plan: {c['plan']} ({c['estado']}) · créditos usados {c['usados']} de {c['limite']} · "
+          f"quedan {libres} · se renuevan el {renueva}")
+    print("Uso comercial (monetizar):", "NO, el plan gratis no lo permite" if c["plan"] == "free" else "sí")
+    voces = [v.strip() for v in (sys.argv[1] if len(sys.argv) > 1 else "").split(",") if v.strip()]
+    if voces:
+        gasto = len(MUESTRA) * len(voces)
+        if gasto > libres:
+            sys.exit(f"Faltan créditos: las muestras gastan {gasto} y quedan {libres}")
+        from pathlib import Path
+        salida = Path("muestras_voz")
+        salida.mkdir(exist_ok=True)
+        for v in voces:
+            try:
+                frase(MUESTRA, salida / f"{v}.wav", v)
+                print(f"muestra {v}: {_dur(salida / (v + '.wav')):.1f} s")
+            except Exception as e:  # noqa: BLE001
+                print(f"muestra {v}: falló ({e})")
+        print(f"Gastado en muestras: unos {gasto} créditos")

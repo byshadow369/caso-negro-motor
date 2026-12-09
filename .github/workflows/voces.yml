@@ -1,0 +1,37 @@
+name: Voces ElevenLabs
+
+# Muestra el plan y los créditos de la cuenta (no gasta nada).
+# Si pones voces, hace una muestra de cada una con el mismo párrafo: artefacto «muestras_voz».
+on:
+  workflow_dispatch:
+    inputs:
+      voces:
+        description: "Voces para probar, separadas por comas (vacío = solo ver plan y créditos)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  voces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        if: inputs.voces != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Plan, créditos y muestras
+        working-directory: pipeline
+        run: python elevenlabs.py "${{ inputs.voces }}"
+      - uses: actions/upload-artifact@v4
+        if: inputs.voces != ''
+        with:
+          name: muestras_voz
+          path: pipeline/muestras_voz/
+          retention-days: 7
