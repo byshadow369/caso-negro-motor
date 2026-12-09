@@ -4,7 +4,7 @@ este script baja el trozo DESDE LA PC y lo deja en Drive, donde el render lo va 
     python pipeline/clip_youtube.py EP003_algo escena_pelicula     # un recurso
     python pipeline/clip_youtube.py EP003_algo                     # todos los "youtube" del episodio
 
-Baja solo el trozo [desde, desde+dura] a 720p sin audio, lo sube a drive:CasoNegro/clips/<episodio>/<clave>.mp4
+Baja solo el trozo [desde, desde+dura] a 720p sin audio, lo sube a drive:CuartoOscuro/clips/<episodio>/<clave>.mp4
 con rclone y BORRA la copia local (no quedan videos en la PC). Nunca sube nada al repo.
 """
 import json
@@ -42,8 +42,8 @@ def main():
                             "-f", "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]",
                             "--download-sections", f"*{desde}-{desde + dura}", "--force-keyframes-at-cuts",
                             "--remux-video", "mp4", "-o", str(mp4), "--", url], check=True)
-            subprocess.run([rclone, "copyto", str(mp4), f"drive:CasoNegro/clips/{ep}/{clave}.mp4"], check=True)
-            print(f"{clave}: {dura} s desde {desde} s → Drive (CasoNegro/clips/{ep}/{clave}.mp4)")
+            subprocess.run([rclone, "copyto", str(mp4), f"drive:CuartoOscuro/clips/{ep}/{clave}.mp4"], check=True)
+            print(f"{clave}: {dura} s desde {desde} s → Drive (CuartoOscuro/clips/{ep}/{clave}.mp4)")
     print("Listo. La copia local se borró.")
 
 

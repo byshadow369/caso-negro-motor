@@ -205,7 +205,7 @@ export const Negativos: React.FC<{id: string; x: number; y: number; ancho: numbe
 		<g transform={`translate(${x} ${y}) rotate(${giro})`}>
 			<defs>
 				<filter id={`${id}-inv`}>
-					<feColorMatrix values="-0.75 0 0 0 0.78  -0.6 0 0 0 0.55  -0.45 0 0 0 0.38  0 0 0 1 0" />
+					<feColorMatrix values="1 0 0 0 0.04  0 0.86 0 0 0.02  0 0 0.72 0 0  0 0 0 1 0" />
 				</filter>
 			</defs>
 			<rect width={ancho} height={alto} fill="#17110d" />
@@ -239,7 +239,9 @@ export const Textura: React.FC<{id: string; ancho: number; alto: number; semilla
 	const motas = Array.from({length: Math.round(220 * polvo * Math.max(0.3, escala))}, () => ({x: r() * ancho, y: r() * alto, rr: (0.6 + r() * 2.2) * Math.max(0.6, escala * 1.4), o: 0.12 + 0.45 * r(), claro: r() < 0.75}));
 	const pelos = Array.from({length: Math.round(10 * polvo)}, () => {
 		const x = r() * ancho;
-		const y = r() * alto;
+		let y = r() * alto;
+		// que no caigan sobre el título (centro de la imagen)
+		if (x > ancho * 0.2 && x < ancho * 0.8 && y > alto * 0.36 && y < alto * 0.66) y = r() * alto * 0.3;
 		const l = (30 + r() * 90) * Math.max(0.5, escala);
 		return {d: `M${x} ${y} q${l * (r() - 0.5)} ${l * 0.4} ${l * (r() - 0.2)} ${l * (r() - 0.5)}`, o: 0.15 + 0.25 * r()};
 	});

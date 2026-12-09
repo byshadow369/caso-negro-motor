@@ -2,7 +2,7 @@
   "name": "caso-negro-motor",
   "version": "0.1.0",
   "private": true,
-  "description": "Motor de documentales de Caso Negro: storyboard JSON -> video con Remotion",
+  "description": "Motor de documentales de Cuarto Oscuro: storyboard JSON -> video con Remotion",
   "scripts": {
     "estudio": "remotion studio",
     "tipos": "tsc --noEmit",

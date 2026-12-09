@@ -220,7 +220,7 @@ def _borrar(img, r):
 def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
     """Escena de una película o un video de YouTube (uso justo): baja SOLO el trozo [desde, desde+dura],
     a 720p y sin audio. Si YouTube bloquea a la nube («confirma que no eres un bot»), lo busca en Drive
-    (CasoNegro/clips/<episodio>/<clave>.mp4), donde lo deja `python pipeline/clip_youtube.py` desde la PC."""
+    (CuartoOscuro/clips/<episodio>/<clave>.mp4), donde lo deja `python pipeline/clip_youtube.py` desde la PC."""
     import os
     import shutil
     import subprocess
@@ -243,10 +243,10 @@ def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
         if not (shutil.which("rclone") and ep):
             raise SystemExit(f"{clave}: no se pudo bajar de YouTube y no hay copia en Drive. "
                              f"Desde la PC: python pipeline/clip_youtube.py {ep or 'EPxxx'} {clave}")
-        res = subprocess.run(["rclone", "copyto", f"drive:CasoNegro/clips/{ep}/{clave}.mp4", str(bruto)],
+        res = subprocess.run(["rclone", "copyto", f"drive:CuartoOscuro/clips/{ep}/{clave}.mp4", str(bruto)],
                              capture_output=True, text=True)
         if res.returncode != 0 or not bruto.exists():
-            raise SystemExit(f"{clave}: tampoco está en Drive (CasoNegro/clips/{ep}/{clave}.mp4). "
+            raise SystemExit(f"{clave}: tampoco está en Drive (CuartoOscuro/clips/{ep}/{clave}.mp4). "
                              f"Desde la PC: python pipeline/clip_youtube.py {ep} {clave}")
         print(f"  {clave}: copia de Drive")
     # en los dos casos «bruto» ya es solo el trozo pedido

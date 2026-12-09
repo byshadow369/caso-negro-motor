@@ -5,7 +5,7 @@ import {Foto, iv, rec, salida} from '../comun/util';
 import {C, F} from '../marca';
 import type {BloqueProps} from '../tipos';
 
-/** El ritual de Caso Negro: la carpeta negra se abre, muestra el expediente y cae el sello del estado. */
+/** El ritual de Cuarto Oscuro: la carpeta negra se abre, muestra el expediente y cae el sello del estado. */
 export const Carpeta: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
@@ -68,11 +68,11 @@ export const Carpeta: React.FC<BloqueProps> = ({p, ep}) => {
 					>
 						<div style={{position: 'absolute', inset: 0, backfaceVisibility: 'hidden', borderRadius: 10, background: 'linear-gradient(135deg,#1a1a1c 0%,#0b0b0c 60%,#141416 100%)', border: '1px solid #2a2a2e'}}>
 							<div style={{position: 'absolute', left: 60, top: -46, width: 300, height: 56, background: C.ambar, borderRadius: '10px 10px 0 0', fontFamily: F.titulo, fontSize: 44, color: C.negro, textAlign: 'center', paddingTop: 6}}>
-								CASO NEGRO
+								CUARTO OSCURO
 							</div>
 							<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
 								<div style={{width: 250, height: 250, borderRadius: '50%', border: `8px solid ${C.ambar}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 40px rgba(255,176,0,0.25)'}}>
-									<div style={{fontFamily: F.titulo, fontSize: 150, color: C.ambar, paddingTop: 14}}>CN</div>
+									<div style={{fontFamily: F.titulo, fontSize: 150, color: C.ambar, paddingTop: 14}}>CO</div>
 								</div>
 								<div style={{fontFamily: F.maquina, fontSize: 36, color: C.hueso, marginTop: 34, letterSpacing: 6, opacity: 0.8}}>EXP. {ep.expediente}</div>
 							</AbsoluteFill>

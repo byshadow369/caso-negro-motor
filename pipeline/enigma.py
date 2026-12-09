@@ -1,4 +1,4 @@
-"""CLI del motor de Caso Negro. Cada paso es un comando; 'preparar' los encadena todos.
+"""CLI del motor de Cuarto Oscuro. Cada paso es un comando; 'preparar' los encadena todos.
 
   python pipeline/enigma.py validar   EP000_piloto
   python pipeline/enigma.py datos     EP000_piloto --estimar   (en la PC, sin voz)
@@ -98,7 +98,7 @@ def cmd_fotos(carpeta, salida):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Motor de Caso Negro")
+    ap = argparse.ArgumentParser(description="Motor de Cuarto Oscuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("validar", "preparar"):
         sub.add_parser(c).add_argument("episodio")

@@ -1,4 +1,4 @@
-"""Rutas y utilidades compartidas del pipeline de Caso Negro (solo biblioteca estándar)."""
+"""Rutas y utilidades compartidas del pipeline de Cuarto Oscuro (solo biblioteca estándar)."""
 import json
 import re
 import sys

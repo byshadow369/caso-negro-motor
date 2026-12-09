@@ -1,4 +1,4 @@
-# Motor de Caso Negro
+# Motor de Cuarto Oscuro
 
 Convierte un `storyboard.json` en un documental con voz, música, efectos, 3D y transiciones. Todo corre en GitHub Actions; la PC solo edita texto.
 

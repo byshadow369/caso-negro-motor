@@ -1,7 +1,7 @@
 name: Marca del canal
 
 # Logo (800×800), banner (2560×1440), marca de agua (300×300 transparente) y una vista de cómo
-# se ve el banner en móvil y en computadora. Queda como artefacto «marca» y en Drive (CasoNegro/marca).
+# se ve el banner en móvil y en computadora. Queda como artefacto «marca» y en Drive (CuartoOscuro/marca).
 on:
   workflow_dispatch:
 
@@ -50,4 +50,4 @@ jobs:
           curl -s https://rclone.org/install.sh | sudo bash
           mkdir -p ~/.config/rclone
           printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
-          rclone copy marca "drive:CasoNegro/marca"
+          rclone copy marca "drive:CuartoOscuro/marca"

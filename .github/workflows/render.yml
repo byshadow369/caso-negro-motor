@@ -218,4 +218,4 @@ jobs:
           curl -s https://rclone.org/install.sh | sudo bash
           mkdir -p ~/.config/rclone
           printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
-          rclone copy out "drive:CasoNegro/episodios/$EP/06_render"
+          rclone copy out "drive:CuartoOscuro/episodios/$EP/06_render"

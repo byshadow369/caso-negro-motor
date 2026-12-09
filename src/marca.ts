@@ -4,7 +4,7 @@ import {loadFont as cargarElite} from '@remotion/google-fonts/SpecialElite';
 import {loadFont as cargarMono} from '@remotion/google-fonts/IBMPlexMono';
 import {loadFont as cargarAnton} from '@remotion/google-fonts/Anton';
 
-// Identidad de Caso Negro (ver analisis_detrasdelenigma/3_CANAL.md)
+// Colores de los videos (el canal se llama Cuarto Oscuro; la marca del canal está en src/canal/)
 export const C = {
 	negro: '#0E0F11',
 	carbon: '#17191C',
