@@ -12,7 +12,11 @@
   - El proceso, explicado para personas, está en `COMO_HACER_UN_VIDEO.md`.
   - Cada episodio tiene su `ESTADO.md`, que dice en qué paso va y qué se decidió. Léelo antes de tocar un episodio y actualízalo después.
 - **Imágenes:** recreaciones con Google Flow (recurso `"flow"`, archivos en `episodios/<EP>/flow/`) y material real de Commons u Openverse.
-- **Voz de los episodios reales: se está eligiendo un motor nuevo** (gratis, sin límite y con muchas voces). VoiceStudio se probó y se descartó el 9-dic-2026.
+- **Voz de los episodios reales: ElevenLabs** (lo eligió el usuario el 9-dic-2026, después de descartar VoiceStudio y Edge TTS).
+  - En el storyboard: `"voz": {"motor": "elevenlabs", "elevenlabs": "<voz>", "modeloElevenlabs": "eleven_multilingual_v2"}`. El secreto ELEVENLABS_API_KEY ya está en GitHub.
+  - **Plan gratis:** 10 000 créditos al mes y **no permite monetizar**. Para publicar con anuncios hace falta Starter o un plan superior (30 000 créditos al mes).
+  - **Créditos:** `eleven_multilingual_v2` gasta 1 por letra; `eleven_flash_v2_5`, la mitad. Un episodio de 13 min tiene unas 10 400 letras.
+  - Para ver el plan y los créditos, o probar voces: workflow «Voces ElevenLabs» (`voces.yml`).
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
 - Para episodios de prueba usa `"voz": {"motor": "piper"}`. ElevenLabs (`pipeline/elevenlabs.py`) queda como opción; su plan gratis no permite monetizar, así que con él conviene `"efectos": "sintetizados"`.
 - Los episodios viejos llevan `"legado": true` porque usan transiciones que ahora están prohibidas. No copies sus transiciones.
