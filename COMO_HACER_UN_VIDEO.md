@@ -58,7 +58,7 @@ caso-negro-motor/episodios/EP003_iloveyou/
 ```
 
 - **El video terminado** queda en GitHub, en la pestaña **Actions**, como un archivo descargable durante 14 días. **No se guardan videos en la PC.**
-- **La voz** la genera VoiceStudio en la nube. No hay que grabar nada.
+- **La voz** la genera un motor de voz en la nube. No hay que grabar nada.
 
 ---
 
@@ -73,7 +73,6 @@ caso-negro-motor/episodios/EP003_iloveyou/
 | **Fotos / borrador** | Un render rápido con cuadros sueltos, para revisar antes del final |
 | **Artefacto** | El archivo que deja GitHub al terminar (el video o los cuadros) |
 | **Flow** | Google Flow: genera las imágenes de las recreaciones |
-| **VoiceStudio** | El programa que pone la voz del narrador, en la nube |
 
 ## Reglas que nunca cambian
 

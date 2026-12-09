@@ -12,12 +12,7 @@
   - El proceso, explicado para personas, está en `COMO_HACER_UN_VIDEO.md`.
   - Cada episodio tiene su `ESTADO.md`, que dice en qué paso va y qué se decidió. Léelo antes de tocar un episodio y actualízalo después.
 - **Imágenes:** recreaciones con Google Flow (recurso `"flow"`, archivos en `episodios/<EP>/flow/`) y material real de Commons u Openverse.
-- **Voz de los episodios reales: VoiceStudio en la nube** (github.com/debpalash/VoiceStudio).
-  - En el storyboard: `"voz": {"motor": "voicestudio", "motorVoicestudio": "voxcpm2"}`.
-  - `render.yml` levanta su imagen de Docker en 6 máquinas a la vez (job `voz`). Cada una narra 1 de cada 6 trozos, y Whisper marca cada palabra.
-  - Motores permitidos: `voxcpm2` (Apache-2.0; la voz sale de `"diseño"` o de una `"referencia"` propia; en CPU va 36 veces más lento que el tiempo real, unos 90 min por episodio repartido en 6 máquinas) y `supertonic3` (OpenRAIL-M; más rápido que el tiempo real; voces fijas M1-M5 y F1-F5 en `"vozVoicestudio"`).
-  - **Nunca OmniVoice**, el motor por defecto de VoiceStudio: es CC-BY-NC y no deja monetizar.
-  - Para probar voces sin hacer un render completo: workflow «Prueba de voz VoiceStudio».
+- **Voz de los episodios reales: se está eligiendo un motor nuevo** (gratis, sin límite y con muchas voces). VoiceStudio se probó y se descartó el 9-dic-2026.
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
 - Para episodios de prueba usa `"voz": {"motor": "piper"}`. ElevenLabs (`pipeline/elevenlabs.py`) queda como opción; su plan gratis no permite monetizar, así que con él conviene `"efectos": "sintetizados"`.
 - Los episodios viejos llevan `"legado": true` porque usan transiciones que ahora están prohibidas. No copies sus transiciones.

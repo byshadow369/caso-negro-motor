@@ -8,9 +8,6 @@ Motor principal: ElevenLabs (pipeline/elevenlabs.py, secreto ELEVENLABS_API_KEY)
 Motor "estudio": la narración se graba en la PC con Flow Studio (pestaña Voz, voces de Google en español)
   y se sube en episodios/<EP>/voz/ ("voz": {"motor": "estudio", "tomas": ["voz/01.wav", ...]}).
   Aquí se juntan las tomas en orden, Whisper marca el tiempo de cada palabra y se corta por plano.
-Motor "voicestudio": VoiceStudio (debpalash/VoiceStudio) corre en Docker en la nube (pipeline/voicestudio.py)
-  con VoxCPM2 o Supertonic-3, que permiten uso comercial. render.yml lo narra en partes paralelas y deja
-  los trozos en .cache/tts; aquí se juntan, Whisper marca cada palabra y se corta por plano.
 Respaldo: Piper (MIT) con es_MX-claude-high (Apache 2.0) si no hay clave o se acabaron los créditos;
 ahí Whisper marca el tiempo de cada palabra.
 
@@ -25,7 +22,6 @@ import urllib.request
 import wave
 
 import elevenlabs
-import voicestudio
 from comun import CACHE, PUBLIC_EP, escribir_json, leer_storyboard
 
 PIPER_URL = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz"
@@ -160,16 +156,6 @@ def _por_estudio(sb, planos, ep_dir) -> dict:
     _ffmpeg(*entradas, "-filter_complex", ";".join(filtro), "-map", "[s]", "-ar", 44100, "-ac", 1, todo)
     oidas = [o for o in _whisper(todo) if _norm(o["w"])]
     print(f"Flow Studio: {len(tomas)} tomas, {_dur(todo):.1f} s de narración, {len(oidas)} palabras oídas")
-    return _cortar(todo, planos, oidas, cfg)
-
-
-def _por_voicestudio(sb, planos, ep_dir) -> dict:
-    cfg = sb.get("voz", {})
-    todo = CACHE / "narracion.wav"
-    todo.parent.mkdir(parents=True, exist_ok=True)
-    voicestudio.narrar([p["texto"].strip() for p in planos], todo, cfg, ep_dir)
-    oidas = [o for o in _whisper(todo) if _norm(o["w"])]
-    print(f"VoiceStudio: {_dur(todo):.1f} s de narración, {len(oidas)} palabras oídas")
     return _cortar(todo, planos, oidas, cfg)
 
 
@@ -330,8 +316,6 @@ def generar(ep_dir):
     palabras = None
     if motor == "estudio":
         palabras = _por_estudio(sb, planos, ep_dir)  # sin respaldo: si faltan las tomas, se detiene
-    elif motor == "voicestudio":
-        palabras = _por_voicestudio(sb, planos, ep_dir)  # sin respaldo: mejor fallar que mezclar voces
     elif motor == "elevenlabs":
         try:
             palabras = _por_elevenlabs(sb, planos)
@@ -339,7 +323,7 @@ def generar(ep_dir):
             print(f"⚠ ElevenLabs no disponible ({e}). Uso Piper de respaldo.")
             motor = "piper"
     elif motor != "piper":
-        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: voicestudio, estudio, elevenlabs, piper). Uso Piper.")
+        print(f"⚠ motor de voz «{motor}» desconocido (los que hay: estudio, elevenlabs, piper). Uso Piper.")
         motor = "piper"
     if palabras is None:
         palabras = _por_piper(sb, planos)

@@ -3,7 +3,7 @@
 - **Gancho:** 1, «La carta».
 - **Tono:** thriller, en presente, con frases cortas. El día del ataque se cuenta ciudad por ciudad, siguiendo el amanecer.
 - **Duración estimada:** unos 13 minutos y medio (frases cortas con pausas, unas 140 palabras por minuto).
-- **Voz:** VoiceStudio en la nube. Los números van en letras para que la voz los lea bien.
+- **Voz:** la del canal, generada en la nube. Los números van en letras para que la voz los lea bien.
 - **Imágenes:** entre corchetes, cada una al lado de su párrafo.
   - `flow:` imagen de Google Flow. Las personas salen de espaldas, en silueta o con la cara en sombra.
   - `real:` material real de Commons u Openverse.
