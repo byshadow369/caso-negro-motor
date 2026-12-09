@@ -12,7 +12,7 @@ import {BokehPass} from 'three/examples/jsm/postprocessing/BokehPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {Vineta} from '../comun/Escena';
-import {iv, rec, useTextura} from '../comun/util';
+import {iv, rec, useTexturaLibre} from '../comun/util';
 import {
 	dibujarAzul,
 	dibujarCodigo,
@@ -950,7 +950,7 @@ export const Ordenador3D: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {width, height, fps} = useVideoConfig();
 	const rp = rec(ep, p.params.persona);
-	const persona = useTextura(rp?.src ? staticFile(rp.src) : null);
+	const persona = useTexturaLibre(rp?.src ? staticFile(rp.src) : null);
 	const apagar: number | undefined = p.params.apagarFrame;
 	const negro = p.params.apagar && apagar !== undefined ? iv(f, [apagar + 10, apagar + 24], [0, 1]) : 0;
 	const {lienzo: lz, textura} = useMemo(() => {

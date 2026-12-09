@@ -30,13 +30,15 @@ const MW = 6000;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const tierra = feature(mundo as any, (mundo as any).objects.countries) as unknown as FeatureCollection;
 const proy = geoMercator().scale(MW / (2 * Math.PI)).translate([MW / 2, MW / 2]);
-const camino = geoPath(proy);
 const P = (c: LonLat) => proy(c) as [number, number];
 const BASE = (1920 * 1.1) / MW;
 
+// el lienzo se dibuja a la resolución de la pantalla en cada cuadro (nítido a cualquier zoom)
+const LW = 4400;
+const LC = LW / 2;
 const arco = (a: LonLat, b: LonLat, n = 64) => {
 	const fn = geoInterpolate(a, b);
-	return new Array(n + 1).fill(0).map((_, i) => P(fn(i / n) as LonLat));
+	return new Array(n + 1).fill(0).map((_, i) => fn(i / n) as LonLat);
 };
 const trazo = (pts: [number, number][], k: number) => {
 	const n = Math.max(1, Math.round(k * (pts.length - 1)));
@@ -54,15 +56,13 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 	const resaltar: string[] = p.params.resaltar ?? [];
 	const contagio = p.params.contagio as {desde: LonLat; hacia: LonLat[]; enFrame?: number} | undefined;
 
-	const {paises, marcados, reticula, rutas} = useMemo(() => {
-		const marcados = tierra.features.filter((x: Feature) => resaltar.includes(String(x.properties?.name)));
-		return {
-			paises: camino(tierra) ?? '',
-			marcados: marcados.map((x) => camino(x) ?? ''),
-			reticula: camino(geoGraticule10()) ?? '',
+	const {marcadosF, rutas} = useMemo(
+		() => ({
+			marcadosF: tierra.features.filter((x: Feature) => resaltar.includes(String(x.properties?.name))),
 			rutas: paradas.slice(1).map((q, i) => arco(paradas[i].c, q.c)),
-		};
-	}, [resaltar, paradas]);
+		}),
+		[resaltar, paradas],
+	);
 
 	// cuándo llega a cada parada
 	const llegadas = paradas.map((q, i) => q.enFrame ?? Math.round((dur * (i + 0.4)) / Math.max(1, paradas.length)));
@@ -83,7 +83,17 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 	const nivel = la + (lb - la) * t - salto * Math.sin(Math.PI * t) + interpolate(f, [0, dur], [0, 0.25], CL);
 	const s = BASE * 2 ** (nivel - 1);
 	const giro = interpolate(f, [0, dur], [-6, 6], CL) + Math.sin(f * 0.05) * 0.6;
-	const inv = 1 / s;
+	// proyección de este cuadro: el punto (x, y) del mapa base cae en el centro del lienzo
+	const pr = geoMercator()
+		.scale((MW / (2 * Math.PI)) * s)
+		.translate([(MW / 2 - x) * s + LC, (MW / 2 - y) * s + LC])
+		.clipExtent([[-50, -50], [LW + 50, LW + 50]]);
+	const dib = geoPath(pr);
+	const Q = (c: LonLat) => pr(c) as [number, number];
+	const paises = dib(tierra) ?? '';
+	const marcados = marcadosF.map((m) => dib(m) ?? '');
+	const reticula = dib(geoGraticule10()) ?? '';
+	const inv = 1;
 
 	return (
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, #0f1d28 0%, #05080c 80%)', perspective: 1500, overflow: 'hidden'}}>
@@ -99,17 +109,17 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 					transform: `translate(960px, 600px) rotateX(${tilt}deg) rotateZ(${giro}deg) scale(${s}) translate(${-x}px, ${-y}px)`,
 				}}
 			>
-				<svg width={MW} height={MW} style={{position: 'absolute', overflow: 'visible'}}>
+				<svg width={LW} height={LW} style={{position: 'absolute', overflow: 'visible'}}>
 					<path d={reticula} fill="none" stroke="rgba(120,170,210,0.07)" strokeWidth={inv} />
-					<path d={paises} fill="#17202a" stroke="#3d4d5c" strokeWidth={1.1 * inv} />
+					<path d={paises} fill="#1f2c39" stroke="#4f6274" strokeWidth={1.1 * inv} />
 					{marcados.map((d, k) => (
-						<path key={k} d={d} fill="rgba(220,30,40,0.38)" stroke="#ff3b3b" strokeWidth={2 * inv} opacity={interpolate(f, [6, 24], [0, 1], CL)} />
+						<path key={k} d={d} fill="rgba(220,30,40,0.5)" stroke="#ff3b3b" strokeWidth={2 * inv} opacity={interpolate(f, [6, 24], [0, 1], CL)} />
 					))}
 					{p.params.ruta !== false &&
 						rutas.map((pts, k) => {
 							const kk = k + 1 < i ? 1 : k + 1 === i ? t : 0;
 							if (kk <= 0) return null;
-							const d = trazo(pts, kk);
+							const d = trazo(pts.map(Q), kk);
 							return (
 								<g key={k}>
 									<path d={d} fill="none" stroke={C.ambar} strokeOpacity={0.25} strokeWidth={14 * inv} strokeLinecap="round" />
@@ -122,8 +132,8 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 							const f0 = (contagio.enFrame ?? 10) + k * 4;
 							const kk = interpolate(f, [f0, f0 + 26], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
 							if (kk <= 0) return null;
-							const pts = arco(contagio.desde, h, 40);
-							const [hx, hy] = P(h);
+							const pts = arco(contagio.desde, h, 40).map(Q);
+							const [hx, hy] = Q(h);
 							return (
 								<g key={`c${k}`}>
 									<path d={trazo(pts, kk)} fill="none" stroke="#ff3b3b" strokeOpacity={0.85} strokeWidth={2.4 * inv} />
@@ -133,7 +143,7 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 						})}
 					{paradas.map((q, k) => {
 						if (f < llegadas[k] - 6 && k > 0) return null;
-						const [qx, qy] = P(q.c);
+						const [qx, qy] = Q(q.c);
 						return [0, 1, 2].map((j) => {
 							const ciclo = (((f - llegadas[k] + j * 14) % 42) + 42) % 42 / 42;
 							return <circle key={`${k}-${j}`} cx={qx} cy={qy} r={(8 + ciclo * 60) * inv} fill="none" stroke={C.ambar} strokeWidth={2.5 * inv} opacity={1 - ciclo} />;
@@ -144,7 +154,7 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 					if (!q.t) return null;
 					const ap = interpolate(f, [llegadas[k] - 4, llegadas[k] + 12], [0, 1], {...CL, easing: Easing.bezier(0.16, 1, 0.3, 1)});
 					if (ap <= 0) return null;
-					const [qx, qy] = P(q.c);
+					const [qx, qy] = Q(q.c);
 					return (
 						<div
 							key={k}
@@ -154,7 +164,7 @@ export const MapaVuelo: React.FC<BloqueProps> = ({p}) => {
 								top: qy,
 								transformOrigin: '0 0',
 								transformStyle: 'preserve-3d',
-								transform: `scale(${inv}) rotateX(${-tilt}deg) translate(-50%, -100%) translateY(${(1 - ap) * 40}px)`,
+								transform: `rotateX(${-tilt}deg) translate(-50%, -100%) translateY(${(1 - ap) * 40}px)`,
 								opacity: ap,
 								display: 'flex',
 								flexDirection: 'column',
