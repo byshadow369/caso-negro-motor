@@ -12,6 +12,8 @@
   - El proceso, explicado para personas, está en `COMO_HACER_UN_VIDEO.md`.
   - Cada episodio tiene su `ESTADO.md`, que dice en qué paso va y qué se decidió. Léelo antes de tocar un episodio y actualízalo después.
 - **Imágenes:** recreaciones con Google Flow (recurso `"flow"`, archivos en `episodios/<EP>/flow/`) y material real de Commons u Openverse.
+  - **Nunca una imagen plana con todo adentro** (pedido del usuario, 9-dic-2026). Cada escena se hace en capas: un fondo de Flow sin personas (`"profundidad": true`) y cada persona u objeto aparte, sobre fondo liso (`"recorte": true`). Se componen con `Escena25D`: paralaje, camera mapping, push-in/pull-out, speed ramps, shake, rack focus y puppet pin.
+  - Lugares con `MapaVuelo`, documentos en papel recortado (`"papel": true`) y conexiones en `Pizarra` con `"hilo": "rojo"`. Ver ESTILO.md §10.
 - **Voz de los episodios reales: Google AI Studio (Gemini TTS)** (`pipeline/gemini.py`, secreto GEMINI_API_KEY). Lo eligió el usuario el 9-dic-2026, después de descartar VoiceStudio, Edge TTS y ElevenLabs.
   - En el storyboard: `"voz": {"motor": "gemini", "gemini": "Charon", "estilo": "…"}`. Es el motor por defecto.
   - Narra en trozos de ~2 min con caché. Si se acaba la cuota gratis del día, el render se detiene con un aviso; al otro día se relanza y sigue donde quedó.

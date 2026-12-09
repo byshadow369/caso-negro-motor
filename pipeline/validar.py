@@ -92,6 +92,12 @@ def validar(sb: dict) -> list[str]:
             err.append(f"{pid}: persona '{prm['persona']}' no está en 'recursos' (un recorte de alguien de espaldas)")
         if b in ("Personaje",) and "agente" not in recursos.get(prm.get("agente"), {}):
             err.append(f"{pid}: Personaje necesita 'agente' = un recurso con \"agente\": \"Bonzi\"")
+        if b in ("Medio", "FotoProfundidad", "Galeria", "Archivo") and not sb.get("legado"):
+            for r_ in [prm.get("img")] + list(prm.get("imgs", [])):
+                rr = recursos.get(r_, {}) if r_ else {}
+                if "flow" in rr and not str(rr["flow"]).lower().endswith((".mp4", ".mov", ".webm")):
+                    err.append(f"{pid}: la imagen de Flow '{r_}' va en Escena25D, en capas (fondo sin personas + recortes),"
+                               " no como foto plana (ESTILO.md §10)")
         if b == "Escena25D":
             if not prm.get("fondo"):
                 err.append(f"{pid}: Escena25D necesita 'fondo' (un plano SIN personas: las personas van en 'capas')")

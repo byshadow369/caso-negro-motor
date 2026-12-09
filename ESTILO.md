@@ -70,6 +70,8 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 | Mapa | `MapaRuta`, `MapaRed` | Rutas y lugares. |
 | Pizarra | `Pizarra` | Personas del caso con chinchetas y sello. |
 | 3D | `Barco3D`, `Ordenador3D`, `Rejilla3D`, `Titulo3D`, `FotoProfundidad` | Un respiro de volumen. |
+| Escena 2.5D | `Escena25D` | **Toda recreación:** fondo + personas y objetos en capas, con cámara real (§10). |
+| Mapa en vuelo | `MapaVuelo` | Lugares y rutas: la cámara vuela sobre el mapa de un punto a otro (§10). |
 | 2D | `FechaGrande`, `Contador`, `LineaTiempo`, `Documento` | Fechas, cifras y documentos. |
 
 ### Recursos nuevos (en `storyboard.json`, sección `recursos`)
@@ -96,4 +98,25 @@ La primera versión de BonziBuddy se veía rancia: imágenes de stock que no era
 - **Abrir con la recreación del momento más fuerte** (ver §0), no con años ni fechas. **Anios** queda para más adelante, cuando la historia salta en el tiempo.
 - **Música real:** `"musica": {"pista": ["Investigations"]}` baja pistas de Kevin MacLeod (incompetech, CC BY 4.0, se acredita sola). No uses la música sintetizada en episodios nuevos.
 - **Voz de Google AI Studio (Gemini):** `"voz": {"motor": "gemini", "gemini": "Charon", "estilo": "…"}`. El tono sale de la voz elegida y de la nota de `estilo`. Escribe el guion como un buen canal de YouTube: cercano, como contando un secreto, con frases cortas antes de las revelaciones. Mide la duración con la voz real, no con la estimación. Es la única voz del canal.
+## 10. Escenas 2.5D en capas (la técnica del canal de referencia)
+Decisión del dueño del canal (9-dic-2026): **nada de una sola imagen plana con todo adentro.** Cada recreación se arma por capas, como en After Effects, y la cámara se mueve dentro de ella.
+- **HACER: separar las piezas en Google Flow.** Por cada escena:
+  - un **fondo** (plano del lugar) **sin personas**, 16:9. Lleva `"profundidad": true` para el camera mapping;
+  - cada **persona** u **objeto** en su **propia imagen**, sobre fondo liso gris claro y con la misma luz que la escena. Lleva `"recorte": true`, porque rembg le quita el fondo en la nube.
+- **HACER: componerlas con `Escena25D`** (`fondo` + `capas` a distintas distancias `z`):
+  - **paralaje y camera mapping:** lo cercano se mueve más que el fondo, y el fondo tiene relieve;
+  - **push-in / pull-out** (`camara.mov`): acercarse en una revelación y alejarse para mostrar el contexto;
+  - **speed ramps** (`camara.rampa`): `golpe` (rápido y después lento) para un impacto; `lenta-rapida` para la tensión;
+  - **camera shake / wiggle** (`camara.temblor`, `camara.sacudones` en la palabra fuerte);
+  - **rack focus** (`camara.foco`): el foco pasa de un objeto cercano a la persona, o al revés, cuando la voz lo nombra;
+  - **puppet pin** (`capa.pin: "persona"`): toda persona respira y se mueve un poco;
+  - **motion graphics y composición:** polvo en el aire, la luz de una pantalla que parpadea (`luz`), la viñeta y el texto 2.5D encima.
+- **HACER: archivos y documentos en papel (paper cut-out).** Usa `Escena25D` con un fondo de escritorio o de corcho. Las fotos reales, recortes de diario y documentos van como capas con `"papel": true`: llevan borde rasgado, sombra y un giro leve.
+- **HACER: mapas animados con `MapaVuelo`.** La cámara vuela de una parada a otra; en los viajes largos sube y vuelve a bajar. También dibuja rutas, países resaltados y arcos de contagio.
+- **HACER: pizarra de detective con `Pizarra` y `"hilo": "rojo"`.** Las líneas conectan a las personas del caso: fotos reales de Commons cuando existen y siluetas cuando no.
+- **HACER: usar imágenes reales y personas reales** (Commons u Openverse, PD, CC0 o CC BY) para los lugares, los documentos y las personas públicas del caso. Van como capas de papel o en la pizarra.
+- **EVITAR:**
+  - una imagen de Flow con personas adentro puesta en `Medio` o `FotoProfundidad`. `validar.py` lo rechaza: las imágenes de Flow van en `Escena25D`;
+  - pedirle a Flow la escena completa «con todo».
+
 - **Efectos de ElevenLabs:** boom, aire, pop, clic, error, golpe, subida… se generan una vez con ElevenLabs y quedan en caché (`EFECTOS` en `pipeline/elevenlabs.py`). Para volver a los sintetizados: `"efectos": "sintetizados"`.
