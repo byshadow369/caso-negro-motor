@@ -292,17 +292,6 @@
     "resaltar": 1,
     "recreacion": true
    },
-   "claves": [
-    {
-     "texto": "ILOVEYOU",
-     "en": "",
-     "rojo": [
-      "ILOVEYOU"
-     ],
-     "estilo": "titulo",
-     "tam": 130
-    }
-   ],
    "transicion": "derecha"
   },
   {
@@ -1158,16 +1147,6 @@
     "icono": "persona",
     "iconos": 20
    },
-   "claves": [
-    {
-     "texto": "TODOS",
-     "en": "todos",
-     "rojo": [
-      "TODOS"
-     ],
-     "estilo": "rojo"
-    }
-   ],
    "transicion": "derecha"
   },
   {
@@ -1772,8 +1751,7 @@
     "sufijo": " M",
     "etiqueta": "CORREOS EN VETERANOS",
     "icono": "ventana",
-    "iconos": 20,
-    "en": "siete"
+    "iconos": 20
    },
    "transicion": "derecha"
   },
@@ -2486,8 +2464,7 @@
     "numero": 20,
     "etiqueta": "MESES DE PRISIÓN · AUTOR DE MELISSA",
     "icono": "persona",
-    "iconos": 20,
-    "en": "veinte"
+    "iconos": 20
    },
    "transicion": "derecha"
   },
