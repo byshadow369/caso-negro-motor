@@ -6,12 +6,14 @@ import {Icono} from '../comun/Iconos';
 import {CL, rec} from '../comun/util';
 import {F} from '../marca';
 import type {BloqueProps, Episodio} from '../tipos';
+import {Laptop3D, Maqueta3D, Moneda3D} from './Objetos3DReales';
 
 /**
  * OBJETO3D: los objetos y escenarios 3D de la referencia, en CSS 3D (rápidos y nítidos en la nube).
  * params.modo:
  *  "sello"       un sello o emblema (img o icono) que cuelga y se balancea como péndulo; la cámara baja
  *                siguiendo una línea punteada (Kryptos: el sello de la CIA). texto? debajo.
+ *  ("moneda", "laptop" y "maqueta" son Three.js reales, con luz, sombras y reflejos: Objetos3DReales.tsx)
  *  "moneda"      moneda 3D que gira (icono "bitcoin" o img) con un anillo rojo punteado alrededor y,
  *                opcional, usuarios a los lados (lados: true) (Silk Road).
  *  "muro"        pared de fotos flotando (imgs) que la cámara recorre; vertical: true = como pantallas de
@@ -86,65 +88,6 @@ const Sello: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => {
 				<div style={{position: 'absolute', left: 0, right: 0, top: 900, textAlign: 'center', fontFamily: F.texto, fontWeight: 800, fontSize: 58, color: '#fff', textShadow: '0 0 14px rgba(255,255,255,0.45)', opacity: interpolate(f, [40, 55], [0, 1], CL)}}>
 					{prm.texto}
 				</div>
-			)}
-		</AbsoluteFill>
-	);
-};
-
-// -------------------------------------------------------------------------------------------- moneda
-const Moneda: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => {
-	const giro = f * 2.2;
-	const R = 210;
-	const capas = 14;
-	return (
-		<AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 40%'}}>
-			<div style={{position: 'absolute', left: 960, top: 520, transformStyle: 'preserve-3d', transform: 'rotateX(8deg)'}}>
-				{/* anillo rojo punteado (acostado) que gira alrededor */}
-				<div style={{position: 'absolute', left: -380, top: -380, width: 760, height: 760, transform: `rotateX(72deg) rotateZ(${f * 1.4}deg)`, borderRadius: '50%', border: `6px dashed ${ROJO}`, boxShadow: `0 0 18px ${ROJO}`}} />
-				<div style={{position: 'absolute', left: 0, top: 0, transformStyle: 'preserve-3d', transform: `rotateY(${giro}deg) translateY(${Math.sin(f / 25) * 10}px)`}}>
-					{Array.from({length: capas}, (_, i) => (
-						<div
-							key={i}
-							style={{
-								position: 'absolute',
-								left: -R,
-								top: -R,
-								width: R * 2,
-								height: R * 2,
-								borderRadius: '50%',
-								transform: `translateZ(${(i - capas / 2) * 2.4}px)${i === 0 ? ' rotateY(180deg)' : ''}`,
-								background: i === capas - 1 || i === 0 ? 'radial-gradient(circle at 35% 30%, #ffe38a, #e7a514 55%, #9a6406)' : '#8a5a06',
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								boxShadow: i === capas - 1 ? 'inset 0 0 0 14px rgba(255,236,170,0.55), inset 0 0 40px rgba(0,0,0,0.35)' : undefined,
-								// las dos caras se ocultan de espaldas (la de atrás está dada vuelta); el canto, siempre visible
-								backfaceVisibility: i === 0 || i === capas - 1 ? 'hidden' : 'visible',
-							}}
-						>
-							{(i === capas - 1 || i === 0) &&
-								(prm.img ? (
-									<div style={{width: R * 1.5, height: R * 1.5, borderRadius: '50%', overflow: 'hidden'}}>
-										<Foto ep={ep} img={prm.img} />
-									</div>
-								) : (
-									<div>
-										<Icono nombre={prm.icono ?? 'bitcoin'} tam={250} color="#fff6d6" grosor={1.8} brillo={false} />
-									</div>
-								))}
-						</div>
-					))}
-				</div>
-			</div>
-			{prm.lados && (
-				<>
-					<div style={{position: 'absolute', left: 200, top: 380}}>
-						<Icono nombre="usuario" tam={240} color="#fff" />
-					</div>
-					<div style={{position: 'absolute', right: 200, top: 380}}>
-						<Icono nombre="usuario" tam={240} color="#fff" />
-					</div>
-				</>
 			)}
 		</AbsoluteFill>
 	);
@@ -276,56 +219,6 @@ const Chapa: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => {
 	);
 };
 
-// ------------------------------------------------------------------------------------------- maqueta
-const Caja: React.FC<{x: number; z: number; w: number; d: number; h: number; k: number}> = ({x, z, w, d, h, k}) => {
-	const hh = h * k;
-	const cara = (st: React.CSSProperties, luz: number) => <div style={{position: 'absolute', background: `rgb(${luz},${luz},${luz + 3})`, outline: '1px solid rgba(0,0,0,0.08)', ...st}} />;
-	return (
-		<div style={{position: 'absolute', left: x, top: 0, transformStyle: 'preserve-3d', transform: `translateZ(${z}px)`}}>
-			{cara({left: -w / 2, top: -hh, width: w, height: hh, transform: `translateZ(${d / 2}px)`}, 236)}
-			{cara({left: -w / 2, top: -hh, width: w, height: hh, transform: `translateZ(${-d / 2}px) rotateY(180deg)`}, 200)}
-			{cara({left: -d / 2, top: -hh, width: d, height: hh, transform: `translateX(${w / 2}px) rotateY(90deg)`}, 214)}
-			{cara({left: -d / 2, top: -hh, width: d, height: hh, transform: `translateX(${-w / 2}px) rotateY(-90deg)`}, 190)}
-			{cara({left: -w / 2, top: -d / 2, width: w, height: d, transform: `translateY(${-hh}px) rotateX(90deg)`}, 250)}
-		</div>
-	);
-};
-
-const Maqueta: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f, dur}) => {
-	const bloques: {x?: number; z?: number; w?: number; d?: number; h?: number; texto?: string; enFrame?: number}[] = prm.bloques ?? [
-		{x: -260, z: 0, w: 380, d: 300, h: 260},
-		{x: 200, z: -40, w: 300, d: 360, h: 420},
-	];
-	const orb = interpolate(f, [0, dur], [-22, -8], CL);
-	return (
-		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #fbfbfc 0%, #d9dade 70%, #b9bbc0 100%)', perspective: 1700, perspectiveOrigin: '50% 30%'}}>
-			<div style={{position: 'absolute', left: 960, top: 790, transformStyle: 'preserve-3d', transform: `rotateX(-24deg) rotateY(${orb}deg) scale(0.9)`}}>
-				{/* piso de azulejos blancos */}
-				<div style={{position: 'absolute', left: -1400, top: -1400, width: 2800, height: 2800, transform: 'rotateX(90deg)', background: 'linear-gradient(90deg, rgba(0,0,0,0.07) 2px, transparent 2px) 0 0 / 90px 90px, linear-gradient(rgba(0,0,0,0.07) 2px, transparent 2px) 0 0 / 90px 90px, radial-gradient(circle, #f4f4f6 0%, #d7d8dc 70%)'}} />
-				{bloques.map((b, i) => {
-					const a = b.enFrame ?? i * 8;
-					const k = interpolate(f, [a, a + 22], [0.02, 1], {...CL, easing: frena});
-					return <Caja key={i} x={b.x ?? 0} z={b.z ?? 0} w={b.w ?? 300} d={b.d ?? 300} h={b.h ?? 300} k={k} />;
-				})}
-				{bloques.map((b, i) => {
-					if (!b.texto) return null;
-					const a = (b.enFrame ?? i * 8) + 20;
-					const k = interpolate(f, [a, a + 14], [0, 1], {...CL, easing: frena});
-					const alto = (b.h ?? 300) + 110 + (i % 2) * 55; // la etiqueta no se sale por arriba
-					return (
-						<div key={`e${i}`} style={{position: 'absolute', left: b.x ?? 0, top: 0, transformStyle: 'preserve-3d', transform: `translateZ(${b.z ?? 0}px) rotateY(${-orb}deg)`, opacity: k}}>
-							<div style={{position: 'absolute', left: -2, top: -alto, width: 4, height: (alto - (b.h ?? 300)) * k, background: ROJO, boxShadow: `0 0 10px ${ROJO}`}} />
-							<div style={{position: 'absolute', left: 0, top: -alto - 30, transform: 'translateX(-50%)', background: '#0b0b0c', color: '#fff', fontFamily: F.texto, fontWeight: 800, fontSize: 30, letterSpacing: 2, padding: '10px 18px', whiteSpace: 'nowrap', textTransform: 'uppercase'}}>
-								{b.texto}
-							</div>
-						</div>
-					);
-				})}
-			</div>
-		</AbsoluteFill>
-	);
-};
-
 // --------------------------------------------------------------------------------------- reproductor
 const Reproductor: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => {
 	const comentarios: string[] = prm.comentarios ?? ['4c 6f 6f 6b 20 63 6c 6f 73 65 72', '0x7F 0x45 0x4C 0x46', '5a 65 72 6f 20 69 73 20 6e 6f 74'];
@@ -352,38 +245,6 @@ const Reproductor: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}
 						</div>
 					);
 				})}
-			</div>
-		</AbsoluteFill>
-	);
-};
-
-// -------------------------------------------------------------------------------------------- laptop
-const Laptop: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => {
-	const rojo: {enFrame?: number} | undefined = prm.rojo;
-	const kr = rojo ? interpolate(f, [rojo.enFrame ?? 40, (rojo.enFrame ?? 40) + 10], [0, 1], CL) : 0;
-	const W = 760;
-	const D = 500;
-	const tapa = 470;
-	return (
-		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, #ffffff 0%, #e3e4e8 60%, #c6c8cd 100%)', perspective: 1700, perspectiveOrigin: '50% 30%'}}>
-			<div style={{position: 'absolute', left: 960, top: 720, transformStyle: 'preserve-3d', transform: `rotateX(-18deg) rotateY(${-24 + Math.sin(f / 80) * 5}deg)`}}>
-				{/* sombra */}
-				<div style={{position: 'absolute', left: -W * 0.7, top: -D * 0.7, width: W * 1.4, height: D * 1.4, transform: 'rotateX(90deg) translateZ(-2px)', background: 'radial-gradient(ellipse, rgba(0,0,0,0.35), rgba(0,0,0,0) 65%)'}} />
-				{/* base */}
-				<div style={{position: 'absolute', left: -W / 2, top: -D / 2, width: W, height: D, transform: 'rotateX(90deg)', background: 'linear-gradient(160deg,#d8dade,#9fa3aa)', borderRadius: 18, boxShadow: 'inset 0 0 0 3px rgba(0,0,0,0.1)'}}>
-					<div style={{position: 'absolute', left: 40, top: 40, right: 40, height: D * 0.5, background: 'repeating-linear-gradient(90deg,#2b2d31 0 44px,#9fa3aa 44px 50px)', borderRadius: 8, opacity: 0.85}} />
-				</div>
-				{/* tapa con la pantalla */}
-				<div style={{position: 'absolute', left: -W / 2, top: -tapa, width: W, height: tapa, transformOrigin: '50% 100%', transform: `translateZ(${-D / 2}px) rotateX(-12deg)`, background: '#1c1d20', borderRadius: 18, padding: 22, boxSizing: 'border-box'}}>
-					<div style={{position: 'relative', width: '100%', height: '100%', overflow: 'hidden', borderRadius: 6, background: '#0d5fb5'}}>
-						<Foto ep={ep} img={prm.img} />
-						<AbsoluteFill style={{background: '#b30000', opacity: kr, alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16}}>
-							<Icono nombre="candado" tam={170} color="#fff" />
-							{prm.texto && <div style={{fontFamily: F.texto, fontWeight: 800, fontSize: 34, color: '#fff', textAlign: 'center', padding: '0 30px'}}>{prm.texto}</div>}
-						</AbsoluteFill>
-						<AbsoluteFill style={{background: 'linear-gradient(125deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 40%)'}} />
-					</div>
-				</div>
 			</div>
 		</AbsoluteFill>
 	);
@@ -465,13 +326,13 @@ export const Objeto3D: React.FC<BloqueProps> = ({p, ep}) => {
 	const claro = modo === 'maqueta' || modo === 'laptop';
 	const cuerpo =
 		modo === 'sello' ? <Sello prm={prm} ep={ep} f={f} />
-		: modo === 'moneda' ? <Moneda prm={prm} ep={ep} f={f} />
+		: modo === 'moneda' ? <Moneda3D prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'muro' ? <Muro prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'boveda' ? <Boveda prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'chapa' ? <Chapa prm={prm} ep={ep} f={f} />
-		: modo === 'maqueta' ? <Maqueta prm={prm} f={f} dur={dur} />
+		: modo === 'maqueta' ? <Maqueta3D prm={prm} f={f} dur={dur} />
 		: modo === 'reproductor' ? <Reproductor prm={prm} ep={ep} f={f} />
-		: modo === 'laptop' ? <Laptop prm={prm} ep={ep} f={f} />
+		: modo === 'laptop' ? <Laptop3D prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'reloj' ? <Reloj prm={prm} f={f} />
 		: <Calendario prm={prm} f={f} dur={dur} />;
 	return (
