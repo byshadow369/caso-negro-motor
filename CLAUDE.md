@@ -30,7 +30,7 @@
   - **solo 2D y 2.5D** (10-dic-2026): sin objetos modelados en 3D (`RETIRADOS` en `pipeline/comun.py`, y la moneda, la laptop, la maqueta y la bóveda de `Objeto3D`). El efecto 3D sobre algo plano sí vale: tarjetas que se inclinan, recortes con paralaje, texto 2.5D;
   - cada episodio estrena sus animaciones 2D y 2.5D (cada bloque, o modo de `Iconos`/`Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. Los bloques BASE (`Escena25D`, `Medio`, `Recorte`…) no cuentan.
 - **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
-  - 25 transiciones, sin prohibidas;
+  - 33 transiciones, sin prohibidas (las del re-análisis cuadro a cuadro del 10-dic-2026, como `luz`, `tapa`, `lente`, `pared` y `cruza`, están en ESTILO.md §11.10);
   - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);
   - marcas sobre la imagen;
   - siluetas y texto 2.5D en Escena25D;
@@ -38,4 +38,4 @@
   - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D` (objetos planos con efecto 3D);
   - sonidos de tramo y de revelación.
 
-  Úsalo para que el video se parezca a la referencia. La prueba es `EP902_catalogo`.
+  Úsalo para que el video se parezca a la referencia. Las pruebas son `EP902_catalogo` y `EP903_reanalisis`.
