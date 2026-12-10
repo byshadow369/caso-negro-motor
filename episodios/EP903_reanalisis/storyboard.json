@@ -447,7 +447,7 @@
       "bloque": "Medio",
       "texto": "Sesenta y cuatro, ciento veintiocho, doscientos cincuenta y seis. Y encima, otra página.",
       "duracion": 5,
-      "transicion": "corte",
+      "transicion": "cruza",
       "params": {
         "img": "mesa",
         "marcas": [
@@ -490,6 +490,28 @@
             "w": 980,
             "h": 560,
             "en": "otra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c14",
+      "bloque": "FotoProfundidad",
+      "texto": "Lo encontraron el cuatro de enero. Tres días después.",
+      "duracion": 4,
+      "transicion": "corte",
+      "params": {
+        "img": "espalda",
+        "marcas": [
+          {
+            "tipo": "lapso",
+            "fechas": [
+              "2 DE ENERO",
+              "4 DE ENERO"
+            ],
+            "texto": "Tres días después",
+            "y": 120,
+            "en": "encontraron"
           }
         ]
       }

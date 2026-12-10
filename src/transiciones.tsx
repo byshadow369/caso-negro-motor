@@ -243,6 +243,23 @@ const Tapa: React.FC<Props> = ({children, presentationDirection, presentationPro
 	);
 };
 
+/** CRUZA (16 cuadros; Habitación 1046, 21,2-22 s): la cámara atraviesa la escena. La vieja crece
+ *  (×2,4) y se va a la derecha con un borde de colores (rojo/cian); por la izquierda aparece la nueva,
+ *  oscura, que se asienta desde un poco más grande. */
+const Cruza: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.in(Easing.cubic)});
+		const x = k * 1500;
+		return (
+			<AbsoluteFill style={{transform: `translateX(${x}px) scale(${1 + k * 1.4})`, transformOrigin: '30% 50%', filter: k > 0.02 ? `blur(${k * 6}px)` : undefined, boxShadow: '-14px 0 0 rgba(255,40,40,0.55), -26px 0 0 rgba(40,220,255,0.45)'}}>
+				{children}
+			</AbsoluteFill>
+		);
+	}
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
+	return <AbsoluteFill style={{transform: `scale(${1.12 - 0.12 * k})`, filter: `brightness(${0.6 + 0.4 * k})`}}>{children}</AbsoluteFill>;
+};
+
 /** PERSIANA (18 cuadros; Kryptos 7,5-8,5 s): la imagen nueva baja desde arriba como una persiana de garaje,
  *  con listones que se ven mientras baja y frena con un golpe seco. */
 const Persiana: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
@@ -707,6 +724,7 @@ const TABLA: Record<string, React.FC<Props>> = {
 	persiana: Persiana,
 	lente: Lente,
 	pared: Pared,
+	cruza: Cruza,
 	desenfoque: DesenfoqueT,
 	adentro: Adentro,
 	negro: Negro,

@@ -274,7 +274,7 @@ def _nuevas_por_episodio(sb: dict, planos: list) -> list:
 # Catálogo de la misión 20 (ESTILO.md §11): estilos de texto, marcas, efectos de plano e íconos
 ESTILOS_TEXTO = {"frase", "titulo", "rojo", "glitch", "caja", "descifra", "teclea", "fecha", "pila", "pegatina",
                  "resaltador", "lugar", "cita", "traduce", "marcador", "caligrafia", "rasgado"}
-TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco", "resalta", "cinta"}
+TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco", "resalta", "cinta", "lapso"}
 APARECE_ENCIMA = {"linea", "sube", "gira", "persiana", "rueda", "vuela", "cae", "funde", "brota", "sello", "aterriza"}
 MARCOS_ENCIMA = {"mano", "blanco", "redondo", "perfil", "vidrio", "ninguno"}
 COLORES_PLANO = {"rojo", "verde", "sepia", "bn", "frio", "calido", "vhs"}

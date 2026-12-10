@@ -150,7 +150,7 @@ Pedido del dueño (9-dic-2026): **que el motor tenga todo lo que usa la referenc
 | `latigo` | 10 | paneo rapidísimo con mucho desenfoque | «mientras tanto, en otro lado…» | látigo |
 | `humo` | 20 | una nube de humo llena la pantalla y deja la escena nueva | transición «de material»: fuego, niebla, misterio | soplo largo |
 | `luz` | 14 | quemado de película cálido: bandas ámbar que cruzan y un resto de luz en el borde (§11.10) | **cambio de sección** (Kryptos, Satoshi, Jonathan James, Pirate Bay, Marcus) | aire |
-| `quemado` · `gira` · `tapa` · `persiana` · `lente` · `pared` | 8-24 | ver §11.10 | | |
+| `quemado` · `gira` · `tapa` · `persiana` · `lente` · `pared` · `cruza` | 8-24 | ver §11.10 | | |
 | `tinta` | 18 | una mancha de tinta con gotas crece y revela la nueva | pasar a una ilustración o a un recuerdo | «shhh» húmedo |
 | `tunel` | 16 | la cámara cruza anillos rojos | entrar al «mundo oscuro» (red, virus, internet profundo) | zumbido + boom |
 | `destello` | 6 | se sobreexpone a blanco y la nueva entra quemada | **un solo golpe** fuerte (la foto, el disparo, el flash) | golpe |
@@ -280,6 +280,7 @@ El dueño pidió copiar **todas** las transiciones, efectos y animaciones de los
 | `persiana` | 18 | la nueva baja como una persiana de garaje, con listones | Kryptos |
 | `lente` | 14 | un círculo chico aparece a un costado, viaja al centro y crece hasta llenar la pantalla (lupa) | Pirate Bay, Marcus, Chernóbil |
 | `pared` | 24 | la cámara pasa por detrás de una pared de piedra en primer plano que cambia la escena | Mustafa |
+| `cruza` | 16 | la cámara atraviesa: la escena vieja crece y se va a la derecha con borde rojo y cian; la nueva aparece oscura por la izquierda | Habitación 1046 |
 
 **Fotos, capturas e íconos que aparecen ENCIMA** (`params.encima`, en cualquier bloque; lo de atrás sigue):
 `[{"img" | "icono", "x", "y", "w", "h", "aparece", "marco", "giro", "pie", "dato", "silueta", "recorre", "desplaza", "atras", "en"}]`
@@ -306,6 +307,7 @@ El dueño pidió copiar **todas** las transiciones, efectos y animaciones de los
 - `resalta` `{x, y, w, h, color}`: el resaltador que pasa sobre la frase de la imagen. Rojo en Satoshi (Wikipedia, el titular) y amarillo en las cartas.
 - `cinta` `{texto?, dura?}`: dos cintas de «escena del crimen» cruzadas en primer plano y la escena desenfocada; a los `dura` segundos hacen rack focus y se van (Ricky McCormick).
 - `etiqueta` con `"color": "linea"` y `tx, ty`: línea blanca recta que sale del borde y un número blanco que entra desenfocado, sin caja («64», «128», «256» al lado de los posts de A858).
+- `lapso` `{fechas, texto, y?, x1?, x2?}`: la regla de tiempo de Habitación 1046. Una línea blanca cruza, crece la etiqueta roja («TRES DÍAS DESPUÉS»), salen dos topes y las fechas encima. Va bien antes de `cruza`.
 - `flecha` con `curva` (la flecha roja curva de BonziBuddy).
 - `contorno` con `"cerrado": false, "solido": true`: ruta gruesa que brilla (el río de Chernóbil, la ruta del ejército en Pirámides).
 

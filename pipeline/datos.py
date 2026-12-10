@@ -264,7 +264,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             fm = inicio + m_.get("enFrame", 0)
             son = {"recuadro": ("tic", 0.28), "circulo": ("rotulador", 0.22), "etiqueta": ("tic", 0.25), "flecha": ("aire", 0.18),
                    "mide": ("tic", 0.22), "hilo": ("chincheta", 0.3), "contador": ("datos", 0.15), "contorno": ("aire", 0.14),
-                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16), "resalta": ("rotulador", 0.2), "cinta": ("aire", 0.2)}.get(m_.get("tipo"))
+                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16), "resalta": ("rotulador", 0.2), "cinta": ("aire", 0.2), "lapso": ("whoosh", 0.18)}.get(m_.get("tipo"))
             if son:
                 S(son[0], fm, son[1])
         for e_ in prm.get("encima", []):
@@ -552,7 +552,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
                          "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
                          "luz": [("aire", 0.2, 8)], "quemado": [("flash", 0.22, 3)], "gira": [("whoosh", 0.25, 4)],
-                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "pared": [("whoosh", 0.3, 12)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
+                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "pared": [("whoosh", 0.3, 12)], "cruza": [("whoosh", 0.3, 4)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
                          # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
                          "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
                          "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],

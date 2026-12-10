@@ -23,6 +23,9 @@ import {CL} from './util';
  *  cinta     {texto?, dura?}               dos cintas de «escena del crimen» cruzadas EN PRIMER PLANO, con la escena
  *                                         desenfocada atrás; a los "dura" segundos (1,3) las cintas se desenfocan y
  *                                         se van y la escena queda nítida: un rack focus (Ricky McCormick 31,6 s).
+ *  lapso     {y?, fechas, texto, x1?, x2?} regla de tiempo (Habitación 1046, 19,8 s): una línea blanca cruza la
+ *                                         pantalla, la etiqueta roja («TRES DÍAS DESPUÉS») crece, salen dos topes y las
+ *                                         dos fechas encima («2 DE ENERO», «4 DE ENERO»).
  *  resalta   {x, y, w, h, color?, mezcla?} resaltador que pasa de izquierda a derecha sobre una frase de la
  *                                         imagen: "rojo" (Satoshi: la frase clave de Wikipedia o del titular),
  *                                         "amarillo" (cartas del Zodiaco) o "azul". En fondo oscuro el rojo queda
@@ -64,6 +67,7 @@ export type Marca = {
 	dura?: number;
 	curva?: number;
 	solido?: boolean;
+	fechas?: string[];
 };
 
 /** De coordenadas de la marca (desde el centro, en su capa z) a px de pantalla. */
@@ -351,6 +355,35 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 						opacity: 0.92,
 					}}
 				/>
+			);
+		}
+		case 'lapso': {
+			const y = 540 + (m.y ?? 60);
+			const xa = 960 + (m.x1 ?? -330);
+			const xb = 960 + (m.x2 ?? 330);
+			const kl = interpolate(d, [0, 12], [0, 1], {...CL, easing: frena});
+			const ke = interpolate(d, [2, 12], [0, 1], {...CL, easing: frena});
+			const kt = interpolate(d, [12, 18], [0, 1], {...CL, easing: frena});
+			const kf = interpolate(d, [16, 26], [0, 1], {...CL, easing: frena});
+			const [fa, fb] = m.fechas ?? ['', ''];
+			const fecha = (x: number, t: string) => (
+				<div style={{position: 'absolute', left: x, top: y - 70, transform: `translate(-50%, -100%) translateY(${(1 - kf) * 14}px)`, opacity: kf, filter: kf < 0.98 ? `blur(${(1 - kf) * 6}px)` : undefined, color: '#fff', fontFamily: F.redonda, fontWeight: 700, fontSize: m.tam ?? 40, whiteSpace: 'nowrap', textShadow: '0 2px 10px rgba(0,0,0,0.55)'}}>
+					{t}
+				</div>
+			);
+			return (
+				<>
+					<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.6))'}}>
+						<line x1={60} y1={y} x2={60 + 1800 * kl} y2={y} stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+						<line x1={xa} y1={y} x2={xa} y2={y - 58 * kt} stroke="#fff" strokeWidth={4} />
+						<line x1={xb} y1={y} x2={xb} y2={y - 58 * kt} stroke="#fff" strokeWidth={4} />
+					</svg>
+					<div style={{position: 'absolute', left: xa + 12, top: y - 52, clipPath: `inset(0 ${(1 - ke) * 100}% 0 0)`, background: '#e01818', color: '#fff', fontFamily: F.redonda, fontWeight: 700, fontSize: 26, padding: '6px 14px', whiteSpace: 'nowrap', textTransform: 'uppercase'}}>
+						{m.texto}
+					</div>
+					{fa && fecha(xa, fa)}
+					{fb && fecha(xb, fb)}
+				</>
 			);
 		}
 		case 'cinta': {
