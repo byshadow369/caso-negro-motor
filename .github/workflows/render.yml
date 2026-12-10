@@ -14,7 +14,7 @@ on:
         type: choice
         options: [final, borrador, fotos]
       fotogramas:
-        description: "Solo para 'fotos': cuadros separados por comas (vacío = uno en medio de cada plano)"
+        description: "Solo para 'fotos': cuadros separados por comas: 1234, c03 (medio del plano), c03+12, c03-6 (vacío = uno en medio de cada plano)"
         required: false
         default: ""
 
@@ -118,13 +118,14 @@ jobs:
 
       - name: Cuadros sueltos para revisar
         if: inputs.calidad == 'fotos'
+        env:
+          PEDIDOS: ${{ inputs.fotogramas }}
         run: |
           mkdir -p out/fotos
           npx remotion bundle src/index.ts --out-dir build
-          FR="${{ inputs.fotogramas }}"
-          if [ -z "$FR" ]; then
-            FR=$(python -c "import json;e=json.load(open('src/datos/episodio.json'));print(','.join(str(p['inicio']+p['duracion']//2) for p in e['planos']))")
-          fi
+          # cuadros absolutos (1234) o por plano: c03 = el medio, c03+12 = desde que empieza, c03-6 = antes de que termine
+          FR=$(python pipeline/cuadros.py "$PEDIDOS")
+          cp src/datos/episodio.json out/fotos/episodio.json
           # un solo navegador para todos los cuadros (antes se abría uno por cuadro: ~2,6 s cada uno)
           node pipeline/fotos.mjs build out/fotos "$FR"
           python pipeline/enigma.py fotos out/fotos out/hoja_fotos.jpg

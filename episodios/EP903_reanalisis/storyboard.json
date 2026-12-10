@@ -1,0 +1,328 @@
+{
+  "id": "EP903_reanalisis",
+  "prueba": true,
+  "caso": "Prueba del re-análisis cuadro a cuadro",
+  "expediente": "903",
+  "formato": {
+    "ancho": 1920,
+    "alto": 1080,
+    "fps": 30
+  },
+  "voz": {
+    "motor": "gemini",
+    "gemini": "Iapetus"
+  },
+  "musica": {
+    "pista": [
+      "Investigations"
+    ]
+  },
+  "efectos": "earshot",
+  "subtitulos": false,
+  "paleta": {
+    "tinte": "#1d3a48",
+    "fuerza": 0.18,
+    "vineta": 0.3
+  },
+  "fuentes": [
+    "https://commons.wikimedia.org/",
+    "https://es.wikipedia.org/wiki/Pent%C3%A1gono_(edificio)"
+  ],
+  "recursos": {
+    "calle": {
+      "commons": "Jeepneys in Metro Manila 04.jpg",
+      "profundidad": true
+    },
+    "espalda": {
+      "commons": "2015 FDA Science Writers Symposium - 1164 (21545084306).jpg",
+      "caja": [
+        0.0,
+        0.2,
+        0.35,
+        0.86
+      ],
+      "borrar": [
+        [
+          0.207,
+          0.2,
+          0.35,
+          0.428
+        ],
+        [
+          0.214,
+          0.428,
+          0.35,
+          0.446
+        ]
+      ],
+      "recorte": true
+    },
+    "mesa": {
+      "commons": "Lap desk of Captain Benjamin Briggs from the Mary Celeste (PEM M6557) 01.jpg",
+      "profundidad": true
+    },
+    "westminster": {
+      "commons": "Palace of Westminster London 2023 01.jpg"
+    },
+    "pentagono": {
+      "commons": "Aerial photograph of the Pentagon.jpg"
+    },
+    "briggs": {
+      "commons": "Benjamin Briggs captain of Mary Celeste.jpg"
+    }
+  },
+  "sonidos": {},
+  "planos": [
+    {
+      "id": "c01",
+      "bloque": "Medio",
+      "texto": "Sobre el mapa se abre un marco blanco, hecho a mano.",
+      "duracion": 5,
+      "transicion": "luz",
+      "params": {
+        "img": "pentagono",
+        "tarjeta": false,
+        "encima": [
+          {
+            "img": "westminster",
+            "aparece": "linea",
+            "w": 960,
+            "h": 540,
+            "y": -20,
+            "en": "marco"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c02",
+      "bloque": "FotoProfundidad",
+      "texto": "Es el mayor enigma de la Agencia.",
+      "duracion": 4,
+      "transicion": "gira",
+      "params": {
+        "img": "calle"
+      },
+      "claves": [
+        {
+          "texto": "mayor enigma / de la Agencia",
+          "en": "mayor",
+          "estilo": "marcador",
+          "barras": [
+            "",
+            "azul"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "bloque": "Medio",
+      "texto": "Encima sube el documento y tapa lo de atrás.",
+      "duracion": 5,
+      "transicion": "tapa",
+      "params": {
+        "img": "westminster",
+        "tarjeta": false,
+        "encima": [
+          {
+            "img": "mesa",
+            "aparece": "sube",
+            "atras": "desenfoca",
+            "w": 1000,
+            "h": 620,
+            "giro": -2,
+            "en": "documento"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c04",
+      "bloque": "Medio",
+      "texto": "Una persiana baja sobre el capitán, y el resaltador marca la frase.",
+      "duracion": 5,
+      "transicion": "quemado",
+      "params": {
+        "img": "mesa",
+        "tarjeta": false,
+        "encima": [
+          {
+            "img": "briggs",
+            "aparece": "persiana",
+            "w": 620,
+            "h": 760,
+            "x": 420,
+            "en": "persiana"
+          }
+        ],
+        "marcas": [
+          {
+            "tipo": "resalta",
+            "x": -380,
+            "y": -60,
+            "w": 520,
+            "h": 60,
+            "color": "rojo",
+            "en": "resaltador"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c05",
+      "bloque": "FotoProfundidad",
+      "texto": "Es viernes, doce de mayo de dos mil diecisiete.",
+      "duracion": 5,
+      "transicion": "lente",
+      "params": {
+        "img": "calle",
+        "cine": true
+      },
+      "claves": [
+        {
+          "texto": "Es viernes.",
+          "en": "Es",
+          "estilo": "caligrafia",
+          "pos": "arriba"
+        },
+        {
+          "texto": "12 DE MAYO DE 2017",
+          "en": "doce",
+          "estilo": "marcador",
+          "barras": [
+            "amarilla"
+          ],
+          "fuente": "serif",
+          "tam": 72
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "bloque": "Medio",
+      "texto": "La moneda entra rodando y las fotos llegan volando.",
+      "duracion": 5,
+      "transicion": "persiana",
+      "params": {
+        "img": "pentagono",
+        "tarjeta": false,
+        "encima": [
+          {
+            "img": "briggs",
+            "aparece": "rueda",
+            "w": 380,
+            "h": 380,
+            "x": -420,
+            "en": "moneda"
+          },
+          {
+            "img": "westminster",
+            "aparece": "vuela",
+            "marco": "redondo",
+            "w": 220,
+            "h": 220,
+            "x": 250,
+            "y": -200,
+            "en": "fotos"
+          },
+          {
+            "img": "mesa",
+            "aparece": "vuela",
+            "marco": "redondo",
+            "w": 220,
+            "h": 220,
+            "x": 500,
+            "y": -200,
+            "en": "llegan"
+          },
+          {
+            "img": "calle",
+            "aparece": "vuela",
+            "marco": "redondo",
+            "w": 220,
+            "h": 220,
+            "x": 750,
+            "y": -200,
+            "en": "volando"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c07",
+      "bloque": "Medio",
+      "texto": "Cinta policial en primer plano, y una mano roja como un sello.",
+      "duracion": 5,
+      "transicion": "corte",
+      "params": {
+        "img": "calle",
+        "tarjeta": false,
+        "marcas": [
+          {
+            "tipo": "cinta",
+            "en": "Cinta",
+            "dura": 1.6
+          }
+        ],
+        "encima": [
+          {
+            "img": "espalda",
+            "aparece": "brota",
+            "silueta": "blanca",
+            "w": 420,
+            "h": 760,
+            "x": -500,
+            "y": 120,
+            "recorre": 160,
+            "en": "primer"
+          },
+          {
+            "icono": "alerta",
+            "color": "rojo",
+            "aparece": "sello",
+            "w": 300,
+            "h": 300,
+            "x": 380,
+            "y": 60,
+            "en": "sello"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c08",
+      "bloque": "FotoProfundidad",
+      "texto": "Inaugurada en mil novecientos noventa, con un perfil anónimo.",
+      "duracion": 5,
+      "transicion": "corte",
+      "params": {
+        "img": "westminster",
+        "encima": [
+          {
+            "img": "briggs",
+            "aparece": "cae",
+            "marco": "perfil",
+            "w": 640,
+            "h": 260,
+            "x": 400,
+            "y": 230,
+            "en": "perfil"
+          }
+        ]
+      },
+      "claves": [
+        {
+          "texto": "Inaugurada en 1990",
+          "en": "Inaugurada",
+          "estilo": "marcador",
+          "barras": [
+            "amarilla"
+          ],
+          "entra": "derecha",
+          "pos": "izquierda"
+        }
+      ]
+    }
+  ]
+}

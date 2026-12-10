@@ -21,6 +21,15 @@ import {CL, iv} from './util';
  *  cita       cita de una carta en serif cursiva fina, palabra por palabra, sobre un velo oscuro
  *  traduce    el texto original ("de") se va convirtiendo en la traducción letra por letra mientras
  *             la voz lo lee (Cicada)
+ *  marcador   (re-análisis 10-dic-2026, Kryptos y Marcus Hutchins) líneas separadas con « / »: cada palabra
+ *             sube con desenfoque cuando la voz la dice; las líneas sin barra van en amarillo con brillo
+ *             ("color": "blanco" para blanco) y las que tienen barra ("barras": ["", "azul"], una por línea:
+ *             "amarilla" | "azul" | "roja") llevan un RESALTADOR que crece detrás, de izquierda a derecha.
+ *             "fuente": "serif" = letra serif negra sobre la tira amarilla (la fecha de Marcus).
+ *             "entra": "derecha" = todo entra de la derecha, grande y con desenfoque de movimiento, y se
+ *             achica en su lugar («Inaugurada en 1990»).
+ *  caligrafia frase corta en caligrafía elegante y enorme que aparece con desenfoque y se asienta
+ *             («Es viernes.», sobre el cielo).
  */
 
 type P = {c: Clave};
@@ -336,6 +345,103 @@ export const Traduce: React.FC<P> = ({c}) => {
 	);
 };
 
+// ---------------------------------------------------------------------------------------------------
+type Linea = {ws: {t: string; f: number}[]};
+const lineasDe = (c: Clave): Linea[] => {
+	const ws = (c.palabras ?? c.texto.split(/\s+/).map((t, k) => ({t, f: c.frame + k * 5}))).map((w) => ({t: w.t, f: w.f - c.frame}));
+	const out: Linea[] = [{ws: []}];
+	for (const w of ws) {
+		if (w.t === '/') out.push({ws: []});
+		else out[out.length - 1].ws.push(w);
+	}
+	return out.filter((l) => l.ws.length);
+};
+const BARRA: Record<string, string> = {amarilla: '#ffd21f', azul: '#2f6bff', roja: '#e3161d'};
+
+export const Marcador: React.FC<P> = ({c}) => {
+	const {f, estilo} = useSalida(c);
+	const lineas = lineasDe(c);
+	const tam = c.tam ?? 64;
+	const barras = c.barras ?? [];
+	const serif = c.fuente === 'serif';
+	const entra = c.entra === 'derecha' ? interpolate(f, [0, 14], [0, 1], {...CL, easing: frena}) : 1;
+	const brilloAmarillo = '0 0 12px rgba(255,214,40,0.85), 0 0 30px rgba(255,190,0,0.5), 0 3px 4px rgba(0,0,0,0.6)';
+	return (
+		<AbsoluteFill style={{...POS[c.pos ?? 'centro'], ...estilo}}>
+			<div
+				style={{
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: c.pos === 'izquierda' || c.pos === 'abajoizq' || c.pos === 'arribaizq' ? 'flex-start' : 'center',
+					gap: tam * 0.12,
+					transform: entra < 1 ? `translateX(${(1 - entra) * 900}px) scale(${1.5 - 0.5 * entra})` : undefined,
+					filter: entra < 0.97 ? `blur(${(1 - entra) * 10}px)` : undefined,
+				}}
+			>
+				{lineas.map((l, j) => {
+					const barra = BARRA[barras[j] ?? ''];
+					const f0 = l.ws[0].f;
+					const pasa = interpolate(f - f0, [0, 10], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+					const colTxt = barra ? (barras[j] === 'amarilla' ? '#141414' : '#fff') : c.color === 'blanco' ? '#fff' : c.color === 'rojo' ? ROJO : '#ffd21f';
+					const sombra = barra ? (barras[j] === 'amarilla' ? 'none' : '0 1px 2px rgba(0,0,0,0.5)') : c.color === 'blanco' ? brilloBlanco : c.color === 'rojo' ? brilloRojo : brilloAmarillo;
+					if (f < f0) return null;
+					return (
+						<div
+							key={j}
+							style={{
+								whiteSpace: 'nowrap',
+								padding: barra ? `${tam * 0.04}px ${tam * 0.22}px` : 0,
+								backgroundImage: barra ? `linear-gradient(${barra}, ${barra})` : undefined,
+								backgroundRepeat: 'no-repeat',
+								backgroundSize: `${pasa * 100}% 100%`,
+								boxShadow: barra && pasa > 0.98 ? `0 0 18px ${barra}88` : undefined,
+								fontFamily: serif ? F.serif : F.redonda,
+								fontWeight: serif ? 700 : 700,
+								fontSize: tam,
+								lineHeight: 1.1,
+								letterSpacing: serif ? 1 : 0,
+								textTransform: serif ? 'uppercase' : undefined,
+							}}
+						>
+							{l.ws.map((w, k) => {
+								const e = interpolate(f - w.f, [0, 8], [0, 1], {...CL, easing: frena});
+								return (
+									<span key={k} style={{display: 'inline-block', marginRight: '0.26em', color: colTxt, textShadow: sombra, opacity: e, filter: e < 0.99 ? `blur(${(1 - e) * 8}px)` : undefined, transform: `translateY(${(1 - e) * 18}px)`}}>
+										{w.t}
+									</span>
+								);
+							})}
+						</div>
+					);
+				})}
+			</div>
+		</AbsoluteFill>
+	);
+};
+
+export const Caligrafia: React.FC<P> = ({c}) => {
+	const {f, estilo} = useSalida(c);
+	const e = interpolate(f, [0, 16], [0, 1], {...CL, easing: frena});
+	return (
+		<AbsoluteFill style={{...POS[c.pos ?? 'arriba'], ...estilo}}>
+			<div
+				style={{
+					fontFamily: F.caligrafia,
+					fontSize: c.tam ?? 170,
+					color: c.color === 'rojo' ? ROJO : '#fff',
+					textShadow: c.color === 'rojo' ? brilloRojo : '0 0 14px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.35)',
+					whiteSpace: 'nowrap',
+					opacity: e,
+					filter: e < 0.99 ? `blur(${(1 - e) * 12}px)` : undefined,
+					transform: `scale(${1.18 - 0.18 * e}) translateY(${(1 - e) * -20}px)`,
+				}}
+			>
+				{c.texto}
+			</div>
+		</AbsoluteFill>
+	);
+};
+
 export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	descifra: Descifra,
 	teclea: Teclea,
@@ -346,4 +452,6 @@ export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	lugar: Lugar,
 	cita: Cita,
 	traduce: Traduce,
+	marcador: Marcador,
+	caligrafia: Caligrafia,
 };

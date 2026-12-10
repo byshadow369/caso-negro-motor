@@ -18,6 +18,10 @@ export type Clave = {
 	velocidad?: number;
 	/** la última palabra entra gris y se aclara (estilo frase) */
 	ultimaGris?: boolean;
+	/** estilo marcador: resaltador detrás de cada línea ("amarilla" | "azul" | "roja" | "") */
+	barras?: string[];
+	/** estilo marcador: "derecha" = entra desde la derecha con desenfoque de movimiento */
+	entra?: string;
 };
 
 export type PlanoData = {

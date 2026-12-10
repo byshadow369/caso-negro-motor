@@ -122,13 +122,22 @@ export const EfectosPlano: React.FC<{params: Record<string, unknown>; children: 
 		const cada = Math.max(10, parp.cada ?? 10); // nunca más de 3 por segundo
 		if (f >= a && f < b) brillo = (f - a) % cada < 2 ? 0.55 + random(`p${f}`) * 0.3 : 0;
 	}
-	if (!modo && !ab && !cong && !parp) return <>{children}</>;
+	// "cine": true = franjas negras de cine (2,39:1) sobre el material de época (Pirámides 4 s)
+	const cine = params.cine === true;
+	const franja = cine ? 138 : 0;
+	if (!modo && !ab && !cong && !parp && !cine) return <>{children}</>;
 	return (
 		<AbsoluteFill>
 			{ab > 0 && <Aberracion id={id} px={ab} />}
 			<AbsoluteFill style={{filter: filtro || undefined}}>{contenido}</AbsoluteFill>
 			{c.capas}
 			{brillo > 0 && <AbsoluteFill style={{background: '#fff', opacity: brillo, mixBlendMode: 'screen'}} />}
+			{cine && (
+				<>
+					<div style={{position: 'absolute', left: 0, right: 0, top: 0, height: franja, background: '#000'}} />
+					<div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: franja, background: '#000'}} />
+				</>
+			)}
 		</AbsoluteFill>
 	);
 };

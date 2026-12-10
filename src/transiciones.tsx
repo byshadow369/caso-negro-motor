@@ -153,24 +153,108 @@ const ZoomRadial: React.FC<Props> = ({children, presentationDirection, presentat
 	);
 };
 
-/** LUZ: velo de luz cálida de película que tapa y destapa (Mona Lisa 0:19). Reemplaza al destello blanco. */
+/** LUZ = QUEMADO DE PELÍCULA CÁLIDO (14 cuadros; re-análisis cuadro a cuadro de Kryptos 8,3 s · 21,2 s y
+ *  Jonathan James 11,6 s · 32,7 s). No es un velo quieto: unas BANDAS VERTICALES ámbar y crema entran por la
+ *  izquierda con el canto oscuro de la película, todo queda ámbar 2-3 cuadros, cambia la imagen y queda un
+ *  RESTO DE LUZ en el borde derecho que se apaga. La imagen nueva llega un poco quemada y se asienta. */
+const bandas = (o: number, a: number) =>
+	`linear-gradient(90deg, rgba(0,0,0,0) ${o - 44}%, rgba(70,18,0,${0.55 * a}) ${o - 36}%, rgba(255,140,30,${0.9 * a}) ${o - 26}%, rgba(255,236,190,${a}) ${o - 15}%, rgba(255,186,80,${0.95 * a}) ${o - 7}%, rgba(120,40,0,${0.35 * a}) ${o - 2}%, rgba(255,214,140,${0.85 * a}) ${o + 6}%, rgba(255,120,20,${0.5 * a}) ${o + 14}%, rgba(0,0,0,0) ${o + 26}%)`;
 const Luz: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
 	const sale = presentationDirection === 'exiting';
 	if (sale) {
-		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, filter: `brightness(${1 + p * 0.8})`}}>{children}</AbsoluteFill>;
+		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, filter: `brightness(${1 + interpolate(p, [0, 0.5], [0, 0.9], CL)}) sepia(${interpolate(p, [0.1, 0.5], [0, 0.5], CL)})`}}>{children}</AbsoluteFill>;
 	}
-	const velo = p < 0.5 ? interpolate(p, [0.05, 0.5], [0, 0.92], CL) : interpolate(p, [0.5, 1], [0.92, 0], {...CL, easing: Easing.out(Easing.quad)});
+	const o = interpolate(p, [0, 0.5, 1], [-10, 62, 128], CL);
+	const banda = interpolate(p, [0, 0.12, 0.85, 1], [0, 1, 0.7, 0], CL);
+	const lavado = interpolate(p, [0, 0.3, 0.42, 0.58, 0.72, 1], [0, 0.3, 0.92, 0.92, 0.25, 0], CL);
+	const quema = interpolate(p, [0.5, 1], [1, 0], {...CL, easing: Easing.out(Easing.quad)});
 	return (
 		<AbsoluteFill>
-			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, transform: `scale(${1.06 - 0.06 * interpolate(p, [0.5, 1], [0, 1], CL)})`}}>{children}</AbsoluteFill>
-			<AbsoluteFill
-				style={{
-					opacity: velo,
-					background:
-						'radial-gradient(ellipse 70% 90% at 70% 40%, rgba(255,236,200,1) 0%, rgba(255,176,80,0.95) 35%, rgba(220,110,30,0.75) 65%, rgba(120,40,10,0.4) 100%)',
-					mixBlendMode: 'screen',
-				}}
-			/>
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, filter: quema > 0.01 ? `brightness(${1 + quema * 0.7}) sepia(${quema * 0.35})` : undefined, transform: `scale(${1.04 - 0.04 * (1 - quema)})`}}>
+				{children}
+			</AbsoluteFill>
+			<AbsoluteFill style={{background: 'linear-gradient(90deg, #e08a26 0%, #ffcf78 35%, #fff0cf 62%, #ffbe58 100%)', opacity: lavado, mixBlendMode: 'screen'}} />
+			<AbsoluteFill style={{background: bandas(o, 1), opacity: banda, mixBlendMode: 'screen'}} />
+		</AbsoluteFill>
+	);
+};
+
+/** QUEMADO FRÍO (8 cuadros; Silk Road 1,47 s): sobre negro entra una banda crema con BORDES ROJO Y CIAN,
+ *  1-2 cuadros todo crema, la banda se corre y la escena nueva aparece dentro de un óvalo con viñeta. */
+const Quemado: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{opacity: p < 0.55 ? 1 : 0, filter: `brightness(${1 - interpolate(p, [0.4, 0.55], [0, 0.6], CL)})`}}>{children}</AbsoluteFill>;
+	}
+	const [b0, b1] = p < 0.3 ? [interpolate(p, [0, 0.3], [-30, 8], CL), interpolate(p, [0, 0.3], [-5, 46], CL)] : [interpolate(p, [0.45, 0.75], [10, 32], CL), interpolate(p, [0.45, 0.75], [44, 58], CL)];
+	const llena = p >= 0.3 && p < 0.45;
+	const bandaOp = p < 0.75 ? 1 : interpolate(p, [0.75, 0.85], [1, 0], CL);
+	const ovalo = interpolate(p, [0.7, 1], [0, 1], {...CL, easing: Easing.out(Easing.quad)});
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.55 ? 1 : 0, filter: `brightness(${interpolate(p, [0.55, 1], [1.5, 1], CL)})`}}>
+				{children}
+				<AbsoluteFill style={{background: `radial-gradient(ellipse ${45 + ovalo * 60}% ${40 + ovalo * 60}% at 50% 62%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.96) 100%)`, opacity: 1 - interpolate(p, [0.9, 1], [0, 1], CL) * 0.6}} />
+			</AbsoluteFill>
+			{llena ? (
+				<AbsoluteFill style={{background: 'linear-gradient(90deg, #efe9de, #f8f4ec 40%, #e6ddd0)'}} />
+			) : (
+				<AbsoluteFill
+					style={{
+						opacity: bandaOp,
+						background: `linear-gradient(90deg, rgba(0,0,0,0) ${b0 - 4}%, rgba(255,60,40,0.85) ${b0}%, rgba(246,226,206,1) ${b0 + 2}%, rgba(250,240,228,1) ${b1 - 3}%, rgba(60,210,255,0.85) ${b1}%, rgba(0,0,0,0) ${b1 + 3}%)`,
+					}}
+				/>
+			)}
+		</AbsoluteFill>
+	);
+};
+
+/** GIRA (12 cuadros; Kryptos 9,3 s, después de la luz): la imagen nueva llega grande (×1,6), girada 40° y
+ *  desenfocada, y frena derecha. La anterior se quema y se va en los primeros cuadros. */
+const Gira: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{opacity: interpolate(p, [0, 0.3], [1, 0], CL), filter: `blur(${p * 20}px) brightness(${1 + p * 1.5})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.12, 1], [0, 1], {...CL, easing: frena});
+	return (
+		<AbsoluteFill style={{opacity: interpolate(p, [0.12, 0.25], [0, 1], CL), transform: `scale(${1.6 - 0.6 * k}) rotate(${40 * (1 - k)}deg)`, filter: k < 0.99 ? `blur(${(1 - k) * 16}px)` : undefined}}>
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** TAPA (18 cuadros; Kryptos 12,8 s y Satoshi 4,4 s · 7,8 s): la nueva SUBE desde abajo, grande y con
+ *  desenfoque vertical, y frena en el centro; la anterior se queda atrás, se achica y se oscurece. */
+const Tapa: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
+		return <AbsoluteFill style={{transform: `scale(${1 - k * 0.1}) translateY(${-k * 40}px)`, filter: `blur(${k * 8}px) brightness(${1 - k * 0.5})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
+	const vel = interpolate(p, [0, 0.2, 0.7], [1, 0.9, 0], CL);
+	return (
+		<AbsoluteFill style={{perspective: 1600}}>
+			<AbsoluteFill style={{transform: `translateY(${(1 - k) * 1080}px) rotateX(${(1 - k) * 22}deg) scale(${1.18 - 0.18 * k})`, filter: vel > 0.02 ? `url(#${id})` : undefined, opacity: interpolate(p, [0, 0.08], [0, 1], CL)}}>
+				<Desenfoque id={id} x={0} y={vel * 30} />
+				{children}
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** PERSIANA (18 cuadros; Kryptos 7,5-8,5 s): la imagen nueva baja desde arriba como una persiana de garaje,
+ *  con listones que se ven mientras baja y frena con un golpe seco. */
+const Persiana: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{filter: `brightness(${1 - p * 0.35})`}}>{children}</AbsoluteFill>;
+	const k = interpolate(p, [0, 0.85], [0, 1], {...CL, easing: Easing.bezier(0.33, 0, 0.25, 1)});
+	const golpe = p > 0.85 ? Math.sin(interpolate(p, [0.85, 1], [0, Math.PI], CL)) * 8 : 0;
+	const listones = interpolate(p, [0.6, 1], [1, 0], CL);
+	return (
+		<AbsoluteFill style={{clipPath: `inset(0 0 ${(1 - k) * 100}% 0)`, transform: `translateY(${golpe}px)`}}>
+			{children}
+			<AbsoluteFill style={{opacity: listones, background: 'repeating-linear-gradient(180deg, rgba(0,0,0,0.32) 0px, rgba(0,0,0,0) 8px, rgba(255,255,255,0.14) 17px, rgba(0,0,0,0.06) 21px, rgba(0,0,0,0.32) 26px)', mixBlendMode: 'multiply'}} />
+			<div style={{position: 'absolute', left: 0, right: 0, top: `calc(${k * 100}% - 16px)`, height: 16, background: 'linear-gradient(180deg, #8a8d91, #3b3e42)', boxShadow: '0 6px 14px rgba(0,0,0,0.6)'}} />
 		</AbsoluteFill>
 	);
 };
@@ -439,6 +523,27 @@ const Iris: React.FC<Props> = ({children, presentationDirection, presentationPro
 	);
 };
 
+/** LENTE (14 cuadros; Pirate Bay 8,5 s y Marcus Hutchins 26,3 s): un círculo chico de borde suave aparece a
+ *  un costado con la escena nueva adentro (un poco acercada, como una lupa), viaja al centro mientras crece
+ *  y llena la pantalla. Distinto del iris, que se abre quieto desde el centro. */
+const Lente: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{filter: `brightness(${1 - p * 0.25})`}}>{children}</AbsoluteFill>;
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.55, 0.05, 0.3, 1)});
+	const cx = interpolate(k, [0, 1], [63, 50]);
+	const cy = interpolate(k, [0, 1], [44, 50]);
+	const r = interpolate(k, [0, 1], [46, 1250]);
+	const borde = 10 + k * 40;
+	const mascara = `radial-gradient(circle ${r}px at ${cx}% ${cy}%, #000 ${Math.max(0, r - borde)}px, transparent ${r}px)`;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{background: `radial-gradient(circle ${r + 14}px at ${cx}% ${cy}%, rgba(0,0,0,0) ${r - 6}px, rgba(0,0,0,${0.45 * (1 - k)}) ${r + 4}px, rgba(0,0,0,0) ${r + 14}px)`}} />
+			<AbsoluteFill style={{WebkitMaskImage: mascara, maskImage: mascara}}>
+				<AbsoluteFill style={{transformOrigin: `${cx}% ${cy}%`, transform: `scale(${1.3 - 0.3 * k})`}}>{children}</AbsoluteFill>
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
 /** CUBO (16 cuadros): las dos imágenes son caras de un cubo que gira. */
 const Cubo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
 	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.65, 0, 0.35, 1)});
@@ -566,6 +671,11 @@ const TABLA: Record<string, React.FC<Props>> = {
 	disuelve: Disuelve,
 	zoomradial: ZoomRadial,
 	luz: Luz,
+	quemado: Quemado,
+	gira: Gira,
+	tapa: Tapa,
+	persiana: Persiana,
+	lente: Lente,
 	desenfoque: DesenfoqueT,
 	adentro: Adentro,
 	negro: Negro,

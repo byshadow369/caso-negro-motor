@@ -76,6 +76,7 @@ def validar(sb: dict) -> list[str]:
         # recursos usados por los bloques nuevos del catálogo
         refs += [(prm.get(l_) or {}).get("img") for l_ in ("izq", "der", "persiana")]
         refs += [(r_ if isinstance(r_, str) else None) for r_ in (prm.get("imgs") or []) if b == "Objeto3D"]
+        refs += [e_.get("img") for e_ in prm.get("encima", []) if isinstance(e_, dict)]
         err += _revisar_catalogo(pid, b, p, prm, texto)
         for campo in ("marco", "formato"):
             if prm.get(campo) and prm[campo] not in FORMATOS:
@@ -174,6 +175,7 @@ def _usos_imagen(p: dict) -> list:
         usos += [x.get("img") for x in prm.get(lista, []) if isinstance(x, dict)]
     usos += [c.get("img") for c in prm.get("capas", []) if isinstance(c, dict) and not c.get("silueta")]
     usos += [(prm.get(l_) or {}).get("img") for l_ in ("izq", "der", "persiana") if isinstance(prm.get(l_), dict)]
+    usos += [e.get("img") for e in prm.get("encima", []) if isinstance(e, dict)]
     return [u for u in usos if u]
 
 
@@ -271,8 +273,10 @@ def _nuevas_por_episodio(sb: dict, planos: list) -> list:
 # ---------------------------------------------------------------------------------------------------
 # Catálogo de la misión 20 (ESTILO.md §11): estilos de texto, marcas, efectos de plano e íconos
 ESTILOS_TEXTO = {"frase", "titulo", "rojo", "glitch", "caja", "descifra", "teclea", "fecha", "pila", "pegatina",
-                 "resaltador", "lugar", "cita", "traduce"}
-TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco"}
+                 "resaltador", "lugar", "cita", "traduce", "marcador", "caligrafia"}
+TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco", "resalta", "cinta"}
+APARECE_ENCIMA = {"linea", "sube", "gira", "persiana", "rueda", "vuela", "cae", "funde", "brota", "sello"}
+MARCOS_ENCIMA = {"mano", "blanco", "redondo", "perfil", "ninguno"}
 COLORES_PLANO = {"rojo", "verde", "sepia", "bn", "frio", "calido", "vhs"}
 MODOS = {"Iconos": {"diagrama", "transforma", "fila", "multiplica", "red", "circulos", "choque"},
          "Objeto3D": {"sello", "muro", "chapa", "reproductor", "reloj", "calendario"}}
@@ -324,7 +328,15 @@ def _revisar_catalogo(pid, b, p, prm, texto) -> list:
         err.append(f"{pid}: color '{prm['color']}' no existe. Usa: {', '.join(sorted(COLORES_PLANO))}")
     if prm.get("colorEn") and buscar_ancla(texto, prm["colorEn"]) < 0:
         err.append(f"{pid}: colorEn='{prm['colorEn']}' no está en el texto")
-    revisar = {k: prm[k] for k in ("marcas", "congelar", "parpadeo") if k in prm}
+    for e_ in prm.get("encima", []):
+        if not isinstance(e_, dict) or not (e_.get("img") or e_.get("icono")):
+            err.append(f"{pid}: cada elemento de params.encima necesita \"img\" (un recurso) o \"icono\"")
+            continue
+        if e_.get("aparece", "funde") not in APARECE_ENCIMA:
+            err.append(f"{pid}: encima con aparece='{e_.get('aparece')}'; usa: {', '.join(sorted(APARECE_ENCIMA))}")
+        if e_.get("marco") and e_["marco"] not in MARCOS_ENCIMA:
+            err.append(f"{pid}: encima con marco='{e_['marco']}'; usa: {', '.join(sorted(MARCOS_ENCIMA))}")
+    revisar = {k: prm[k] for k in ("marcas", "congelar", "parpadeo", "encima") if k in prm}
     if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
         revisar = prm
     for camino, en in _anclas(revisar):

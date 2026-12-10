@@ -18,6 +18,13 @@ import {CL} from './util';
  *  flecha    {x1, y1, x2, y2}             flecha roja que se dibuja
  *  contador  {x, y, de, a, sufijo?, tam?} número rojo digital que sube dentro de un objeto
  *  foco      {x, y, r}                    reflector: todo se oscurece menos un círculo de luz
+ *  cinta     {texto?, dura?}               dos cintas de «escena del crimen» cruzadas EN PRIMER PLANO, con la escena
+ *                                         desenfocada atrás; a los "dura" segundos (1,3) las cintas se desenfocan y
+ *                                         se van y la escena queda nítida: un rack focus (Ricky McCormick 31,6 s).
+ *  resalta   {x, y, w, h, color?, mezcla?} resaltador que pasa de izquierda a derecha sobre una frase de la
+ *                                         imagen: "rojo" (Satoshi: la frase clave de Wikipedia o del titular),
+ *                                         "amarillo" (cartas del Zodiaco) o "azul". En fondo oscuro el rojo queda
+ *                                         DETRÁS de la letra clara; en papel, el amarillo tiñe el papel y no la tinta.
  *
  * Coordenadas en px de pantalla desde el CENTRO (1920×1080), como las capas de Escena25D. Cada marca
  * puede llevar "en" (palabra de la voz en que aparece). En Escena25D además lleva "z" (la distancia de
@@ -51,6 +58,8 @@ export type Marca = {
 	a?: number;
 	sufijo?: string;
 	tam?: number;
+	mezcla?: string;
+	dura?: number;
 };
 
 /** De coordenadas de la marca (desde el centro, en su capa z) a px de pantalla. */
@@ -265,6 +274,70 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 					{miles(v)}
 					{m.sufijo ?? ''}
 				</div>
+			);
+		}
+		case 'resalta': {
+			const [x0, y0] = P((m.x ?? 0) - (m.w ?? 400) / 2, (m.y ?? 0) - (m.h ?? 50) / 2, z);
+			const [x1, y1] = P((m.x ?? 0) + (m.w ?? 400) / 2, (m.y ?? 0) + (m.h ?? 50) / 2, z);
+			// pasa en ~14 cuadros, con la velocidad de una mano (arranca y frena)
+			const pasa = interpolate(d, [0, 14], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+			const col = m.color === 'amarillo' ? 'rgb(255,222,40)' : m.color === 'azul' ? 'rgb(80,160,255)' : 'rgb(226,28,36)';
+			const mezcla = (m.mezcla ?? (m.color === 'amarillo' || m.color === 'azul' ? 'multiply' : 'lighten')) as React.CSSProperties['mixBlendMode'];
+			return (
+				<div
+					style={{
+						position: 'absolute',
+						left: x0 - 4,
+						top: y0,
+						width: (x1 - x0 + 8) * pasa,
+						height: y1 - y0,
+						background: col,
+						mixBlendMode: mezcla,
+						borderRadius: 3,
+						transform: `skewX(-4deg)`,
+						opacity: 0.92,
+					}}
+				/>
+			);
+		}
+		case 'cinta': {
+			const fin = Math.round((m.dura ?? 1.3) * 30);
+			const sale = interpolate(d, [fin, fin + 12], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+			const fondo = interpolate(d, [0, 4], [1, 1], CL) * (1 - sale);
+			const txt = (m.texto ?? 'ESCENA DEL CRIMEN · NO PASAR') + '   ';
+			const cinta = (giro: number, y: number, dx: number, op: number) => (
+				<div
+					style={{
+						position: 'absolute',
+						left: -300,
+						width: 2600,
+						top: y,
+						height: 96,
+						background: 'linear-gradient(180deg, #ffd21a, #f6b800 55%, #e7a400)',
+						boxShadow: '0 10px 24px rgba(0,0,0,0.45)',
+						transform: `rotate(${giro}deg) translateX(${dx + d * (giro > 0 ? 0.6 : -0.6)}px)`,
+						display: 'flex',
+						alignItems: 'center',
+						whiteSpace: 'nowrap',
+						overflow: 'hidden',
+						fontFamily: F.impacto,
+						fontSize: 66,
+						letterSpacing: 1,
+						color: '#141414',
+						opacity: op,
+					}}
+				>
+					{txt.repeat(8)}
+				</div>
+			);
+			return (
+				<AbsoluteFill>
+					<AbsoluteFill style={{backdropFilter: `blur(${fondo * 10}px)`, WebkitBackdropFilter: `blur(${fondo * 10}px)`}} />
+					<AbsoluteFill style={{filter: `blur(${sale * 16}px)`, opacity: 1 - sale, transform: `scale(${1 + sale * 0.15})`}}>
+						{cinta(-4, 430, -120, 1)}
+						{cinta(3, 560, -40, 0.95)}
+					</AbsoluteFill>
+				</AbsoluteFill>
 			);
 		}
 		case 'foco': {

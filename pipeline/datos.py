@@ -188,7 +188,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             dura = s2f(c.get("dura", 1.4 if estilo == "frase" else CLAVE_DURA))
             hasta = dur + tr if c.get("hastaFin") else min(f_prev + dura, dur + tr)
             pos = c.get("pos") or {"frase": "abajo", "titulo": "centro", "rojo": "centro"}.get(estilo)
-            extra = {k: c[k] for k in ("tam", "color", "de", "fuente", "giro", "velocidad", "ultimaGris") if k in c}
+            extra = {k: c[k] for k in ("tam", "color", "de", "fuente", "giro", "velocidad", "ultimaGris", "barras", "entra") if k in c}
             claves.append({"texto": c["texto"], "frame": f0, "hasta": hasta, "estilo": estilo, "palabras": pal,
                            **({"pos": pos} if pos else {}), **extra})
             # sonido de cada estilo de texto (bajo: la voz siempre encima)
@@ -208,6 +208,17 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 S("rotulador", inicio + f0 + 10, 0.3)
             elif estilo == "lugar":
                 S("tic", inicio + f0, 0.3)
+            elif estilo == "marcador":
+                barras_, linea_ = c.get("barras") or [], 0
+                for k, w in enumerate(pal):
+                    if w["t"] == "/":
+                        linea_ += 1
+                    elif (k == 0 or pal[k - 1]["t"] == "/") and linea_ < len(barras_) and barras_[linea_]:
+                        S("rotulador", inicio + w["f"], 0.22)
+                if c.get("entra") == "derecha":
+                    S("aire", inicio + f0, 0.25)
+            elif estilo == "caligrafia":
+                S("aire", inicio + f0, 0.18)
         # una frase no pisa a la siguiente
         claves.sort(key=lambda c: c["frame"])
         for a_, b_ in zip(claves, claves[1:]):
@@ -240,7 +251,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             return x
 
         # efectos de plano y marcas (cualquier bloque): ESTILO.md §11
-        for clave_ in ("marcas", "congelar", "parpadeo"):
+        for clave_ in ("marcas", "congelar", "parpadeo", "encima"):
             if clave_ in prm:
                 prm[clave_] = anclar(prm[clave_])
         if prm.get("colorEn"):
@@ -249,9 +260,15 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             fm = inicio + m_.get("enFrame", 0)
             son = {"recuadro": ("tic", 0.28), "circulo": ("rotulador", 0.22), "etiqueta": ("tic", 0.25), "flecha": ("aire", 0.18),
                    "mide": ("tic", 0.22), "hilo": ("chincheta", 0.3), "contador": ("datos", 0.15), "contorno": ("aire", 0.14),
-                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16)}.get(m_.get("tipo"))
+                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16), "resalta": ("rotulador", 0.2), "cinta": ("aire", 0.2)}.get(m_.get("tipo"))
             if son:
                 S(son[0], fm, son[1])
+        for e_ in prm.get("encima", []):
+            son = {"linea": ("aire", 0.18), "sube": ("aire", 0.25), "gira": ("whoosh", 0.22), "persiana": ("ventana", 0.3),
+                   "rueda": ("whoosh", 0.25), "vuela": ("aire", 0.2), "cae": ("golpe_suave", 0.3), "funde": ("aire", 0.12),
+                   "brota": ("pop", 0.14), "sello": ("golpe", 0.4)}.get(e_.get("aparece", "funde"))
+            if son:
+                S(son[0], inicio + e_.get("enFrame", 0) + (10 if e_.get("aparece") == "cae" else 0), son[1])
         if prm.get("congelar"):
             c_ = prm["congelar"]
             S("estatica", inicio + c_.get("enFrame", 0), 0.12, hasta=inicio + c_.get("enFrame", 0) + s2f(c_.get("dura", 4.5)))
@@ -530,7 +547,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             m = tr // 2
             sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
                          "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
-                         "luz": [("aire", 0.2, 8)], "disuelve": [], "disolvencia": [], "fundido": [],
+                         "luz": [("aire", 0.2, 8)], "quemado": [("flash", 0.22, 3)], "gira": [("whoosh", 0.25, 4)],
+                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
                          # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
                          "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
                          "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],

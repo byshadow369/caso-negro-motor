@@ -37,6 +37,7 @@ import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
 import {EfectosPlano, Paleta} from './comun/Efectos';
 import {Marcas} from './comun/Marcas';
+import {Encima} from './comun/Encima';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
 import {C, F} from './marca';
@@ -150,6 +151,8 @@ const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 					)}
 					{/* marcas sobre cualquier bloque (en Escena25D las dibuja el bloque, pegadas a su cámara) */}
 					{p.bloque !== 'Escena25D' && p.params.marcas?.length > 0 && <Marcas marcas={p.params.marcas} />}
+					{/* fotos, capturas o íconos que aparecen ENCIMA (marco a mano, sube, gira, persiana, rueda, vuela) */}
+					{p.params.encima?.length > 0 && <Encima lista={p.params.encima} ep={ep} dur={p.duracion} />}
 				</CamaraViva>
 			</EfectosPlano>
 			<Claves claves={p.claves} />
