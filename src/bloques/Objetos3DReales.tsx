@@ -275,7 +275,7 @@ const bloquesDe = (prm: Prm): Bloque[] =>
 
 export const Maqueta3D: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f, dur}) => {
 	const bloques = bloquesDe(prm);
-	const camara: Camara3D = {pos: [7, 9.5, 16], mira: [0, 1.4, 0], fov: 30, orbita: 16, acerca: 0.07};
+	const camara: Camara3D = {pos: [7, 9.5, 16], mira: [0, 2.1, 0], fov: 30, orbita: 16, acerca: 0.07};
 	const crece = (b: Bloque, i: number) => interpolate(f, [b.enFrame ?? i * 8, (b.enFrame ?? i * 8) + 22], [0.02, 1], {...CL, easing: frena});
 	const etiquetas = bloques.map((b, i) => {
 		if (!b.texto) return null;
@@ -285,7 +285,7 @@ export const Maqueta3D: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f,
 		const z = (b.z ?? 0) / 100;
 		const h = (b.h ?? 300) / 100;
 		const arriba = proyectar([x, h, z], f, dur, camara);
-		const punta = proyectar([x, h + 1.0 + (i % 2) * 0.55, z], f, dur, camara);
+		const punta = proyectar([x, h + 0.65 + (i % 2) * 0.3, z], f, dur, camara);
 		const yl = arriba.y + (punta.y - arriba.y) * k;
 		return (
 			<React.Fragment key={i}>
