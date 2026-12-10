@@ -486,9 +486,9 @@
             "lado": "izquierda",
             "marco": "blanco",
             "w": 360,
-            "h": 300,
+            "h": 250,
             "x": -690,
-            "y": 10,
+            "y": -60,
             "pie": "Varsovia",
             "en": "Varsovia"
           },
@@ -498,9 +498,9 @@
             "lado": "izquierda",
             "marco": "blanco",
             "w": 360,
-            "h": 300,
+            "h": 250,
             "x": -690,
-            "y": 330,
+            "y": 290,
             "pie": "París",
             "en": "París"
           },
@@ -510,7 +510,7 @@
             "lado": "derecha",
             "marco": "blanco",
             "w": 360,
-            "h": 300,
+            "h": 250,
             "x": 700,
             "y": 120,
             "pie": "Sídney",
@@ -659,7 +659,7 @@
           {
             "img": "r_liber",
             "papel": true,
-            "x": 40,
+            "x": 260,
             "y": 120,
             "alto": 620,
             "z": 2.2,
@@ -696,7 +696,7 @@
           "texto": "Liber Primus",
           "en": "Liber",
           "estilo": "caligrafia",
-          "pos": "abajo"
+          "pos": "abajoizq"
         }
       ]
     },
