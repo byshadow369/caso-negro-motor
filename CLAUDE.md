@@ -23,7 +23,7 @@
 - **Efectos:** con el plan gratis de ElevenLabs usa `"efectos": "sintetizados"`, porque esos efectos no se pueden monetizar.
 - **Reglas del usuario: nada se repite en un video (ESTILO.md §12; el validador las exige):**
   - cada imagen (persona, objeto, fondo, foto o video) se usa una sola vez; las siluetas son la excepción, y `"repetir": "por qué"` en el recurso solo si no hay otra imagen;
-  - cada animación 3D (bloque 3D, o modo de `Objeto3D`) va una sola vez por video; `Escena25D` no cuenta.
+  - cada episodio estrena sus animaciones 3D (bloque 3D, o modo de `Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. `Escena25D` no cuenta.
 - **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
   - 25 transiciones, sin prohibidas;
   - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);

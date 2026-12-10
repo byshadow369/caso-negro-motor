@@ -153,6 +153,7 @@ def validar(sb: dict) -> list[str]:
             ultimo_3d = t
     if not sb.get("legado") and not sb.get("prueba"):
         err += _sin_repetir(planos, recursos)
+        err += _nuevas_por_episodio(sb, planos)
     return err
 
 
@@ -193,15 +194,73 @@ def _sin_repetir(planos: list, recursos: dict) -> list:
             err.append(f"la imagen '{u}' se usa {len(donde)} veces ({', '.join(donde)}). Cada persona, objeto y fondo"
                        " se muestra una sola vez: busca otra imagen, usa una silueta (\"silueta\" en la capa) o, si de"
                        " verdad no hay otra, pon \"repetir\": \"por qué\" en el recurso (ESTILO.md §12)")
+    # dentro del episodio: una vez. Repetir solo si hace falta, con "repetirAnimacion": "por qué" en el plano que
+    # repite y cambiando lo que muestra (mismo estilo, otro contenido)
     anim: dict = {}
     for p in planos:
         a = _animacion_3d(p)
-        if a:
-            anim.setdefault(a, []).append(p.get("id"))
-    for a, donde in anim.items():
-        if len(donde) > 1:
-            err.append(f"la animación 3D {a} se usa {len(donde)} veces ({', '.join(donde)}). Cada animación 3D va una"
-                       " sola vez por video: cambia por otra (ESTILO.md §12)")
+        if not a:
+            continue
+        if a in anim:
+            antes = anim[a]
+            if not p.get("repetirAnimacion"):
+                err.append(f"{p.get('id')}: la animación 3D {a} ya se usó en {antes.get('id')}. En un episodio no se repite;"
+                           " si de verdad hace falta, pon \"repetirAnimacion\": \"por qué\" en el plano y cambia lo que"
+                           " muestra (ESTILO.md §12)")
+            elif _sin_anclas(p.get("params", {})) == _sin_anclas(antes.get("params", {})):
+                err.append(f"{p.get('id')}: repite la animación 3D {a} igual que {antes.get('id')}; cambia lo que muestra")
+        else:
+            anim[a] = p
+    return err
+
+
+def _sin_anclas(x):
+    """Params sin los campos de tiempo, para comparar si dos planos muestran lo mismo."""
+    if isinstance(x, dict):
+        return {k: _sin_anclas(v) for k, v in x.items() if k not in ("en", "enFrame", "t")}
+    if isinstance(x, list):
+        return [_sin_anclas(v) for v in x]
+    return x
+
+
+def _numero_ep(nombre: str) -> int:
+    m = re.match(r"EP(\d+)", nombre or "")
+    return int(m.group(1)) if m else 10 ** 6
+
+
+def animaciones_de_otros(sb: dict) -> dict:
+    """Animaciones 3D ya usadas por episodios ANTERIORES (número menor, sin "prueba"): {animación: episodio}."""
+    import json
+    from pathlib import Path
+    yo = _numero_ep(sb.get("id", ""))
+    usadas: dict = {}
+    for f in sorted((Path(__file__).resolve().parent.parent / "episodios").glob("EP*/storyboard.json")):
+        n = _numero_ep(f.parent.name)
+        if n >= yo:
+            continue
+        try:
+            otro = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if otro.get("prueba"):
+            continue
+        for p in otro.get("planos", []):
+            a = _animacion_3d(p)
+            if a:
+                usadas.setdefault(a, f.parent.name)
+    return usadas
+
+
+def _nuevas_por_episodio(sb: dict, planos: list) -> list:
+    """Cada episodio crea sus propias animaciones 3D: no usa ninguna de un episodio anterior (ESTILO.md §12)."""
+    otras = animaciones_de_otros(sb)
+    err, avisado = [], set()
+    for p in planos:
+        a = _animacion_3d(p)
+        if a and a in otras and a not in avisado:
+            avisado.add(a)
+            err.append(f"{p.get('id')}: la animación 3D {a} ya se usó en {otras[a]}. Cada episodio estrena las suyas:"
+                       " crea una animación nueva en el motor (otro bloque u otro modo) (ESTILO.md §12)")
     return err
 
 

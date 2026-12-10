@@ -278,10 +278,10 @@ El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja render
 - **Excepción a mano, solo si es necesario:** si de verdad no existe otra imagen (por ejemplo, la única foto real del acusado), pon `"repetir": "por qué"` en el recurso.
 - **Al planear el paso 4 (imágenes):** cada escena pide a Flow su propio fondo y sus propios recortes. Si la historia vuelve a un lugar, se usa otro ángulo, otro momento del día u otro encuadre, no la misma imagen. Cuenta cuántas imágenes necesita el guion antes de pedirlas.
 
-**Regla 2. Cada animación 3D se usa una sola vez en el video.**
-- «Animación 3D» es cada bloque de `BLOQUES_3D`, y en `Objeto3D` cada modo por separado: el sello, la moneda, la maqueta, etc. Por ejemplo, si ya hubo un `MapaVuelo`, no va otro: junta todas las paradas en uno solo.
-- `Escena25D` no cuenta, porque no es una animación hecha: cada una se arma con piezas propias y debe variar el movimiento de cámara.
-- Si se acaban las animaciones 3D, se usa un bloque 2D o 2.5D, o se crea una animación nueva en el motor.
+**Regla 2. Las animaciones 3D no se repiten, ni en el episodio ni entre episodios.**
+- **«Animación 3D»** es cada bloque de `BLOQUES_3D`, y en `Objeto3D` cada modo por separado (sello, moneda, maqueta…). `Escena25D` no cuenta, porque no es una animación hecha: se arma con piezas propias, pero igual debe variar el movimiento de cámara.
+- **Cada episodio estrena sus animaciones 3D.** Las que ya usó un episodio anterior (de número menor y sin `"prueba"`) no se vuelven a usar. Para el episodio nuevo se crea en el motor una animación nueva: un bloque nuevo o un modo nuevo de `Objeto3D`, con Three.js. Por eso en el paso 4 hay que planear qué animaciones nuevas necesita el guion y hacerlas antes del render. Esto incluye el mapa: si un episodio ya usó `MapaVuelo`, el siguiente necesita un mapa con otra animación.
+- **Dentro del episodio, cada animación va una vez.** Solo si de verdad hace falta se repite la misma animación, con el mismo estilo pero cambiando lo que muestra (otro texto, otra imagen, otro lugar). Para eso, el plano que repite lleva `"repetirAnimacion": "por qué"`. El validador no deja repetirla idéntica.
 
 Los storyboards de prueba (`"prueba": true`) y los viejos (`"legado": true`) no pasan por estas dos reglas.
 
