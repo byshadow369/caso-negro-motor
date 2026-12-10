@@ -1,6 +1,6 @@
 # EP003 · ILOVEYOU: la carta que apagó el mundo
 
-**Vamos en:** paso 4 · Voz e imágenes. Voz elegida (Iapetus). **Cambio de estrategia (9-dic):** las imágenes planas se borraron; cada escena se rehace en capas 2.5D (fondo de Flow sin personas + personas y objetos aparte) con `Escena25D`, `MapaVuelo`, papel recortado y `Pizarra` de hilo rojo (ESTILO.md §10). Motor nuevo probado; 46 piezas de Flow hechas y aprobadas (9-dic); storyboard nuevo de 96 planos válido. Fotos de prueba revisadas (96 planos, 4 arreglados) el 9-dic. Borrador lanzado en la nube (run 48438423369). Falta: revisar el borrador.
+**Vamos en:** paso 4 · Voz e imágenes. Voz elegida (Iapetus). **Cambio de estrategia (9-dic):** las imágenes planas se borraron; cada escena se rehace en capas 2.5D (fondo de Flow sin personas + personas y objetos aparte) con `Escena25D`, `MapaVuelo`, papel recortado y `Pizarra` de hilo rojo (ESTILO.md §10). Motor nuevo probado; 46 piezas de Flow hechas y aprobadas (9-dic); storyboard nuevo de 96 planos válido. **En pausa (9-dic):** el usuario pidió parar; borrador cancelado y las 46 piezas de Flow borradas. Para retomar: volver a hacer las piezas en Flow (el storyboard en capas sigue listo).
 
 | Paso | Estado | Decisión |
 |---|---|---|
