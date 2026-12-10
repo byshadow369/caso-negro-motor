@@ -217,6 +217,10 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         for e in p.get("sfx", []):
             f0 = ancla(e["en"]) + s2f(e.get("mas", 0)) if e.get("en") else s2f(e.get("t", 0))
             S(e["s"], inicio + f0, e.get("vol", 0.6))
+        # ambiente de fondo durante todo el plano (un sonido propio de "sonidos": lluvia, ciudad, oficina…)
+        if p.get("ambiente"):
+            S(p["ambiente"]["s"], inicio, p["ambiente"].get("vol", 0.22), inicio + dur + p.get("ambienteExtra", 0))
+            sfx[-1].update({"bucle": True, "fundido": 12})  # se repite si es corto; entra y sale suave
 
         # SONIDO (reglas medidas en la referencia): pocos efectos, graves y limpios; la voz siempre encima.
         prm = dict(p.get("params", {}))

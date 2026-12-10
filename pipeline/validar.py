@@ -151,6 +151,7 @@ def validar(sb: dict) -> list[str]:
         elif t - ultimo_3d > 90:
             err.append(f"{pid}: llevas más de 90 s sin un plano 3D")
             ultimo_3d = t
+    err += _revisar_sonidos(sb, planos)
     if not sb.get("legado") and not sb.get("prueba"):
         err += _sin_repetir(planos, recursos)
         err += _nuevas_por_episodio(sb, planos)
@@ -334,3 +335,38 @@ def _revisar_catalogo(pid, b, p, prm, texto) -> list:
         for ic in sorted(usados - validos):
             err.append(f"{pid}: el ícono '{ic}' no existe. Hay: {', '.join(sorted(validos))}")
     return err
+
+
+# ---------------------------------------------------------------------------------------------------
+# Sonidos propios del episodio (earshot y Openverse, ESTILO.md §13)
+def _efectos_base() -> set:
+    """Los efectos que el motor siempre hace (nombres de archivo de pipeline/sonido.py)."""
+    from pathlib import Path
+    txt = (Path(__file__).resolve().parent / "sonido.py").read_text(encoding="utf-8")
+    return set(re.findall(r'_guardar\("([a-z_]+)\.wav"', txt))
+
+
+def _revisar_sonidos(sb: dict, planos: list) -> list:
+    err = []
+    base = _efectos_base()
+    propios = sb.get("sonidos") or {}
+    if sb.get("efectos", "earshot") not in ("earshot", "sintetizados", "elevenlabs"):
+        err.append("'efectos' es \"earshot\" (por defecto), \"sintetizados\" o \"elevenlabs\"")
+    for k, s in propios.items():
+        if k in base:
+            err.append(f"sonido {k}: ese nombre ya es un efecto del motor; usa otro")
+        if not ("earshot" in s or "openverse" in s):
+            err.append(f"sonido {k}: falta \"earshot\": \"qué suena (en inglés)\" o \"openverse\": \"<id>\""
+                       " (buscar con: python pipeline/enigma.py buscar-sonido \"…\")")
+        if "openverse" in s and not re.fullmatch(r"[0-9a-f-]{36}", str(s["openverse"])):
+            err.append(f"sonido {k}: el id de Openverse no tiene la forma 8a0b2d2e-7f47-…")
+    for p in planos:
+        pid = p.get("id")
+        for e in p.get("sfx", []):
+            if e.get("s") and e["s"] not in base and e["s"] not in propios:
+                err.append(f"{pid}: el sonido '{e['s']}' no existe (ni del motor ni en \"sonidos\")")
+        amb = p.get("ambiente")
+        if amb and amb.get("s") not in propios:
+            err.append(f"{pid}: ambiente '{(amb or {}).get('s')}' tiene que estar en \"sonidos\"")
+    return err
+

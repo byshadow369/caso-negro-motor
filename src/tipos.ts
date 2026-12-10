@@ -70,7 +70,7 @@ export type Episodio = {
 		voces: {src: string; desde: number}[];
 		musica: string | null;
 		musicaDesde?: number;
-		sfx: {src: string; desde: number; vol: number; hasta?: number}[];
+		sfx: {src: string; desde: number; vol: number; hasta?: number; bucle?: boolean; fundido?: number}[];
 		ducking: number[][];
 		/** [desde, hasta]: la música se calla antes de un cambio de tramo */
 		tramos?: number[][];

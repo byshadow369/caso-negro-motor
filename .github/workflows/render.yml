@@ -23,12 +23,14 @@ permissions:
 
 env:
   EP: ${{ inputs.episodio }}
-  PARTES: 8
 
 jobs:
   preparar:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      partes: ${{ steps.partes.outputs.lista }}
+      n: ${{ steps.partes.outputs.n }}
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -82,6 +84,8 @@ jobs:
         run: |
           pip install -q -r pipeline/requisitos.txt
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          # earshot (MIT): efectos grabados de dominio público, sin IA ni clave. Si no se instala, quedan los sintetizados
+          pip install -q "earshot @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97" || echo "⚠ earshot no se instaló"
 
       - name: Dependencias de Node y navegador
         run: |
@@ -98,6 +102,14 @@ jobs:
           path: .cache/tts
           key: tts-${{ github.run_id }}
 
+      - name: En cuántas máquinas se reparte el video (≈80 s de video por máquina, de 2 a 16)
+        id: partes
+        run: |
+          N=$(python -c "import json,math;t=json.load(open('src/datos/episodio.json'))['total'];print(max(2,min(16,math.ceil(t/2400))))")
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "lista=$(python -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
+          echo "el video se reparte en $N máquinas"
+
       - name: Audio completo del episodio
         if: inputs.calidad != 'fotos'
         run: |
@@ -113,9 +125,8 @@ jobs:
           if [ -z "$FR" ]; then
             FR=$(python -c "import json;e=json.load(open('src/datos/episodio.json'));print(','.join(str(p['inicio']+p['duracion']//2) for p in e['planos']))")
           fi
-          for n in ${FR//,/ }; do
-            npx remotion still build Episodio "out/fotos/$(printf %05d $n).jpg" --frame=$n --gl=swangle --scale=0.5 --jpeg-quality=85 --timeout=240000
-          done
+          # un solo navegador para todos los cuadros (antes se abría uno por cuadro: ~2,6 s cada uno)
+          node pipeline/fotos.mjs build out/fotos "$FR"
           python pipeline/enigma.py fotos out/fotos out/hoja_fotos.jpg
 
       - name: Guardar lo preparado
@@ -145,9 +156,11 @@ jobs:
     if: inputs.calidad != 'fotos'
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      PARTES: ${{ needs.preparar.outputs.n }}
     strategy:
       matrix:
-        parte: [0, 1, 2, 3, 4, 5, 6, 7]
+        parte: ${{ fromJson(needs.preparar.outputs.partes) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -178,11 +191,12 @@ jobs:
           retention-days: 2
 
   unir:
-    needs: render
+    needs: [preparar, render]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+      PARTES: ${{ needs.preparar.outputs.n }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -4,6 +4,7 @@
   python pipeline/enigma.py datos     EP000_piloto --estimar   (en la PC, sin voz)
   python pipeline/enigma.py preparar  EP000_piloto             (en la nube: recursos, voz, texturas, sonido)
   python pipeline/enigma.py hoja      out/final.mp4 out/hoja.jpg
+  python pipeline/enigma.py buscar-sonido "police siren"     (sonidos reales de Openverse para "sonidos")
 """
 import argparse
 import subprocess
@@ -62,7 +63,25 @@ def _acreditar_elevenlabs(ep, efectos: bool):
     f_cred.write_text(json.dumps(creditos, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _acreditar(ep, nuevos: list):
+    """Suma créditos (sonidos de Openverse) a creditos.json."""
+    import json
+    if not nuevos:
+        return
+    f_cred = Path(ep) / "creditos.json"
+    creditos = json.loads(f_cred.read_text(encoding="utf-8")) if f_cred.exists() else []
+    f_cred.write_text(json.dumps(creditos + nuevos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def cmd_buscar_sonido(q):
+    """Candidatos de Openverse (solo licencias que sirven para monetizar) para "sonidos" del storyboard."""
+    import audio_libre
+    for r in audio_libre.buscar(q):
+        print(f"{r['id']}  {r['segundos']:>5} s  {r['licencia']:<4} {r['fuente']:<10} {r['titulo']} — {r['autor']}")
+
+
 def cmd_preparar(ep):
+    import audio_libre
     import datos
     import recursos
     import sonido
@@ -76,8 +95,13 @@ def cmd_preparar(ep):
     texturas.generar()
     sonido.efectos()
     sb = leer_storyboard(ep)
-    sfx_el = sb.get("efectos") != "sintetizados" and sonido.efectos_elevenlabs()
+    # efectos: earshot (por defecto, grabaciones de dominio público), "sintetizados" o "elevenlabs"
+    modo_efx = sb.get("efectos", "earshot")
+    sfx_el = modo_efx == "elevenlabs" and sonido.efectos_elevenlabs()
+    if modo_efx == "earshot":
+        audio_libre.efectos_earshot(sonido._guardar, sonido.SR)
     _acreditar_elevenlabs(ep, sfx_el)
+    _acreditar(ep, audio_libre.sonidos_episodio(sb, sonido._guardar, sonido.SR))
     d = datos.construir(ep)
     mus = leer_storyboard(ep).get("musica", {})
     if mus.get("pista"):
@@ -128,6 +152,8 @@ def main():
     h.add_argument("video")
     h.add_argument("salida")
     h.add_argument("--cada", type=float, default=3)
+    bs = sub.add_parser("buscar-sonido")
+    bs.add_argument("q")
     fo = sub.add_parser("fotos")
     fo.add_argument("carpeta")
     fo.add_argument("salida")
@@ -140,6 +166,8 @@ def main():
         datos.construir(carpeta_episodio(a.episodio), estimar=a.estimar)
     elif a.cmd == "preparar":
         cmd_preparar(carpeta_episodio(a.episodio))
+    elif a.cmd == "buscar-sonido":
+        cmd_buscar_sonido(a.q)
     elif a.cmd == "fotos":
         cmd_fotos(a.carpeta, a.salida)
     elif a.cmd == "hoja":

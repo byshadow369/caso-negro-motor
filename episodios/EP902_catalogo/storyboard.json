@@ -17,7 +17,7 @@
    "Investigations"
   ]
  },
- "efectos": "sintetizados",
+ "efectos": "earshot",
  "subtitulos": false,
  "paleta": {
   "tinte": "#1d3a48",
@@ -71,6 +71,17 @@
    "commons": "Benjamin Briggs captain of Mary Celeste.jpg"
   }
  },
+ "sonidos": {
+  "lluvia": {
+   "earshot": "rain on a window",
+   "dura": 8
+  },
+  "sirena": {
+   "openverse": "8a0b2d2e-7f47-4343-957a-c43de0b42eed",
+   "desde": 0,
+   "dura": 4
+  }
+ },
  "planos": [
   {
    "id": "c01",
@@ -111,7 +122,11 @@
      "en": "Manila",
      "estilo": "lugar"
     }
-   ]
+   ],
+   "ambiente": {
+    "s": "lluvia",
+    "vol": 0.25
+   }
   },
   {
    "id": "c02",
@@ -551,7 +566,14 @@
      "fuente": "pixel"
     }
    ],
-   "tramo": true
+   "tramo": true,
+   "sfx": [
+    {
+     "s": "sirena",
+     "t": 0.4,
+     "vol": 0.45
+    }
+   ]
   },
   {
    "id": "c19",

@@ -187,10 +187,13 @@ const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 			{sfx.map((s, i) => {
 				const largo = s.hasta ? Math.max(1, s.hasta - s.desde) : undefined;
 				// si se corta antes de terminar, baja en 2 cuadros (sin chasquido)
-				const vol = largo ? (f: number) => s.vol * interpolate(f, [largo - 2, largo], [1, 0], CL) : s.vol;
+				const fu = s.fundido ?? 0; // ambientes: entran y salen suave
+				const vol = largo
+					? (f: number) => s.vol * interpolate(f, [largo - 2 - fu, largo], [1, 0], CL) * (fu ? interpolate(f, [0, fu], [0, 1], CL) : 1)
+					: s.vol;
 				return (
 					<Sequence key={i} from={s.desde} durationInFrames={largo} layout="none">
-						<Audio src={staticFile(s.src)} volume={vol} />
+						<Audio src={staticFile(s.src)} volume={vol} loop={!!s.bucle} />
 					</Sequence>
 				);
 			})}
