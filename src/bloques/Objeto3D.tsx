@@ -156,15 +156,15 @@ const Muro: React.FC<{prm: Prm; ep: Episodio; f: number; dur: number}> = ({prm, 
 	const vertical = !!prm.vertical;
 	const w = vertical ? 250 : 440;
 	const h = vertical ? 430 : 285; // dos filas que entran enteras en 1080
-	const cols = Math.max(4, Math.ceil(imgs.length / 2) + 1);
+	// una tarjeta por imagen, nunca la misma foto dos veces (regla de no repetir imágenes)
+	const cols = Math.max(1, Math.ceil(imgs.length / 2));
 	const viaje = interpolate(f, [0, dur], [-260, 260], CL);
 	return (
 		<AbsoluteFill style={{perspective: 1500, perspectiveOrigin: '50% 45%'}}>
 			<div style={{position: 'absolute', left: 960, top: 540, transformStyle: 'preserve-3d', transform: `rotateY(-24deg) rotateX(4deg) translateX(${viaje}px)`}}>
-				{Array.from({length: cols * 2}, (_, i) => {
+				{imgs.map((img, i) => {
 					const c = i % cols;
 					const r = Math.floor(i / cols);
-					const img = imgs.length ? imgs[i % imgs.length] : undefined;
 					const z = (random(`mz${i}`) - 0.5) * 220;
 					const en = 4 + i * 3;
 					const k = interpolate(f, [en, en + 16], [0, 1], {...CL, easing: frena});

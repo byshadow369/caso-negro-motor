@@ -21,6 +21,9 @@
   - **Es la única voz del canal:** Piper, ElevenLabs, VoiceStudio y Edge se quitaron el 9-dic-2026. De ElevenLabs solo quedan los efectos de sonido (`pipeline/elevenlabs.py`).
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
 - **Efectos:** con el plan gratis de ElevenLabs usa `"efectos": "sintetizados"`, porque esos efectos no se pueden monetizar.
+- **Reglas del usuario: nada se repite en un video (ESTILO.md §12; el validador las exige):**
+  - cada imagen (persona, objeto, fondo, foto o video) se usa una sola vez; las siluetas son la excepción, y `"repetir": "por qué"` en el recurso solo si no hay otra imagen;
+  - cada animación 3D (bloque 3D, o modo de `Objeto3D`) va una sola vez por video; `Escena25D` no cuenta.
 - **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
   - 25 transiciones, sin prohibidas;
   - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);

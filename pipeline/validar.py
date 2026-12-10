@@ -151,6 +151,57 @@ def validar(sb: dict) -> list[str]:
         elif t - ultimo_3d > 90:
             err.append(f"{pid}: llevas más de 90 s sin un plano 3D")
             ultimo_3d = t
+    if not sb.get("legado") and not sb.get("prueba"):
+        err += _sin_repetir(planos, recursos)
+    return err
+
+
+# ---------------------------------------------------------------------------------------------------
+# REGLAS DEL USUARIO (9-dic-2026, ESTILO.md §12): nada se repite dentro de un video
+def _usos_imagen(p: dict) -> list:
+    """Recursos de imagen o video que muestra un plano, sin contar las siluetas (una silueta no muestra la
+    foto: puede volver a usar la misma persona u objeto recortado)."""
+    prm = p.get("params", {})
+    usos = [prm.get("img"), prm.get("video"), prm.get("persona")]
+    usos += [prm["fondo"].get("img")] if isinstance(prm.get("fondo"), dict) else [prm.get("fondo")] if isinstance(prm.get("fondo"), str) else []
+    usos += [x for x in (prm.get("imgs") or []) if isinstance(x, str)]
+    for lista in ("fotos", "personas", "items"):
+        usos += [x.get("img") for x in prm.get(lista, []) if isinstance(x, dict)]
+    usos += [c.get("img") for c in prm.get("capas", []) if isinstance(c, dict) and not c.get("silueta")]
+    usos += [(prm.get(l_) or {}).get("img") for l_ in ("izq", "der", "persiana") if isinstance(prm.get(l_), dict)]
+    return [u for u in usos if u]
+
+
+def _animacion_3d(p: dict):
+    """Qué animación 3D usa el plano: el bloque (y su modo). Escena25D no cuenta: cada una se arma con
+    piezas propias (fondo y recortes distintos), no es una animación hecha."""
+    b = p.get("bloque")
+    if b not in BLOQUES_3D or b == "Escena25D":
+        return None
+    modo = p.get("params", {}).get("modo")
+    return f"{b} ({modo})" if modo else b
+
+
+def _sin_repetir(planos: list, recursos: dict) -> list:
+    err = []
+    visto: dict = {}
+    for p in planos:
+        for u in _usos_imagen(p):
+            visto.setdefault(u, []).append(p.get("id"))
+    for u, donde in visto.items():
+        if len(donde) > 1 and not recursos.get(u, {}).get("repetir"):
+            err.append(f"la imagen '{u}' se usa {len(donde)} veces ({', '.join(donde)}). Cada persona, objeto y fondo"
+                       " se muestra una sola vez: busca otra imagen, usa una silueta (\"silueta\" en la capa) o, si de"
+                       " verdad no hay otra, pon \"repetir\": \"por qué\" en el recurso (ESTILO.md §12)")
+    anim: dict = {}
+    for p in planos:
+        a = _animacion_3d(p)
+        if a:
+            anim.setdefault(a, []).append(p.get("id"))
+    for a, donde in anim.items():
+        if len(donde) > 1:
+            err.append(f"la animación 3D {a} se usa {len(donde)} veces ({', '.join(donde)}). Cada animación 3D va una"
+                       " sola vez por video: cambia por otra (ESTILO.md §12)")
     return err
 
 

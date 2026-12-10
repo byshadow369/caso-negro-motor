@@ -1,5 +1,6 @@
 {
  "id": "EP902_catalogo",
+ "prueba": true,
  "caso": "Prueba del catálogo",
  "expediente": "902",
  "formato": {

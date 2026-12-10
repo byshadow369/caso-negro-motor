@@ -269,3 +269,19 @@ Como en la referencia (Zodiaco, Chernóbil), se pueden usar escenas de película
 - **Mezcla:**
   - a −16 LUFS, con la voz comprimida y la música unos 15 dB por debajo;
   - efectos graves y pocos: nada de sonidos de caricatura.
+
+## 12. Reglas del usuario: nada se repite en un video (9-dic-2026)
+El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja renderizar si no se cumplen.
+
+**Regla 1. Cada imagen se usa una sola vez en el video.** Personas, objetos, fondos, fotos y videos: si una imagen ya apareció, la siguiente vez va otra. Vale también dentro de un mismo plano: el muro de fotos de `Objeto3D` pone una tarjeta por imagen y no las repite.
+- **Excepción automática: las siluetas.** Una capa con `"silueta"` no muestra la foto, así que puede volver a usar el mismo recorte de una persona u objeto.
+- **Excepción a mano, solo si es necesario:** si de verdad no existe otra imagen (por ejemplo, la única foto real del acusado), pon `"repetir": "por qué"` en el recurso.
+- **Al planear el paso 4 (imágenes):** cada escena pide a Flow su propio fondo y sus propios recortes. Si la historia vuelve a un lugar, se usa otro ángulo, otro momento del día u otro encuadre, no la misma imagen. Cuenta cuántas imágenes necesita el guion antes de pedirlas.
+
+**Regla 2. Cada animación 3D se usa una sola vez en el video.**
+- «Animación 3D» es cada bloque de `BLOQUES_3D`, y en `Objeto3D` cada modo por separado: el sello, la moneda, la maqueta, etc. Por ejemplo, si ya hubo un `MapaVuelo`, no va otro: junta todas las paradas en uno solo.
+- `Escena25D` no cuenta, porque no es una animación hecha: cada una se arma con piezas propias y debe variar el movimiento de cámara.
+- Si se acaban las animaciones 3D, se usa un bloque 2D o 2.5D, o se crea una animación nueva en el motor.
+
+Los storyboards de prueba (`"prueba": true`) y los viejos (`"legado": true`) no pasan por estas dos reglas.
+
