@@ -299,7 +299,7 @@
           {
             "texto": "CICADA 3301",
             "x": 0,
-            "y": -60,
+            "y": -200,
             "z": 0.9,
             "tam": 240,
             "color": "blanco",
@@ -310,8 +310,8 @@
             "img": "r_logo",
             "papel": true,
             "x": 0,
-            "y": 140,
-            "alto": 330,
+            "y": 190,
+            "alto": 300,
             "z": 3.2,
             "giro": -3,
             "foco": true
@@ -487,8 +487,8 @@
             "marco": "blanco",
             "w": 360,
             "h": 300,
-            "x": -700,
-            "y": -150,
+            "x": -690,
+            "y": 10,
             "pie": "Varsovia",
             "en": "Varsovia"
           },
@@ -499,8 +499,8 @@
             "marco": "blanco",
             "w": 360,
             "h": 300,
-            "x": -700,
-            "y": 230,
+            "x": -690,
+            "y": 330,
             "pie": "París",
             "en": "París"
           },
@@ -512,7 +512,7 @@
             "w": 360,
             "h": 300,
             "x": 700,
-            "y": 40,
+            "y": 120,
             "pie": "Sídney",
             "en": "Sídney"
           }
@@ -554,7 +554,6 @@
             "x": -330,
             "y": -40,
             "pie": "Miami",
-            "dato": "uno de los 14 puntos",
             "en": "cartel"
           }
         ]
@@ -629,7 +628,8 @@
           "barras": [
             "",
             "amarilla"
-          ]
+          ],
+          "pos": "abajo"
         }
       ]
     },
@@ -640,7 +640,12 @@
       "texto": "En dos mil trece vuelve.",
       "params": {
         "img": "r_mensaje2",
-        "tarjeta": true
+        "tarjeta": true,
+        "formato": "1:1",
+        "kb": [
+          1.0,
+          1.06
+        ]
       }
     },
     {
@@ -681,7 +686,7 @@
               "2014"
             ],
             "texto": "Otra vez",
-            "y": -330,
+            "y": -400,
             "en": "catorce"
           }
         ]
@@ -690,7 +695,8 @@
         {
           "texto": "Liber Primus",
           "en": "Liber",
-          "estilo": "caligrafia"
+          "estilo": "caligrafia",
+          "pos": "abajo"
         }
       ]
     },
@@ -714,7 +720,7 @@
         "tipo": "diario",
         "titulo": "ABRIL DE 2017",
         "lineas": [
-          "-----BEGIN PGP SIGNED MESSAGE-----",
+          "BEGIN PGP SIGNED MESSAGE",
           "Hello.",
           "Beware false paths.",
           "Always verify PGP signature from 7A35090F.",
