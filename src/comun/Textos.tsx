@@ -28,6 +28,9 @@ import {CL, iv} from './util';
  *             "fuente": "serif" = letra serif negra sobre la tira amarilla (la fecha de Marcus).
  *             "entra": "derecha" = todo entra de la derecha, grande y con desenfoque de movimiento, y se
  *             achica en su lugar («Inaugurada en 1990»).
+ *  rasgado    (Mustafa 8-10 s) tiras de papel rasgado con letra de marcador, una por línea (« / »): cada
+ *             tira nueva entra desde abajo a la izquierda, grande y desenfocada, y la anterior se achica y
+ *             sube a la derecha («Pero no hay violencia / No hay resistencia»).
  *  caligrafia frase corta en caligrafía elegante y enorme que aparece con desenfoque y se asienta
  *             («Es viernes.», sobre el cielo).
  */
@@ -442,6 +445,52 @@ export const Caligrafia: React.FC<P> = ({c}) => {
 	);
 };
 
+/** Borde de papel rasgado (polígono con dientes al azar, arriba y abajo). */
+const rasgadura = (sem: string) => {
+	const pts: string[] = [];
+	for (let i = 0; i <= 40; i++) pts.push(`${(i / 40) * 100}% ${(random(`${sem}a${i}`) * 9).toFixed(1)}%`);
+	for (let i = 40; i >= 0; i--) pts.push(`${(i / 40) * 100}% ${(100 - random(`${sem}b${i}`) * 9).toFixed(1)}%`);
+	return `polygon(${pts.join(',')})`;
+};
+
+export const Rasgado: React.FC<P> = ({c}) => {
+	const {f, estilo} = useSalida(c);
+	const lineas = lineasDe(c);
+	const tam = c.tam ?? 78;
+	// cuántas tiras llegaron (con frenado): cada una empuja a las anteriores
+	const llegadas = lineas.map((l) => interpolate(f - l.ws[0].f, [0, 14], [0, 1], {...CL, easing: frena}));
+	return (
+		<AbsoluteFill style={{...estilo}}>
+			{lineas.map((l, j) => {
+				const e = llegadas[j];
+				if (f < l.ws[0].f) return null;
+				// cuántas llegaron después de esta (la empujan arriba y la achican)
+				const despues = llegadas.slice(j + 1).reduce((a, b) => a + b, 0);
+				const x = -260 + despues * 260 - (1 - e) * 500;
+				const y = 140 - despues * 190 + (1 - e) * 380;
+				const esc = (1 - despues * 0.25) * (1.5 - 0.5 * e);
+				return (
+					<div
+						key={j}
+						style={{
+							position: 'absolute',
+							left: 960 + x,
+							top: 540 + y,
+							transform: `translate(-50%, -50%) scale(${esc}) rotate(${(random(`rg${j}`) - 0.5) * 3}deg)`,
+							filter: `${e < 0.98 ? `blur(${(1 - e) * 10}px) ` : ''}drop-shadow(0 10px 18px rgba(0,0,0,0.55))`,
+							opacity: interpolate(e, [0, 0.2], [0, 1], CL),
+						}}
+					>
+						<div style={{background: 'linear-gradient(180deg,#f4f3ef,#e4e2dc)', clipPath: rasgadura(`r${j}`), padding: `${tam * 0.32}px ${tam * 0.55}px`, fontFamily: F.mano, fontWeight: 700, fontSize: tam, color: '#141414', whiteSpace: 'nowrap'}}>
+							{l.ws.map((w) => w.t).join(' ')}
+						</div>
+					</div>
+				);
+			})}
+		</AbsoluteFill>
+	);
+};
+
 export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	descifra: Descifra,
 	teclea: Teclea,
@@ -454,4 +503,5 @@ export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	traduce: Traduce,
 	marcador: Marcador,
 	caligrafia: Caligrafia,
+	rasgado: Rasgado,
 };

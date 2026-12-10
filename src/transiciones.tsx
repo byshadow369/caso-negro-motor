@@ -544,6 +544,36 @@ const Lente: React.FC<Props> = ({children, presentationDirection, presentationPr
 	);
 };
 
+/** PARED (24 cuadros; Mustafa 16,3 s): la cámara pasa de costado por detrás de una pared de piedra que cruza
+ *  en primer plano de derecha a izquierda; a su izquierda sigue la escena vieja y a su derecha ya está la nueva.
+ *  Es una cortina «de material»: la tapa un objeto de la escena, no un efecto. */
+const Pared: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.45, 0, 0.55, 1)});
+	const ancho = 620;
+	const x = interpolate(k, [0, 1], [1920 + 40, -ancho - 40]); // borde izquierdo de la pared
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{clipPath: `inset(0 ${Math.max(0, 1920 - x - 30)}px 0 0)`, transform: `translateX(${-k * 120}px)`}}>{children}</AbsoluteFill>;
+	}
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `inset(0 0 0 ${Math.max(0, x + ancho - 30)}px)`, transform: `translateX(${(1 - k) * 120}px)`}}>{children}</AbsoluteFill>
+			<div
+				style={{
+					position: 'absolute',
+					top: -20,
+					bottom: -20,
+					left: x,
+					width: ancho,
+					background:
+						'repeating-linear-gradient(180deg, rgba(0,0,0,0.55) 0 5px, rgba(0,0,0,0) 5px 62px), repeating-linear-gradient(90deg, rgba(0,0,0,0.4) 0 4px, rgba(0,0,0,0) 4px 150px), linear-gradient(90deg, #2c2c2e, #59595c 30%, #4a4a4d 70%, #232325)',
+					boxShadow: '-30px 0 60px rgba(0,0,0,0.65), 30px 0 60px rgba(0,0,0,0.65)',
+					filter: 'blur(1.5px)',
+				}}
+			/>
+		</AbsoluteFill>
+	);
+};
+
 /** CUBO (16 cuadros): las dos imágenes son caras de un cubo que gira. */
 const Cubo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
 	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.65, 0, 0.35, 1)});
@@ -676,6 +706,7 @@ const TABLA: Record<string, React.FC<Props>> = {
 	tapa: Tapa,
 	persiana: Persiana,
 	lente: Lente,
+	pared: Pared,
 	desenfoque: DesenfoqueT,
 	adentro: Adentro,
 	negro: Negro,

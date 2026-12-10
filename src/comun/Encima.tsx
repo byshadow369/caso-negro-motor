@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, staticFile, useCurrentFrame} from 'remotion';
 import type {Episodio} from '../tipos';
+import {F} from '../marca';
 import {Icono} from './Iconos';
 import {CL, rec} from './util';
 
@@ -26,9 +27,12 @@ import {CL, rec} from './util';
  *  funde     aparece encima en 10 cuadros con un leve acercamiento (Cicada: «el elemento que aparece»).
  * marco: "mano" (borde blanco irregular con brillo) | "blanco" | "redondo" (círculo con aro blanco)
  *        | "perfil" (tarjeta de perfil anónimo: caja oscura de borde fino, ícono de usuario y punto verde,
- *          con la foto adentro, como 4chan 13 s) | "ninguno"
+ *          con la foto adentro, como 4chan 13 s) | "vidrio" (baldosa de vidrio esmerilado con un ícono,
+ *          inclinada, en las esquinas: BonziBuddy 36 s) | "ninguno"
  * silueta: "blanca" | "negra" | "roja" = el recorte (PNG sin fondo) se ve como silueta (la blanca brilla).
  *   Las siluetas pueden repetirse en un episodio (regla del usuario).
+ * pie: nombre debajo, en mayúsculas blancas con sombra (los retratos de Zodiaco «BETTY LOU JENSEN», Pirámides
+ *   «NAPOLEÓN BONAPARTE»); dato: texto grande al costado («16 años»), que entra después.
  * recorre: px que se mueve de costado mientras está (el auto azul que cruza el paisaje); negativo = a la izquierda.
  * giro: inclinación final en grados. desplaza: px que la captura se desliza hacia arriba adentro del marco
  * (se lee mientras la voz la cuenta). atras: "desenfoca" | "oscurece" = lo que ya estaba se aparta.
@@ -50,6 +54,8 @@ export type ElEncima = {
 	enFrame?: number;
 	lado?: 'izquierda' | 'derecha';
 	silueta?: string;
+	pie?: string;
+	dato?: string;
 	recorre?: number;
 };
 
@@ -174,6 +180,14 @@ const Uno: React.FC<{el: ElEncima; ep: Episodio; f: number; dur: number; i: numb
 			op = interpolate(d, [0, 3], [0, 1], CL);
 			break;
 		}
+		case 'aterriza': {
+			// Cicada 3301 (33.5 s): la página entra enorme y transparente, como doble exposición, y se asienta en 8 cuadros
+			const k = interpolate(d, [0, 8], [0, 1], {...CL, easing: frena});
+			t = `scale(${3 - 2 * k}) rotate(${giro + (1 - k) * 9}deg)`;
+			op = interpolate(d, [0, 8], [0.3, 1], CL);
+			filtro = k < 0.97 ? `blur(${(1 - k) * 5}px) brightness(${1 + (1 - k) * 0.5})` : '';
+			break;
+		}
 		case 'cae': {
 			const k = interpolate(d, [0, 11], [0, 1], {...CL, easing: Easing.in(Easing.quad)});
 			const reb = d > 11 ? Math.sin(interpolate(d, [11, 19], [0, Math.PI], CL)) * 22 * interpolate(d, [11, 19], [1, 0.3], CL) : 0;
@@ -203,6 +217,22 @@ const Uno: React.FC<{el: ElEncima; ep: Episodio; f: number; dur: number; i: numb
 		clipPath: clip,
 	};
 	const sombra = '0 18px 40px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.5)';
+	const kp = interpolate(d, [8, 18], [0, 1], {...CL, easing: frena});
+	const pieYDato =
+		el.pie || el.dato ? (
+			<>
+				{el.pie && (
+					<div style={{position: 'absolute', left: -200, right: -200, top: h + 14, textAlign: 'center', fontFamily: F.redonda, fontWeight: 700, fontSize: Math.max(26, Math.min(44, w * 0.09)), letterSpacing: 1, textTransform: 'uppercase', color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.9)', opacity: kp, transform: `translateY(${(1 - kp) * 10}px)`}}>
+						{el.pie}
+					</div>
+				)}
+				{el.dato && (
+					<div style={{position: 'absolute', left: w + 40, top: h * 0.32, fontFamily: F.redonda, fontWeight: 500, fontSize: Math.max(60, h * 0.28), color: '#fff', whiteSpace: 'nowrap', textShadow: '0 0 14px rgba(255,255,255,0.35)', opacity: interpolate(d, [14, 24], [0, 1], CL), filter: d < 24 ? `blur(${interpolate(d, [14, 24], [8, 0], CL)}px)` : undefined}}>
+						{el.dato}
+					</div>
+				)}
+			</>
+		) : null;
 	if (modo === 'linea') {
 		const hv = Math.max(6, h * abre);
 		const wv = w * ancho;
@@ -218,6 +248,15 @@ const Uno: React.FC<{el: ElEncima; ep: Episodio; f: number; dur: number; i: numb
 					<path d={camino} transform="translate(20 20)" fill="none" stroke="#fff" strokeWidth={9} strokeLinejoin="round" />
 					<path d={rectMano(wv, hv, `n${i}`)} transform="translate(20 20)" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={4} />
 				</svg>
+				{abre > 0.98 && <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h}}>{pieYDato}</div>}
+			</div>
+		);
+	}
+	if (marco === 'vidrio') {
+		return (
+			<div style={{...caja, transform: `${t || ''} perspective(900px) rotateY(${el.x && el.x < 0 ? 18 : -18}deg)`}}>
+				<div style={{position: 'absolute', inset: 0, borderRadius: 18, background: 'linear-gradient(135deg, rgba(255,255,255,0.32), rgba(255,255,255,0.08))', border: '2px solid rgba(255,255,255,0.45)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', boxShadow: '0 16px 40px rgba(0,0,0,0.45)'}} />
+				<Contenido el={el} ep={ep} d={d} dur={dur} />
 			</div>
 		);
 	}
@@ -258,6 +297,7 @@ const Uno: React.FC<{el: ElEncima; ep: Episodio; f: number; dur: number; i: numb
 					</svg>
 				)}
 			</div>
+			{pieYDato}
 		</div>
 	);
 };

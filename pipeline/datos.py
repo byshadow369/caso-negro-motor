@@ -217,6 +217,10 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                         S("rotulador", inicio + w["f"], 0.22)
                 if c.get("entra") == "derecha":
                     S("aire", inicio + f0, 0.25)
+            elif estilo == "rasgado":
+                for k, w in enumerate(pal):
+                    if w["t"] != "/" and (k == 0 or pal[k - 1]["t"] == "/"):
+                        S("papel", inicio + w["f"], 0.3)
             elif estilo == "caligrafia":
                 S("aire", inicio + f0, 0.18)
         # una frase no pisa a la siguiente
@@ -266,7 +270,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         for e_ in prm.get("encima", []):
             son = {"linea": ("aire", 0.18), "sube": ("aire", 0.25), "gira": ("whoosh", 0.22), "persiana": ("ventana", 0.3),
                    "rueda": ("whoosh", 0.25), "vuela": ("aire", 0.2), "cae": ("golpe_suave", 0.3), "funde": ("aire", 0.12),
-                   "brota": ("pop", 0.14), "sello": ("golpe", 0.4)}.get(e_.get("aparece", "funde"))
+                   "brota": ("pop", 0.14), "sello": ("golpe", 0.4), "aterriza": ("aire", 0.3)}.get(e_.get("aparece", "funde"))
             if son:
                 S(son[0], inicio + e_.get("enFrame", 0) + (10 if e_.get("aparece") == "cae" else 0), son[1])
         if prm.get("congelar"):
@@ -548,7 +552,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
                          "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
                          "luz": [("aire", 0.2, 8)], "quemado": [("flash", 0.22, 3)], "gira": [("whoosh", 0.25, 4)],
-                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
+                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "pared": [("whoosh", 0.3, 12)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
                          # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
                          "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
                          "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],

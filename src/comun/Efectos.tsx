@@ -76,6 +76,26 @@ const colorear = (modo: string | undefined, k: number, f: number): Colorear => {
 };
 
 /** Filtro SVG de aberración cromática: rojo a un lado, cian al otro (sin copiar la escena). */
+/** ONDEA (Redoine 13 s: la bandera de Francia flameando): la imagen se ondula como una tela, con ondas
+ *  que viajan de izquierda a derecha y bandas de luz y sombra. fuerza 1 = bandera; 0,4 = cortina suave. */
+const Ondea: React.FC<{id: string; f: number; fuerza: number}> = ({id, f, fuerza}) => (
+	<svg width={0} height={0} style={{position: 'absolute'}}>
+		<filter id={id} x="-2%" y="-4%" width="104%" height="108%" colorInterpolationFilters="sRGB">
+			<feTurbulence type="fractalNoise" baseFrequency="0.0032 0.0009" numOctaves={2} seed={11} result="n0" />
+			<feOffset in="n0" dx={-f * 5} dy={0} result="n" />
+			<feDisplacementMap in="SourceGraphic" in2="n" scale={46 * fuerza} xChannelSelector="R" yChannelSelector="G" result="d" />
+			<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.35" result="luz" />
+			<feComponentTransfer in="n" result="sombra">
+				<feFuncR type="linear" slope={0.9 * fuerza} intercept={1 - 0.45 * fuerza} />
+				<feFuncG type="linear" slope={0.9 * fuerza} intercept={1 - 0.45 * fuerza} />
+				<feFuncB type="linear" slope={0.9 * fuerza} intercept={1 - 0.45 * fuerza} />
+			</feComponentTransfer>
+			<feBlend in="d" in2="sombra" mode="multiply" result="s" />
+			<feComposite in="s" in2="d" operator="in" />
+		</filter>
+	</svg>
+);
+
 const Aberracion: React.FC<{id: string; px: number}> = ({id, px}) => (
 	<svg width={0} height={0} style={{position: 'absolute'}}>
 		<filter id={id} x="-2%" y="0" width="104%" height="100%" colorInterpolationFilters="sRGB">
@@ -101,6 +121,8 @@ export const EfectosPlano: React.FC<{params: Record<string, unknown>; children: 
 	const ab = ((params.aberracion as number | undefined) ?? 0) + (modo === 'vhs' ? 3 : 0);
 	const cong = params.congelar as Ev | undefined;
 	const parp = params.parpadeo as Ev | undefined;
+	const ondea = params.ondea === true ? 1 : typeof params.ondea === 'number' ? (params.ondea as number) : 0;
+	const idOnda = `${id}o`;
 	let contenido = <>{children}</>;
 	if (cong) {
 		// siempre el mismo árbol (Freeze con active): así la escena no se vuelve a montar al trabarse
@@ -114,7 +136,7 @@ export const EfectosPlano: React.FC<{params: Record<string, unknown>; children: 
 			</Freeze>
 		);
 	}
-	const filtro = [c.filtro, ab > 0 ? `url(#${id})` : ''].filter(Boolean).join(' ');
+	const filtro = [ondea > 0 ? `url(#${idOnda})` : '', c.filtro, ab > 0 ? `url(#${id})` : ''].filter(Boolean).join(' ');
 	let brillo = 0;
 	if (parp) {
 		const a = parp.enFrame ?? 0;
@@ -125,10 +147,11 @@ export const EfectosPlano: React.FC<{params: Record<string, unknown>; children: 
 	// "cine": true = franjas negras de cine (2,39:1) sobre el material de época (Pirámides 4 s)
 	const cine = params.cine === true;
 	const franja = cine ? 138 : 0;
-	if (!modo && !ab && !cong && !parp && !cine) return <>{children}</>;
+	if (!modo && !ab && !cong && !parp && !cine && !ondea) return <>{children}</>;
 	return (
 		<AbsoluteFill>
 			{ab > 0 && <Aberracion id={id} px={ab} />}
+			{ondea > 0 && <Ondea id={idOnda} f={f} fuerza={ondea} />}
 			<AbsoluteFill style={{filter: filtro || undefined}}>{contenido}</AbsoluteFill>
 			{c.capas}
 			{brillo > 0 && <AbsoluteFill style={{background: '#fff', opacity: brillo, mixBlendMode: 'screen'}} />}

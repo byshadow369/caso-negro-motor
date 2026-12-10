@@ -13,9 +13,11 @@ import {CL} from './util';
  *  etiqueta  {x, y, tx, ty, texto, color?} punto + línea roja curva hasta una etiqueta negra
  *                                         ("color": "amarilla" = etiqueta de resaltador; "blanca" = pegatina)
  *  mide      {x1, y1, x2, y2, texto?}     línea roja que mide, con topes y la medida en el medio
- *  contorno  {puntos: [[x, y], …], cerrado?} línea blanca punteada que dibuja un contorno («aquí»)
+ *  contorno  {puntos: [[x, y], …], cerrado?, color?, solido?, tam?} línea blanca punteada que dibuja un contorno
+ *                                         («aquí»); con "cerrado": false es una ruta, y "solido": true la hace gruesa y
+ *                                         con brillo (el río rojo de Chernóbil, la ruta del ejército en Pirámides)
  *  hilo      {desde: [x, y], hasta: [x, y]} hilo rojo con chinchetas (pruebas conectadas)
- *  flecha    {x1, y1, x2, y2}             flecha roja que se dibuja
+ *  flecha    {x1, y1, x2, y2, curva?}     flecha roja que se dibuja (curva = px de arco, como la de BonziBuddy)
  *  contador  {x, y, de, a, sufijo?, tam?} número rojo digital que sube dentro de un objeto
  *  foco      {x, y, r}                    reflector: todo se oscurece menos un círculo de luz
  *  cinta     {texto?, dura?}               dos cintas de «escena del crimen» cruzadas EN PRIMER PLANO, con la escena
@@ -60,6 +62,8 @@ export type Marca = {
 	tam?: number;
 	mezcla?: string;
 	dura?: number;
+	curva?: number;
+	solido?: boolean;
 };
 
 /** De coordenadas de la marca (desde el centro, en su capa z) a px de pantalla. */
@@ -141,6 +145,39 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 		}
 		case 'etiqueta': {
 			const [px, py] = P(m.x ?? 0, m.y ?? 0, z);
+			if (m.color === 'linea') {
+				// A858 (17.4 s): línea blanca recta que sale del borde y un número blanco que entra desenfocado
+				const [qx, qy] = P(m.tx ?? (m.x ?? 0) + 120, m.ty ?? (m.y ?? 0) - 10, z);
+				const kl = interpolate(d, [0, 6], [0, 1], {...CL, easing: frena});
+				const kt = interpolate(d, [4, 13], [0, 1], {...CL, easing: frena});
+				const ex = px + (qx - px) * kl;
+				const ey = py + (qy - py) * kl;
+				return (
+					<>
+						<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+							<line x1={px} y1={py} x2={ex} y2={ey} stroke="#f2f2f2" strokeWidth={3} strokeLinecap="round" />
+						</svg>
+						<div
+							style={{
+								position: 'absolute',
+								left: qx + (qx >= px ? 14 : -14),
+								top: qy,
+								transform: `translate(${qx >= px ? 0 : -100}%, -50%) translateX(${(1 - kt) * (qx >= px ? -18 : 18)}px)`,
+								opacity: kt,
+								filter: kt < 0.98 ? `blur(${(1 - kt) * 9}px)` : undefined,
+								color: '#f4f4f4',
+								fontFamily: F.texto,
+								fontWeight: 800,
+								fontSize: m.tam ?? 44,
+								whiteSpace: 'nowrap',
+								textShadow: '0 3px 10px rgba(0,0,0,0.8)',
+							}}
+						>
+							{m.texto}
+						</div>
+					</>
+				);
+			}
 			const [tx, ty] = P(m.tx ?? (m.x ?? 0) + 260, m.ty ?? (m.y ?? 0) - 160, z);
 			const cx = (px + tx) / 2 + (ty - py) * 0.18;
 			const cy = (py + ty) / 2 - Math.abs(tx - px) * 0.18;
@@ -217,8 +254,13 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 							<path d={dd} fill="none" stroke="#fff" strokeWidth={10} strokeDasharray={largo + 10} strokeDashoffset={(largo + 10) * (1 - kc)} />
 						</mask>
 					</defs>
-					<path d={dd} fill={m.color === 'rojo' ? 'rgba(255,20,20,0.12)' : 'rgba(255,255,255,0.05)'} opacity={kc} />
-					<path d={dd} fill="none" stroke={m.color === 'rojo' ? ROJO : '#fff'} strokeWidth={4} strokeDasharray="2 12" strokeLinecap="round" mask={`url(#mc${i})`} style={{filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.8))'}} />
+					{m.cerrado !== false && <path d={dd} fill={m.color === 'rojo' ? 'rgba(255,20,20,0.12)' : 'rgba(255,255,255,0.05)'} opacity={kc} />}
+					{m.solido ? (
+						// ruta gruesa que brilla (Chernóbil 27 s: el río en rojo sobre el satélite; Pirámides: la ruta del ejército)
+						<path d={dd} fill="none" stroke={m.color === 'rojo' ? ROJO : '#fff'} strokeWidth={m.tam ?? 12} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={largo + 10} strokeDashoffset={(largo + 10) * (1 - kc)} style={{filter: m.color === 'rojo' ? halo : 'drop-shadow(0 0 8px rgba(255,255,255,0.85))'}} />
+					) : (
+						<path d={dd} fill="none" stroke={m.color === 'rojo' ? ROJO : '#fff'} strokeWidth={4} strokeDasharray="2 12" strokeLinecap="round" mask={`url(#mc${i})`} style={{filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.8))'}} />
+					)}
 				</svg>
 			);
 		}
@@ -244,15 +286,26 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 			);
 		}
 		case 'flecha': {
+			// "curva": px que se arquea (BonziBuddy 7 s: la flecha roja curva que cae sobre el monitor, con estela)
 			const [ax, ay] = P(m.x1 ?? -200, m.y1 ?? 0, z);
 			const [bx, by] = P(m.x2 ?? 200, m.y2 ?? 0, z);
-			const ex = ax + (bx - ax) * k;
-			const ey = ay + (by - ay) * k;
-			const ang = Math.atan2(by - ay, bx - ax);
+			const cv = m.curva ?? 0;
+			const largo = Math.hypot(bx - ax, by - ay) || 1;
+			const [cx, cy] = [(ax + bx) / 2 - ((by - ay) / largo) * cv, (ay + by) / 2 + ((bx - ax) / largo) * cv];
+			const pt = (t: number): [number, number] => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by];
+			const [ex, ey] = pt(k);
+			const [px, py] = pt(Math.max(0, k - 0.02));
+			const ang = Math.atan2(ey - py, ex - px) || Math.atan2(by - ay, bx - ax);
 			const pu = 26;
+			const n = 40;
+			let dd = '';
+			for (let q = 0; q <= n; q++) {
+				const [x, y] = pt((q / n) * k);
+				dd += `${q ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+			}
 			return (
 				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
-					<line x1={ax} y1={ay} x2={ex} y2={ey} stroke={ROJO} strokeWidth={6} strokeLinecap="round" />
+					<path d={dd} fill="none" stroke={ROJO} strokeWidth={6} strokeLinecap="round" />
 					<path
 						d={`M${ex + Math.cos(ang + 2.6) * pu} ${ey + Math.sin(ang + 2.6) * pu} L${ex} ${ey} L${ex + Math.cos(ang - 2.6) * pu} ${ey + Math.sin(ang - 2.6) * pu}`}
 						fill="none"

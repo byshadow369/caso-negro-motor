@@ -47,7 +47,7 @@ TRANSICIONES = {
     "empuje": 10, "empujelado": 10, "golpe": 6, "disuelve": 14, "volteo": 8, "cae": 14,
     "zoomradial": 10, "zoom": 12, "atraviesa": 24, "barrido": 12, "latigo": 10,
     # de material y de impacto
-    "luz": 14, "quemado": 8, "gira": 12, "tapa": 18, "persiana": 18, "lente": 14, "humo": 20, "tinta": 18, "tunel": 16, "destello": 6, "iris": 16, "cubo": 18, "glitch": 10,
+    "luz": 14, "quemado": 8, "gira": 12, "tapa": 18, "persiana": 18, "lente": 14, "pared": 24, "humo": 20, "tinta": 18, "tunel": 16, "destello": 6, "iris": 16, "cubo": 18, "glitch": 10,
     "fundido": 16}
 # Antes había transiciones prohibidas; el 9-dic-2026 el dueño pidió el catálogo entero de la referencia.
 TRANSICIONES_PROHIBIDAS: set = set()
