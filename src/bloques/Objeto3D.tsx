@@ -112,22 +112,23 @@ const Moneda: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => 
 								width: R * 2,
 								height: R * 2,
 								borderRadius: '50%',
-								transform: `translateZ(${(i - capas / 2) * 2.4}px)`,
+								transform: `translateZ(${(i - capas / 2) * 2.4}px)${i === 0 ? ' rotateY(180deg)' : ''}`,
 								background: i === capas - 1 || i === 0 ? 'radial-gradient(circle at 35% 30%, #ffe38a, #e7a514 55%, #9a6406)' : '#8a5a06',
 								display: 'flex',
 								alignItems: 'center',
 								justifyContent: 'center',
 								boxShadow: i === capas - 1 ? 'inset 0 0 0 14px rgba(255,236,170,0.55), inset 0 0 40px rgba(0,0,0,0.35)' : undefined,
-								backfaceVisibility: 'hidden',
+								// las dos caras se ocultan de espaldas (la de atrás está dada vuelta); el canto, siempre visible
+								backfaceVisibility: i === 0 || i === capas - 1 ? 'hidden' : 'visible',
 							}}
 						>
 							{(i === capas - 1 || i === 0) &&
 								(prm.img ? (
-									<div style={{width: R * 1.5, height: R * 1.5, borderRadius: '50%', overflow: 'hidden', transform: i === 0 ? 'scaleX(-1)' : undefined}}>
+									<div style={{width: R * 1.5, height: R * 1.5, borderRadius: '50%', overflow: 'hidden'}}>
 										<Foto ep={ep} img={prm.img} />
 									</div>
 								) : (
-									<div style={{transform: i === 0 ? 'scaleX(-1)' : undefined}}>
+									<div>
 										<Icono nombre={prm.icono ?? 'bitcoin'} tam={250} color="#fff6d6" grosor={1.8} brillo={false} />
 									</div>
 								))}
@@ -153,8 +154,8 @@ const Moneda: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}) => 
 const Muro: React.FC<{prm: Prm; ep: Episodio; f: number; dur: number}> = ({prm, ep, f, dur}) => {
 	const imgs: string[] = prm.imgs ?? [];
 	const vertical = !!prm.vertical;
-	const w = vertical ? 300 : 460;
-	const h = vertical ? 530 : 300;
+	const w = vertical ? 250 : 440;
+	const h = vertical ? 430 : 285; // dos filas que entran enteras en 1080
 	const cols = Math.max(4, Math.ceil(imgs.length / 2) + 1);
 	const viaje = interpolate(f, [0, dur], [-260, 260], CL);
 	return (
@@ -298,7 +299,7 @@ const Maqueta: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f, dur}) =>
 	const orb = interpolate(f, [0, dur], [-22, -8], CL);
 	return (
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #fbfbfc 0%, #d9dade 70%, #b9bbc0 100%)', perspective: 1700, perspectiveOrigin: '50% 30%'}}>
-			<div style={{position: 'absolute', left: 960, top: 700, transformStyle: 'preserve-3d', transform: `rotateX(-24deg) rotateY(${orb}deg)`}}>
+			<div style={{position: 'absolute', left: 960, top: 790, transformStyle: 'preserve-3d', transform: `rotateX(-24deg) rotateY(${orb}deg) scale(0.9)`}}>
 				{/* piso de azulejos blancos */}
 				<div style={{position: 'absolute', left: -1400, top: -1400, width: 2800, height: 2800, transform: 'rotateX(90deg)', background: 'linear-gradient(90deg, rgba(0,0,0,0.07) 2px, transparent 2px) 0 0 / 90px 90px, linear-gradient(rgba(0,0,0,0.07) 2px, transparent 2px) 0 0 / 90px 90px, radial-gradient(circle, #f4f4f6 0%, #d7d8dc 70%)'}} />
 				{bloques.map((b, i) => {
@@ -310,7 +311,7 @@ const Maqueta: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f, dur}) =>
 					if (!b.texto) return null;
 					const a = (b.enFrame ?? i * 8) + 20;
 					const k = interpolate(f, [a, a + 14], [0, 1], {...CL, easing: frena});
-					const alto = (b.h ?? 300) + 170 + (i % 2) * 70;
+					const alto = (b.h ?? 300) + 110 + (i % 2) * 55; // la etiqueta no se sale por arriba
 					return (
 						<div key={`e${i}`} style={{position: 'absolute', left: b.x ?? 0, top: 0, transformStyle: 'preserve-3d', transform: `translateZ(${b.z ?? 0}px) rotateY(${-orb}deg)`, opacity: k}}>
 							<div style={{position: 'absolute', left: -2, top: -alto, width: 4, height: (alto - (b.h ?? 300)) * k, background: ROJO, boxShadow: `0 0 10px ${ROJO}`}} />

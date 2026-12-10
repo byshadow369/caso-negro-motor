@@ -10,6 +10,8 @@ import type {BloqueProps} from '../tipos';
  * 3:2 (o 1:1, 3:4, 9:16 para fotos verticales). Para dejar sitio a una frase al costado usar
  * lado: "izquierda" | "derecha" (la tarjeta se corre a ESE lado) y una clave con pos del lado contrario.
  * params: {img? | video?, formato?, lado?, ancho?, giro?, kb?: [zoomIni, zoomFin]}
+ * encuadre: "arriba" | "abajo" | "izquierda" | "derecha" | "50% 20%": qué parte se ve si la foto
+ * no entra entera (retratos en tarjeta 16:9 → "arriba", así no se corta la cabeza).
  * El video se baja de Commons en la nube (recurso con "video": "Archivo.webm", "desde", "dura").
  * tarjeta: false → SIN tarjeta, a pantalla completa (videos de ambiente, fotos grandes, momentos de
  * tensión): Ken Burns más marcado, viñeta y degradado abajo para que se lea el texto.
@@ -41,20 +43,23 @@ export const Medio: React.FC<BloqueProps> = ({p, ep}) => {
 	const largo = p.duracion + p.trans;
 	const [z0, z1] = (p.params.kb as number[]) ?? [1.03, 1.14];
 	const kb = iv(f, [0, largo], [z0, z1]);
+	// encuadre: qué parte de la foto se ve cuando no entra entera ("arriba" para retratos: no corta la cabeza)
+	const ENC: Record<string, string> = {arriba: '50% 12%', abajo: '50% 88%', izquierda: '15% 50%', derecha: '85% 50%'};
+	const enc: string = ENC[p.params.encuadre] ?? p.params.encuadre ?? '50% 50%';
 	const vidF = r?.video && r.dur ? Math.max(1, Math.round(r.dur * 30)) : 0;
 	const contenido = r?.video ? (
 		<Loop durationInFrames={vidF}>
-			<OffthreadVideo src={staticFile(r.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+			<OffthreadVideo src={staticFile(r.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: enc}} />
 		</Loop>
 	) : (
-		<Foto r={r} nombre={clave} />
+		<Foto r={r} nombre={clave} style={{objectPosition: enc}} />
 	);
 	if (p.params.tarjeta === false) return <PantallaCompleta p={p}>{contenido}</PantallaCompleta>;
 	return (
 		<AbsoluteFill style={{perspective: 1700, perspectiveOrigin: '50% 45%'}}>
 			<AbsoluteFill style={{transformStyle: 'preserve-3d', transform: `translate(${fl.x}px, ${fl.y}px) rotateX(${fl.rx}deg) rotateY(${fl.ry}deg)`}}>
 				<Losa w={w} h={h} x={x} y={-20} rx={4} ry={ry} rz={lado === 'izquierda' ? 1.5 : -1.5}>
-					<AbsoluteFill style={{transform: `scale(${kb})`}}>{contenido}</AbsoluteFill>
+					<AbsoluteFill style={{transform: `scale(${kb})`, transformOrigin: enc}}>{contenido}</AbsoluteFill>
 				</Losa>
 			</AbsoluteFill>
 		</AbsoluteFill>

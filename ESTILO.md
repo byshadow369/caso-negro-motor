@@ -229,6 +229,7 @@ Coordenadas en px desde el centro de la pantalla. En `Escena25D` llevan además 
 - **`"aberracion": 4`:** colores corridos en los bordes (Habitación 1046).
 - **`"congelar": {"en": "traba", "dura": 4.5, "cada": 6}`:** la imagen se traba (el sistema que se cuelga).
 - **`"parpadeo": {"en": "…", "dura": 2}`:** parpadeo a pantalla completa, nunca más de 3 por segundo.
+- **`"encuadre": "arriba"`** (bloque `Medio`): qué parte de la foto se ve cuando no entra entera. Los retratos en tarjeta 16:9 van con `"arriba"`, para no cortar la cabeza.
 - **Paleta del episodio:** `"paleta": {"tinte": "#1d3a48", "fuerza": 0.2, "vineta": 0.3}` en el storyboard. Es un tinte y una viñeta comunes, para que material de fuentes distintas parezca uno solo.
 
 ### 11.7 Bloques nuevos

@@ -341,7 +341,7 @@ const lienzoIcono = (c: Capa) => async () => {
 	return cv;
 };
 
-const SILUETAS: Record<string, [number, number, number]> = {blanca: [1, 1, 1], roja: [1, 0.1, 0.1], negra: [0.02, 0.02, 0.03]};
+const SILUETAS: Record<string, [number, number, number]> = {blanca: [0.9, 0.9, 0.92], roja: [0.92, 0.1, 0.1], negra: [0.02, 0.02, 0.03]};
 
 /** Una capa ya preparada (foto, texto o ícono) puesta en la escena a su distancia. */
 const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; altoBase: number}> = ({c, prep, e, k, altoBase}) => {
@@ -392,8 +392,8 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 		mat.uniforms.uSilK.value = 1;
 	}
 	if (haloMat) {
-		haloMat.uniforms.uBias.value = 4.5;
-		haloMat.uniforms.uOpac.value = entra * 0.75 * (0.9 + 0.1 * Math.sin(e.f * 0.11 + k));
+		haloMat.uniforms.uBias.value = 3.5;
+		haloMat.uniforms.uOpac.value = entra * 0.28 * (0.9 + 0.1 * Math.sin(e.f * 0.11 + k));
 	}
 	sombraMat.uniforms.uBias.value = 3.2;
 	sombraMat.uniforms.uOpac.value = entra * 0.55;
@@ -403,7 +403,7 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 	const conSombra = c.sombra ?? !!c.papel;
 	return (
 		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[c.espejo ? -1 : 1, 1, 1]}>
-			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.06, 1.03, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
+			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.025, 1.012, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
 			{conSombra && <mesh geometry={geo} material={sombraMat} position={[alto * 0.025, -alto * 0.035, -0.02]} renderOrder={1 + z * 10 - 0.5} />}
 			<mesh geometry={geo} material={mat} renderOrder={1 + z * 10} />
 		</group>

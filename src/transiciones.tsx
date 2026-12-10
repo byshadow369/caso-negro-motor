@@ -287,24 +287,27 @@ const Volteo: React.FC<Props> = ({children, presentationDirection, presentationP
 	);
 };
 
-/** HUMO (20 cuadros, transición «de material»): una nube de humo llena la pantalla y al irse deja la
- *  escena nueva. El humo es ruido fractal que se desplaza (SVG), sin imágenes externas. */
+/** HUMO (20 cuadros, transición «de material»): un humo gris oscuro entra de costado, tapa la escena
+ *  unos pocos cuadros y al disiparse deja la nueva. Bordes muy suaves (ruido fractal grande y
+ *  desenfocado), nunca una pantalla blanca. */
 const Humo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
 	const id = useIdLimpio();
-	if (presentationDirection === 'exiting') return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0}}>{children}</AbsoluteFill>;
-	// umbral: 1 = sin humo, 0 = todo tapado (llega a 0 en la mitad)
-	const t = p < 0.5 ? interpolate(p, [0, 0.5], [1.05, -0.15], {...CL, easing: Easing.inOut(Easing.quad)}) : interpolate(p, [0.5, 1], [-0.15, 1.05], {...CL, easing: Easing.inOut(Easing.quad)});
-	const s = 5;
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, filter: `blur(${interpolate(p, [0, 0.5], [0, 6], CL)}px)`}}>{children}</AbsoluteFill>;
+	}
+	// umbral: alto = sin humo, bajo = todo tapado (solo alrededor de la mitad)
+	const t = p < 0.5 ? interpolate(p, [0, 0.5], [1.6, -0.2], {...CL, easing: Easing.inOut(Easing.sin)}) : interpolate(p, [0.5, 1], [-0.2, 1.6], {...CL, easing: Easing.inOut(Easing.sin)});
+	const s = 2.4; // pendiente baja = bordes de humo difusos
 	return (
 		<AbsoluteFill>
-			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, filter: p < 0.8 ? `blur(${interpolate(p, [0.5, 0.8], [6, 0], CL)}px)` : undefined}}>{children}</AbsoluteFill>
 			<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
 				<filter id={id} x="0" y="0" width="100%" height="100%">
-					<feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves={4} seed={7} />
-					<feColorMatrix type="matrix" values={`0 0 0 0 0.82  0 0 0 0 0.83  0 0 0 0 0.85  ${s} 0 0 0 ${-s * t}`} />
-					<feGaussianBlur stdDeviation={5} />
+					<feTurbulence type="fractalNoise" baseFrequency="0.0022 0.0034" numOctaves={5} seed={7} />
+					<feColorMatrix type="matrix" values={`0 0 0 0 0.36  0 0 0 0 0.37  0 0 0 0 0.39  ${s} 0 0 0 ${-s * t * 0.62}`} />
+					<feGaussianBlur stdDeviation={18} />
 				</filter>
-				<rect x={-400 + p * 380} y={-60 - p * 120} width={2800} height={1400} filter={`url(#${id})`} />
+				<rect x={-700 + p * 620} y={-160 - p * 90} width={3300} height={1500} filter={`url(#${id})`} />
 			</svg>
 		</AbsoluteFill>
 	);
@@ -511,7 +514,9 @@ const Cae: React.FC<Props> = ({children, presentationDirection, presentationProg
 
 /** Texto gigante que la cámara atraviesa (transición «atraviesa», con params.atraviesa = "4 DE ENERO").
  *  Se dibuja encima de las dos imágenes. */
-const AtraviesaTexto: React.FC<Props & {texto: string}> = ({children, presentationDirection, presentationProgress: p, texto}) => {
+const AtraviesaTexto: React.FC<Props> = ({children, presentationDirection, presentationProgress: p, passedProps}) => {
+	// Remotion entrega las props de la presentación en passedProps (no sueltas)
+	const texto = String((passedProps as {texto?: string})?.texto ?? '');
 	if (presentationDirection === 'exiting') {
 		return <AbsoluteFill style={{opacity: p < 0.55 ? 1 : 0, filter: `brightness(${1 - interpolate(p, [0, 0.4], [0, 0.65], CL)})`}}>{children}</AbsoluteFill>;
 	}

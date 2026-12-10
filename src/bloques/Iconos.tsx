@@ -222,7 +222,7 @@ export const Iconos: React.FC<BloqueProps> = ({p}) => {
 			const anillo = i % 2;
 			const ang = (i / n) * Math.PI * 2 + random(`r${i}`) * 0.25;
 			const r = 300 + anillo * 150;
-			return {x: Math.cos(ang) * r * 1.5, y: Math.sin(ang) * r * 0.78 - 40, en: a + 8 + i * 2};
+			return {x: Math.cos(ang) * r * 1.5, y: Math.sin(ang) * r * 0.66 - 50, en: a + 8 + i * 2};
 		});
 		const cont: {de?: number; a?: number; enFrame?: number; sufijo?: string} | undefined = prm.contador;
 		const tc = cont ? interpolate(f, [cont.enFrame ?? a, (cont.enFrame ?? a) + 75], [0, 1], {...CL, easing: Easing.out(Easing.cubic)}) : 0;
@@ -230,15 +230,15 @@ export const Iconos: React.FC<BloqueProps> = ({p}) => {
 			<>
 				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
 					{nodos.map((q, i) => (
-						<Enlace key={i} a={[0, -40]} b={[q.x, q.y]} k={interpolate(f, [q.en, q.en + 12], [0, 1], CL)} color={col} margen={70} />
+						<Enlace key={i} a={[0, -50]} b={[q.x, q.y]} k={interpolate(f, [q.en, q.en + 12], [0, 1], CL)} color={col} margen={70} />
 					))}
 				</svg>
 				{nodos.map((q, i) => (
 					<Pieza key={i} n={{icono: 'usuario', x: q.x, y: q.y, tam: 70, enFrame: q.en}} f={f} color={col} flota={i} />
 				))}
-				<Pieza n={{icono: prm.icono ?? 'hacker', x: 0, y: -40, tam: 190, enFrame: 0}} f={f} color="#ffffff" />
+				<Pieza n={{icono: prm.icono ?? 'hacker', x: 0, y: -50, tam: 190, enFrame: 0}} f={f} color="#ffffff" />
 				{cont && (
-					<div style={{position: 'absolute', left: 0, right: 0, top: 930, textAlign: 'center', fontFamily: F.impacto, fontSize: 92, letterSpacing: 4, color: col, textShadow: `0 0 18px ${col}`, opacity: f >= (cont.enFrame ?? a) ? 1 : 0}}>
+					<div style={{position: 'absolute', left: 0, right: 0, top: 875, textAlign: 'center', fontFamily: F.impacto, fontSize: 96, letterSpacing: 4, color: col, textShadow: `0 0 18px ${col}`, opacity: f >= (cont.enFrame ?? a) ? 1 : 0}}>
 						{String(Math.round((cont.de ?? 0) + ((cont.a ?? 1000) - (cont.de ?? 0)) * tc)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
 						{cont.sufijo ?? ''}
 					</div>
