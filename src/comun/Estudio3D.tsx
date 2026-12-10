@@ -61,12 +61,12 @@ const Ambiente: React.FC<{claro: boolean}> = ({claro}) => {
 	const {gl, scene} = useThree();
 	useMemo(() => {
 		gl.toneMapping = THREE.ACESFilmicToneMapping;
-		gl.toneMappingExposure = claro ? 1.05 : 1.15;
+		gl.toneMappingExposure = claro ? 0.78 : 1.15;
 		gl.shadowMap.enabled = true;
 		gl.shadowMap.type = THREE.PCFSoftShadowMap;
 		const pm = new THREE.PMREMGenerator(gl);
 		scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-		scene.environmentIntensity = claro ? 0.9 : 0.55;
+		scene.environmentIntensity = claro ? 0.45 : 0.55;
 		pm.dispose();
 	}, [gl, scene, claro]);
 	return null;
@@ -77,7 +77,7 @@ const Luces: React.FC<{claro: boolean}> = ({claro}) => (
 	<>
 		<directionalLight
 			position={[4, 7, 5]}
-			intensity={claro ? 2.2 : 2.6}
+			intensity={claro ? 2.8 : 2.6}
 			castShadow
 			shadow-mapSize-width={2048}
 			shadow-mapSize-height={2048}
@@ -90,7 +90,7 @@ const Luces: React.FC<{claro: boolean}> = ({claro}) => (
 		/>
 		<directionalLight position={[-6, 3, 2]} intensity={claro ? 0.6 : 0.45} color={claro ? '#ffffff' : '#9fb4ff'} />
 		<directionalLight position={[0, 4, -7]} intensity={claro ? 0.8 : 1.6} color={claro ? '#ffffff' : '#ffd9b0'} />
-		<ambientLight intensity={claro ? 0.25 : 0.08} />
+		<ambientLight intensity={claro ? 0.12 : 0.08} />
 	</>
 );
 

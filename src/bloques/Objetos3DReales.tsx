@@ -75,22 +75,26 @@ const MonedaMalla: React.FC<{prm: Prm; ep: Episodio; f: number}> = ({prm, ep, f}
 	const url = urlDe(ep, prm.img);
 	const icono: string = prm.icono ?? 'bitcoin';
 	const clave = `${url}${icono}`;
-	const frente = useLienzo3D(caraMoneda(url, icono, false, false), `mf${clave}`);
-	const atras = useLienzo3D(caraMoneda(url, icono, true, false), `ma${clave}`);
-	const relF = useLienzo3D(caraMoneda(url, icono, false, true), `rf${clave}`, false);
-	const relA = useLienzo3D(caraMoneda(url, icono, true, true), `ra${clave}`, false);
-	const mats = useMemo(() => {
-		const canto = new THREE.MeshStandardMaterial({color: '#d29a2c', metalness: 1, roughness: 0.3});
-		const cara = (map: THREE.Texture | null, bump: THREE.Texture | null) =>
-			new THREE.MeshStandardMaterial({map, bumpMap: bump, bumpScale: 2.2, metalness: 0.92, roughness: 0.27});
-		return [canto, cara(frente, relF), cara(atras, relA)];
-	}, [frente, atras, relF, relA]);
-	if (!frente || !atras || !relF || !relA) return null;
+	// las caras son círculos planos (su textura queda derecha); el cilindro es solo el cuerpo de oro
+	const cara = useLienzo3D(caraMoneda(url, icono, false, false), `mf${clave}`);
+	const relieve = useLienzo3D(caraMoneda(url, icono, false, true), `rf${clave}`, false);
+	const matCara = useMemo(
+		() => (cara && relieve ? new THREE.MeshStandardMaterial({map: cara, bumpMap: relieve, bumpScale: 2.2, metalness: 0.92, roughness: 0.27}) : null),
+		[cara, relieve],
+	);
+	if (!matCara) return null;
 	const entra = interpolate(f, [0, 22], [0, 1], {...CL, easing: frena});
 	return (
 		<group position={[0, 0.25 + Math.sin(f / 25) * 0.07 - (1 - entra) * 0.8, 0]} rotation={[0.08, f * 0.035, 0]} scale={0.6 + 0.4 * entra}>
-			<mesh rotation={[Math.PI / 2, 0, 0]} castShadow material={mats}>
+			<mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
 				<cylinderGeometry args={[1.55, 1.55, 0.2, 128, 1]} />
+				<meshStandardMaterial color="#d29a2c" metalness={1} roughness={0.3} />
+			</mesh>
+			<mesh position={[0, 0, 0.101]} material={matCara}>
+				<circleGeometry args={[1.55, 128]} />
+			</mesh>
+			<mesh position={[0, 0, -0.101]} rotation={[0, Math.PI, 0]} material={matCara}>
+				<circleGeometry args={[1.55, 128]} />
 			</mesh>
 			{/* canto estriado: un anillo un poco más grande */}
 			<mesh rotation={[0, 0, 0]} castShadow>
@@ -271,7 +275,7 @@ const bloquesDe = (prm: Prm): Bloque[] =>
 
 export const Maqueta3D: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f, dur}) => {
 	const bloques = bloquesDe(prm);
-	const camara: Camara3D = {pos: [3.6, 6.2, 10.5], mira: [0, 1.2, 0], fov: 30, orbita: 16, acerca: 0.07};
+	const camara: Camara3D = {pos: [7, 9.5, 16], mira: [0, 1.4, 0], fov: 30, orbita: 16, acerca: 0.07};
 	const crece = (b: Bloque, i: number) => interpolate(f, [b.enFrame ?? i * 8, (b.enFrame ?? i * 8) + 22], [0.02, 1], {...CL, easing: frena});
 	const etiquetas = bloques.map((b, i) => {
 		if (!b.texto) return null;
@@ -304,7 +308,7 @@ export const Maqueta3D: React.FC<{prm: Prm; f: number; dur: number}> = ({prm, f,
 				return (
 					<mesh key={i} position={[(b.x ?? 0) / 100, h / 2, (b.z ?? 0) / 100]} castShadow receiveShadow>
 						<boxGeometry args={[w, h, d]} />
-						<meshStandardMaterial color="#f4f4f6" roughness={0.82} metalness={0} />
+						<meshStandardMaterial color="#d8d9de" roughness={0.78} metalness={0} />
 					</mesh>
 				);
 			})}
