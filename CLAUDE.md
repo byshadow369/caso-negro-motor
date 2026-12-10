@@ -1,7 +1,7 @@
 # Motor de Cuarto Oscuro: instrucciones para Claude
 
 - **Los episodios no empiezan con una fecha:** empiezan recreando el momento más fuerte del caso, sin voz, y la voz entra cuando la escena termina (ESTILO.md §0).
-- **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
+- **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad de 2D y 2.5D (sin 3D modelado).
 - Este repo es **público**:
   - nunca subas claves (GEMINI_API_KEY, ELEVENLABS_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
   - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas y series se pueden usar como en la referencia, pero solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9 y §11.8);
@@ -24,17 +24,18 @@
   - `"efectos": "earshot"` es el valor por defecto: grabaciones de dominio público, monetizables.
   - Sonidos propios en `"sonidos"` (earshot u Openverse; ids con `python pipeline/enigma.py buscar-sonido "…"`), con `"ambiente"` y `"sfx"` en el plano.
   - Los efectos de ElevenLabs (`"elevenlabs"`) no se pueden monetizar con el plan gratis.
-- **Objetos 3D reales:** `src/comun/Estudio3D.tsx` (Three.js: luz, sombras, reflejos). Cada animación 3D nueva se hace encima. GSAP, HyperFrames, Theatre.js y Real SFX se descartaron (ESTILO.md §13).
+- **Herramientas descartadas:** GSAP, HyperFrames, Theatre.js y Real SFX (ESTILO.md §13). Three.js queda solo para el 2.5D.
 - **Reglas del usuario: nada se repite en un video (ESTILO.md §12; el validador las exige):**
   - cada imagen (persona, objeto, fondo, foto o video) se usa una sola vez; las siluetas son la excepción, y `"repetir": "por qué"` en el recurso solo si no hay otra imagen;
-  - cada episodio estrena sus animaciones 3D (bloque 3D, o modo de `Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. `Escena25D` no cuenta.
+  - **solo 2D y 2.5D** (10-dic-2026): sin objetos modelados en 3D (`RETIRADOS` en `pipeline/comun.py`, y la moneda, la laptop, la maqueta y la bóveda de `Objeto3D`). El efecto 3D sobre algo plano sí vale: tarjetas que se inclinan, recortes con paralaje, texto 2.5D;
+  - cada episodio estrena sus animaciones 2D y 2.5D (cada bloque, o modo de `Iconos`/`Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. Los bloques BASE (`Escena25D`, `Medio`, `Recorte`…) no cuentan.
 - **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
   - 25 transiciones, sin prohibidas;
   - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);
   - marcas sobre la imagen;
-  - siluetas y texto 3D en Escena25D;
+  - siluetas y texto 2.5D en Escena25D;
   - color por plano;
-  - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D`;
+  - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D` (objetos planos con efecto 3D);
   - sonidos de tramo y de revelación.
 
   Úsalo para que el video se parezca a la referencia. La prueba es `EP902_catalogo`.

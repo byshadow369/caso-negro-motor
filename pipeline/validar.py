@@ -1,7 +1,7 @@
 """Revisa un storyboard antes de gastar tiempo de nube. Devuelve errores concretos y corregibles."""
 import re
 
-from comun import (BLOQUES, BLOQUES_3D, BLOQUES_LARGOS, FORMATOS, TRANSICIONES, TRANSICIONES_PROHIBIDAS,
+from comun import (BLOQUES, BLOQUES_3D, BLOQUES_BASE, RETIRADOS, BLOQUES_LARGOS, FORMATOS, TRANSICIONES, TRANSICIONES_PROHIBIDAS,
                    buscar_ancla, palabras)
 
 PALABRAS_POR_SEG = 2.8  # ≈170 palabras/min (ritmo ágil)
@@ -50,7 +50,10 @@ def validar(sb: dict) -> list[str]:
         pid = p.get("id", f"#{n}")
         b = p.get("bloque")
         if b not in BLOQUES:
-            err.append(f"{pid}: bloque '{b}' no existe. Usa uno de: {', '.join(sorted(BLOQUES))}")
+            err.append(f"{pid}: bloque '{b}' no existe. Usa uno de: {', '.join(sorted(BLOQUES - RETIRADOS))}")
+        elif b in RETIRADOS and not sb.get("legado"):
+            err.append(f"{pid}: el bloque {b} es una animación 3D modelada y se retiró: el canal usa solo 2D y 2.5D"
+                       " (ESTILO.md §12)")
         tr = p.get("transicion", "corte")
         if tr not in TRANSICIONES:
             err.append(f"{pid}: transición '{tr}' no existe. Usa: {', '.join(TRANSICIONES)}")
@@ -174,11 +177,11 @@ def _usos_imagen(p: dict) -> list:
     return [u for u in usos if u]
 
 
-def _animacion_3d(p: dict):
-    """Qué animación 3D usa el plano: el bloque (y su modo). Escena25D no cuenta: cada una se arma con
-    piezas propias (fondo y recortes distintos), no es una animación hecha."""
+def _animacion(p: dict):
+    """Qué animación usa el plano: el bloque (y su modo). Los bloques BASE (foto, video, recortes, documento,
+    página, escena 2.5D armada con piezas propias) no cuentan: su aspecto lo da el material del episodio."""
     b = p.get("bloque")
-    if b not in BLOQUES_3D or b == "Escena25D":
+    if not b or b in BLOQUES_BASE:
         return None
     modo = p.get("params", {}).get("modo")
     return f"{b} ({modo})" if modo else b
@@ -195,21 +198,21 @@ def _sin_repetir(planos: list, recursos: dict) -> list:
             err.append(f"la imagen '{u}' se usa {len(donde)} veces ({', '.join(donde)}). Cada persona, objeto y fondo"
                        " se muestra una sola vez: busca otra imagen, usa una silueta (\"silueta\" en la capa) o, si de"
                        " verdad no hay otra, pon \"repetir\": \"por qué\" en el recurso (ESTILO.md §12)")
-    # dentro del episodio: una vez. Repetir solo si hace falta, con "repetirAnimacion": "por qué" en el plano que
+    # animaciones 2D y 2.5D, dentro del episodio: una vez. Repetir solo si hace falta, con "repetirAnimacion": "por qué" en el plano que
     # repite y cambiando lo que muestra (mismo estilo, otro contenido)
     anim: dict = {}
     for p in planos:
-        a = _animacion_3d(p)
+        a = _animacion(p)
         if not a:
             continue
         if a in anim:
             antes = anim[a]
             if not p.get("repetirAnimacion"):
-                err.append(f"{p.get('id')}: la animación 3D {a} ya se usó en {antes.get('id')}. En un episodio no se repite;"
+                err.append(f"{p.get('id')}: la animación {a} ya se usó en {antes.get('id')}. En un episodio no se repite;"
                            " si de verdad hace falta, pon \"repetirAnimacion\": \"por qué\" en el plano y cambia lo que"
                            " muestra (ESTILO.md §12)")
             elif _sin_anclas(p.get("params", {})) == _sin_anclas(antes.get("params", {})):
-                err.append(f"{p.get('id')}: repite la animación 3D {a} igual que {antes.get('id')}; cambia lo que muestra")
+                err.append(f"{p.get('id')}: repite la animación {a} igual que {antes.get('id')}; cambia lo que muestra")
         else:
             anim[a] = p
     return err
@@ -230,7 +233,7 @@ def _numero_ep(nombre: str) -> int:
 
 
 def animaciones_de_otros(sb: dict) -> dict:
-    """Animaciones 3D ya usadas por episodios ANTERIORES (número menor, sin "prueba"): {animación: episodio}."""
+    """Animaciones ya usadas por episodios ANTERIORES (número menor, sin "prueba"): {animación: episodio}."""
     import json
     from pathlib import Path
     yo = _numero_ep(sb.get("id", ""))
@@ -246,22 +249,22 @@ def animaciones_de_otros(sb: dict) -> dict:
         if otro.get("prueba"):
             continue
         for p in otro.get("planos", []):
-            a = _animacion_3d(p)
+            a = _animacion(p)
             if a:
                 usadas.setdefault(a, f.parent.name)
     return usadas
 
 
 def _nuevas_por_episodio(sb: dict, planos: list) -> list:
-    """Cada episodio crea sus propias animaciones 3D: no usa ninguna de un episodio anterior (ESTILO.md §12)."""
+    """Cada episodio estrena sus animaciones 2D y 2.5D: no usa ninguna de un episodio anterior (ESTILO.md §12)."""
     otras = animaciones_de_otros(sb)
     err, avisado = [], set()
     for p in planos:
-        a = _animacion_3d(p)
+        a = _animacion(p)
         if a and a in otras and a not in avisado:
             avisado.add(a)
-            err.append(f"{p.get('id')}: la animación 3D {a} ya se usó en {otras[a]}. Cada episodio estrena las suyas:"
-                       " crea una animación nueva en el motor (otro bloque u otro modo) (ESTILO.md §12)")
+            err.append(f"{p.get('id')}: la animación {a} ya se usó en {otras[a]}. Cada episodio estrena las suyas:"
+                       " crea una animación 2D o 2.5D nueva en el motor (otro bloque u otro modo) (ESTILO.md §12)")
     return err
 
 
@@ -272,7 +275,7 @@ ESTILOS_TEXTO = {"frase", "titulo", "rojo", "glitch", "caja", "descifra", "tecle
 TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco"}
 COLORES_PLANO = {"rojo", "verde", "sepia", "bn", "frio", "calido", "vhs"}
 MODOS = {"Iconos": {"diagrama", "transforma", "fila", "multiplica", "red", "circulos", "choque"},
-         "Objeto3D": {"sello", "moneda", "muro", "boveda", "chapa", "maqueta", "reproductor", "laptop", "reloj", "calendario"}}
+         "Objeto3D": {"sello", "muro", "chapa", "reproductor", "reloj", "calendario"}}
 
 
 def _nombres_iconos() -> set:

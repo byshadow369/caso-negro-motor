@@ -6,28 +6,19 @@ import {Icono} from '../comun/Iconos';
 import {CL, rec} from '../comun/util';
 import {F} from '../marca';
 import type {BloqueProps, Episodio} from '../tipos';
-import {Laptop3D, Maqueta3D, Moneda3D} from './Objetos3DReales';
 
 /**
- * OBJETO3D: los objetos y escenarios 3D de la referencia, en CSS 3D (rápidos y nítidos en la nube).
+ * OBJETO3D: objetos PLANOS con efecto 3D (papel, chapa, emblema, pantalla de líneas): se inclinan, flotan y
+ * tienen profundidad, pero no son modelos 3D (el canal usa solo 2D y 2.5D, ESTILO.md §12). CSS 3D.
  * params.modo:
  *  "sello"       un sello o emblema (img o icono) que cuelga y se balancea como péndulo; la cámara baja
  *                siguiendo una línea punteada (Kryptos: el sello de la CIA). texto? debajo.
- *  ("moneda", "laptop" y "maqueta" son Three.js reales, con luz, sombras y reflejos: Objetos3DReales.tsx)
- *  "moneda"      moneda 3D que gira (icono "bitcoin" o img) con un anillo rojo punteado alrededor y,
- *                opcional, usuarios a los lados (lados: true) (Silk Road).
  *  "muro"        pared de fotos flotando (imgs) que la cámara recorre; vertical: true = como pantallas de
  *                celular (4chan).
- *  "boveda"      marco de hormigón tipo bóveda con una imagen (img) o un ícono (icono) al fondo; la cámara
- *                entra. persiana: {img, en} = otra imagen que baja como persiana (Kryptos: la bandera).
  *  "chapa"       fondo de chapa perforada con una foto (img) y datos en etiquetas amarillas
  *                (datos: [{texto, en}]); suma una línea que mide con params.marcas (Kryptos).
- *  "maqueta"     maqueta blanca de bloques sobre piso de azulejos, con etiquetas negras y líneas rojas
- *                (bloques: [{x, z, w, d, h, texto?, en?}], en px de maqueta) (Chernóbil).
  *  "reproductor" un reproductor de video hecho de líneas flotando en 3D, con comentarios en código
  *                (comentarios: ["…"]) e img opcional adentro (Red Triangle).
- *  "laptop"      estudio blanco con una laptop; su pantalla (img) se pone roja con un candado en
- *                rojo.en (Marcus Hutchins: el ataque recreado). texto? en la pantalla roja.
  *  "reloj"       reloj digital 2.5D con la hora (hora: "08:00") y los dos puntos que parpadean.
  *  "calendario"  hoja de calendario en la pared con el día marcado en rojo y la luz de una persiana
  *                que pasa (mes, dia, anio) (Minecraft/Mirai: la fecha dentro de la escena).
@@ -132,42 +123,6 @@ const Muro: React.FC<{prm: Prm; ep: Episodio; f: number; dur: number}> = ({prm, 
 						</div>
 					);
 				})}
-			</div>
-		</AbsoluteFill>
-	);
-};
-
-// -------------------------------------------------------------------------------------------- bóveda
-const Boveda: React.FC<{prm: Prm; ep: Episodio; f: number; dur: number}> = ({prm, ep, f, dur}) => {
-	const entra = interpolate(f, [0, dur], [0, 420], {...CL, easing: Easing.bezier(0.3, 0, 0.6, 1)});
-	const W = 1100;
-	const H = 760;
-	const fondo = 1400;
-	const pared = (t: string, w: number, h: number, tr: string, sombra: number) => (
-		<div style={{position: 'absolute', left: -w / 2, top: -h / 2, width: w, height: h, transform: tr, background: `linear-gradient(rgba(0,0,0,${sombra}), rgba(0,0,0,${sombra})), ${HORMIGON}, #77797c`, backgroundSize: 'auto, 400px 400px, auto'}} data-t={t} />
-	);
-	const pers: {img?: string; enFrame?: number} | undefined = prm.persiana;
-	const kp = pers ? interpolate(f, [pers.enFrame ?? 30, (pers.enFrame ?? 30) + 40], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)}) : 0;
-	return (
-		<AbsoluteFill style={{perspective: 1100, perspectiveOrigin: '50% 50%', background: '#0c0c0d'}}>
-			<div style={{position: 'absolute', left: 960, top: 540, transformStyle: 'preserve-3d', transform: `translateZ(${entra}px)`}}>
-				{pared('techo', W, fondo, `translateY(${-H / 2}px) translateZ(${-fondo / 2}px) rotateX(-90deg)`, 0.25)}
-				{pared('piso', W, fondo, `translateY(${H / 2}px) translateZ(${-fondo / 2}px) rotateX(90deg)`, 0.45)}
-				{pared('izq', fondo, H, `translateX(${-W / 2}px) translateZ(${-fondo / 2}px) rotateY(90deg)`, 0.35)}
-				{pared('der', fondo, H, `translateX(${W / 2}px) translateZ(${-fondo / 2}px) rotateY(-90deg)`, 0.55)}
-				{/* al fondo: la imagen o el ícono, con su propia luz */}
-				<div style={{position: 'absolute', left: -W / 2, top: -H / 2, width: W, height: H, transform: `translateZ(${-fondo}px)`, background: '#16181b', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-					{prm.img ? <Foto ep={ep} img={prm.img} /> : <Icono nombre={prm.icono ?? 'carpeta'} tam={420} color={prm.icono ? '#fff' : '#ffd23f'} />}
-					{pers?.img && (
-						<div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: `${kp * 100}%`, overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.6)'}}>
-							<div style={{width: W, height: H}}>
-								<Foto ep={ep} img={pers.img} />
-							</div>
-							<div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, background: 'linear-gradient(#c9c9c9,#7d7d7d)'}} />
-						</div>
-					)}
-					<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.18), rgba(0,0,0,0.45))'}} />
-				</div>
 			</div>
 		</AbsoluteFill>
 	);
@@ -323,16 +278,12 @@ export const Objeto3D: React.FC<BloqueProps> = ({p, ep}) => {
 	const prm = p.params;
 	const dur = p.duracion + p.trans;
 	const modo: string = prm.modo ?? 'sello';
-	const claro = modo === 'maqueta' || modo === 'laptop';
+	const claro = false;
 	const cuerpo =
 		modo === 'sello' ? <Sello prm={prm} ep={ep} f={f} />
-		: modo === 'moneda' ? <Moneda3D prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'muro' ? <Muro prm={prm} ep={ep} f={f} dur={dur} />
-		: modo === 'boveda' ? <Boveda prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'chapa' ? <Chapa prm={prm} ep={ep} f={f} />
-		: modo === 'maqueta' ? <Maqueta3D prm={prm} f={f} dur={dur} />
 		: modo === 'reproductor' ? <Reproductor prm={prm} ep={ep} f={f} />
-		: modo === 'laptop' ? <Laptop3D prm={prm} ep={ep} f={f} dur={dur} />
 		: modo === 'reloj' ? <Reloj prm={prm} f={f} />
 		: <Calendario prm={prm} f={f} dur={dur} />;
 	return (

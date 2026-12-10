@@ -22,8 +22,16 @@ BLOQUES = {
     # catálogo de la misión 20: gráficos de íconos, comparación, chat y objetos 3D (ESTILO.md §11)
     "Iconos", "Comparar", "Chat", "Objeto3D",
 }
-BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D", "Ordenador3D", "Titulo3D", "MapaRed",
-              "LineaTiempo", "Galeria", "Recorte", "Personaje", "Navegador", "Escena25D", "MapaVuelo", "Objeto3D"}
+# Sin animaciones 3D modeladas (decisión del usuario, 10-dic-2026, ESTILO.md §12): solo 2D y 2.5D. Estos
+# bloques quedan solo para los episodios viejos ("legado": true); un episodio nuevo no los puede usar.
+RETIRADOS = {"Barco3D", "Ordenador3D", "Rejilla3D"}
+# Bloques con profundidad (2.5D o efecto 3D sobre algo plano): tiene que haber uno cada 90 s
+BLOQUES_3D = {"FotoProfundidad", "Silueta", "Titulo3D", "MapaRed", "LineaTiempo", "Galeria", "Recorte", "Personaje",
+              "Navegador", "Escena25D", "MapaVuelo", "Objeto3D"}
+# Bloques que son la BASE donde va el material del episodio (foto, video, recortes, documento, página):
+# no son «animaciones hechas», así que la regla de no repetir animaciones no los cuenta.
+BLOQUES_BASE = {"Escena25D", "Medio", "FotoProfundidad", "Recorte", "Documento", "Notas", "Archivo", "Navegador",
+                "TarjetasFlotantes", "Carpeta", "Pizarra"}
 # Bloques que pueden durar más de 9 s
 BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
                   "LineaTiempo", "Personas", "Notas", "Medio", "Recorte", "Personaje", "Navegador",

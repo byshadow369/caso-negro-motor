@@ -5,7 +5,7 @@ Estas reglas salen de comparar cuadro por cuadro un documental de referencia con
 ## 0. El arranque: una recreación, nunca una fecha
 Decisión del dueño del canal: **los videos NO empiezan con una fecha** («4 de enero de 2012…»). Empiezan **recreando lo más impactante o interesante del caso**, como una escena de película sin voz, y el guion arranca cuando esa escena termina.
 - **HACER:** que los primeros 8-15 s sean la escena misma, contada solo con imagen y sonido, y que termine en un corte fuerte (pantalla que se apaga, golpe a negro, puerta que se cierra). **Recién ahí entra la voz**, con la primera frase del guion.
-- **Ejemplo (EP001, You Are an Idiot):** una persona real de espaldas frente al ordenador. Quiere cerrar la página, le salen miniventanas y cada vez más, hasta que se traba y aparece la pantalla azul mientras la cámara se acerca. El tubo se apaga y, ya en negro, la voz dice «Solo tenías que abrir un enlace.». Se hace con `Ordenador3D` en modo `gancho` con `"persona": "<recorte>"` y `"apagar": true`: el motor sabe cuándo se apaga y hace esperar a la voz.
+- **Ejemplo (EP001, You Are an Idiot):** una persona real de espaldas frente al ordenador. Quiere cerrar la página, le salen miniventanas y cada vez más, hasta que se traba y aparece la pantalla azul mientras la cámara se acerca. El tubo se apaga y, ya en negro, la voz dice «Solo tenías que abrir un enlace.». En EP001 se hizo con `Ordenador3D`, que hoy está retirado porque es 3D modelado. Ahora se hace en 2.5D con `Escena25D`: un fondo con la persona de espaldas, la pantalla como capa y las ventanitas encima.
 - **Personas en la recreación:** una persona REAL recortada (Commons u Openverse con `"recorte": true` y, si la foto tiene más gente, `"caja": [x0, y0, x1, y1]` para quedarse con una sola; si igual queda un pedazo de otra persona pegado, `"borrar": [[x0, y0, x1, y1], …]` lo vuelve transparente, en fracciones de la foto original), **de espaldas o en silueta**. Nada de muñecos dibujados.
 - **Escenas de películas y series:** se pueden usar como en la referencia (el Zodiaco usa «Zodiac» y Chernóbil la serie de HBO), siempre como recurso `"youtube"` con `"usoJusto": true` (ver §9 y §11.8): se bajan en la nube al renderizar y nunca se suben al repo.
 - **EVITAR:** abrir con `FechaGrande`, `Anios` o una frase que empiece con una fecha (`validar.py` lo marca). La fecha va después, cuando empieza la historia.
@@ -21,7 +21,7 @@ Decisión del dueño del canal: **los videos NO empiezan con una fecha** («4 de
 - **Pantalla completa** (`"tarjeta": false`) cuando:
   - es un video de ambiente (mar, ciudad, bosque);
   - es una foto grande y horizontal que impresiona;
-  - es el 3D (barco, ordenador);
+  - es una escena 2.5D (recortes en capas);
   - es el gancho del principio, o un momento de tensión en el que la imagen tiene que llenar todo.
 - **Si el storyboard no lo dice, lo decide el motor** (`decidir_tarjeta` en `pipeline/datos.py`) con esas reglas, y nunca pone más de dos planos seguidos del mismo modo. Para forzar un modo, escribe `"tarjeta": true` o `"tarjeta": false` en los `params` del plano.
 - **HACER:** que la tarjeta tenga borde blanco **apagado**, esquinas redondeadas y el canto (la profundidad) asomando **arriba y a la izquierda**, en formato **16:9, 4:3 o 3:2** (`marco` o `formato`). Las fotos verticales pueden ir en 3:4 o 1:1.
@@ -59,8 +59,8 @@ Decisión del dueño del canal: **los videos NO empiezan con una fecha** («4 de
 - **EVITAR:** usar material con licencia NC, ND o SA (`recursos.py` lo rechaza).
 - **EVITAR:** subir al repo material de otros (videos, voces). Las escenas de películas solo entran como recurso `"youtube"` de uso justo, que se baja al renderizar (§9).
 
-## 6. Variedad de escenas (2D, 2.5D y 3D)
-Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y haya algo en 3D por lo menos cada 90 s.
+## 6. Variedad de escenas (solo 2D y 2.5D)
+El canal usa **solo 2D y 2.5D**: no hay objetos modelados en 3D (decisión del usuario del 10-dic-2026, §12). Sí vale el **efecto 3D sobre algo plano**: fotos, recortes, textos y papeles que se inclinan, flotan y tienen profundidad y paralaje. Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas, y que haya algo con profundidad (2.5D) por lo menos cada 90 s.
 
 | Tipo | Bloques | Para qué sirve |
 |---|---|---|
@@ -69,7 +69,7 @@ Alterna los tipos para que nunca se repita el mismo bloque tres veces seguidas y
 | Notas | `Notas` (`postit` o `libreta`) | Pistas, listas y teorías escritas a mano. |
 | Mapa | `MapaRuta`, `MapaRed` | Rutas y lugares. |
 | Pizarra | `Pizarra` | Personas del caso con chinchetas y sello. |
-| 3D | `Barco3D`, `Ordenador3D`, `Rejilla3D`, `Titulo3D`, `FotoProfundidad` | Un respiro de volumen. |
+| Profundidad | `Titulo3D`, `FotoProfundidad` | Un respiro de volumen: texto o foto con efecto 3D. (`Barco3D`, `Ordenador3D` y `Rejilla3D` se retiraron: eran 3D modelado.) |
 | Escena 2.5D | `Escena25D` | **Toda recreación:** fondo + personas y objetos en capas, con cámara real (§10). |
 | Mapa en vuelo | `MapaVuelo` | Lugares y rutas: la cámara vuela sobre el mapa de un punto a otro (§10). |
 | 2D | `FechaGrande`, `Contador`, `LineaTiempo`, `Documento` | Fechas, cifras y documentos. |
@@ -243,15 +243,11 @@ Coordenadas en px desde el centro de la pantalla. En `Escena25D` llevan además 
   - `choque`: dos íconos que chocan.
 - **`Comparar`:** «Apariencia» contra «Realidad» lado a lado, con foto y líneas. El lado derecho va en rojo.
 - **`Chat`:** comentarios reales como burbujas que se apilan. `final` los desenfoca bajo una palabra roja («INDIGNACIÓN»).
-- **`Objeto3D`:**
+- **`Objeto3D`** (objetos planos con efecto 3D; la moneda, la laptop, la maqueta y la bóveda se retiraron porque eran 3D modelado):
   - `sello`: péndulo con línea punteada;
-  - `moneda`: gira con un anillo rojo;
   - `muro`: pared de fotos flotando;
-  - `boveda`: hormigón, con la imagen al fondo y una persiana que baja;
   - `chapa`: chapa perforada con datos en etiquetas amarillas;
-  - `maqueta`: maqueta blanca con etiquetas negras y líneas rojas;
   - `reproductor`: reproductor de líneas con comentarios en código;
-  - `laptop`: estudio blanco con una pantalla que se pone roja con un candado;
   - `reloj`: digital, «08:00»;
   - `calendario`: en la pared, con la luz de la persiana. **La fecha va dentro de la escena**, no en una tarjeta sola, como en los videos más nuevos.
 
@@ -278,10 +274,12 @@ El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja render
 - **Excepción a mano, solo si es necesario:** si de verdad no existe otra imagen (por ejemplo, la única foto real del acusado), pon `"repetir": "por qué"` en el recurso.
 - **Al planear el paso 4 (imágenes):** cada escena pide a Flow su propio fondo y sus propios recortes. Si la historia vuelve a un lugar, se usa otro ángulo, otro momento del día u otro encuadre, no la misma imagen. Cuenta cuántas imágenes necesita el guion antes de pedirlas.
 
-**Regla 2. Las animaciones 3D no se repiten, ni en el episodio ni entre episodios.**
-- **«Animación 3D»** es cada bloque de `BLOQUES_3D`, y en `Objeto3D` cada modo por separado (sello, moneda, maqueta…). `Escena25D` no cuenta, porque no es una animación hecha: se arma con piezas propias, pero igual debe variar el movimiento de cámara.
-- **Cada episodio estrena sus animaciones 3D.** Las que ya usó un episodio anterior (de número menor y sin `"prueba"`) no se vuelven a usar. Para el episodio nuevo se crea en el motor una animación nueva: un bloque nuevo o un modo nuevo de `Objeto3D`, con Three.js. Por eso en el paso 4 hay que planear qué animaciones nuevas necesita el guion y hacerlas antes del render. Esto incluye el mapa: si un episodio ya usó `MapaVuelo`, el siguiente necesita un mapa con otra animación.
-- **Dentro del episodio, cada animación va una vez.** Solo si de verdad hace falta se repite la misma animación, con el mismo estilo pero cambiando lo que muestra (otro texto, otra imagen, otro lugar). Para eso, el plano que repite lleva `"repetirAnimacion": "por qué"`. El validador no deja repetirla idéntica.
+**Regla 2. Solo 2D y 2.5D, y cada episodio estrena sus animaciones (10-dic-2026).**
+- **No hay animaciones 3D modeladas.** Se retiraron `Barco3D`, `Ordenador3D` y `Rejilla3D`, y la moneda, la laptop, la maqueta y la bóveda de `Objeto3D`. El validador no las deja usar (solo siguen para los episodios viejos con `"legado": true`).
+- **El efecto 3D sí se queda, porque es aparte:** fotos y tarjetas que se inclinan, recortes con profundidad y paralaje (`Escena25D`), texto 2.5D, el sello que cuelga, el reloj, el calendario, el mapa inclinado, y las transiciones `cubo` y `volteo`.
+- **«Animación»** es cada bloque, y en `Iconos` y `Objeto3D` cada modo por separado (por ejemplo `Iconos (red)`). No cuentan los bloques BASE, donde el material del episodio da el aspecto: `Escena25D`, `Medio`, `FotoProfundidad`, `Recorte`, `Documento`, `Notas`, `Archivo`, `Navegador`, `TarjetasFlotantes`, `Carpeta` y `Pizarra` (`BLOQUES_BASE` en `pipeline/comun.py`). Igual conviene variar su cámara y su armado.
+- **Cada episodio estrena sus animaciones.** Las que ya usó un episodio anterior (de número menor y sin `"prueba"`) no se vuelven a usar. Para el episodio nuevo se crea en el motor una animación 2D o 2.5D nueva: un bloque nuevo o un modo nuevo. En el paso 4 hay que planear qué animaciones nuevas necesita el guion y hacerlas antes del render. Esto incluye el mapa: si un episodio ya usó `MapaVuelo`, el siguiente necesita un mapa con otra animación.
+- **Dentro del episodio, cada animación va una vez.** Solo si de verdad hace falta se repite, con el mismo estilo pero mostrando otra cosa (otro texto, otra imagen, otro lugar). Para eso, el plano que repite lleva `"repetirAnimacion": "por qué"`. El validador no deja repetirla idéntica.
 
 Los storyboards de prueba (`"prueba": true`) y los viejos (`"legado": true`) no pasan por estas dos reglas.
 
@@ -291,7 +289,7 @@ Evaluadas a pedido del usuario. Quedaron las que mejoran la calidad o hacen el r
 | herramienta | estado | para qué |
 |---|---|---|
 | Remotion | ✅ es la base | arma el video cuadro a cuadro |
-| Three.js | ✅ más uso | objetos 3D reales con `Estudio3D` (luz, sombras, reflejos) |
+| Three.js | ✅ solo para 2.5D | las capas de `Escena25D` y `FotoProfundidad` (profundidad y paralaje). Los objetos modelados en 3D se probaron y se retiraron el 10-dic-2026: el canal es 2D y 2.5D |
 | earshot | ✅ nuevo | efectos grabados de dominio público, monetizables y sin crédito |
 | Openverse (audio) | ✅ nuevo | grabaciones reales con licencia libre: sirenas, multitudes, teléfonos |
 | GSAP | ❌ descartado | Remotion ya hace las mismas curvas; dentro de Remotion GSAP recalcula toda la línea de tiempo en cada cuadro |
@@ -313,17 +311,7 @@ Evaluadas a pedido del usuario. Quedaron las que mejoran la calidad o hacen el r
   - `"ambiente": {"s": "lluvia", "vol": 0.22}` deja un fondo durante todo el plano. Se repite si es corto y entra y sale suave.
   - **Regla de mezcla:** la voz siempre encima. Un ambiente va de 0.15 a 0.3 y un efecto puntual de 0.3 a 0.6.
 
-### 13.2 Objetos 3D reales (`src/comun/Estudio3D.tsx`)
-- **`<Estudio3D>`** da a cualquier animación nueva la calidad de estudio:
-  - luz de tres puntos con sombra suave;
-  - reflejos reales en el metal y el vidrio;
-  - piso claro (con azulejos) u oscuro;
-  - cámara que orbita y se acerca despacio;
-  - lienzos (íconos, fotos, textos) como texturas, y `proyectar()` para poner etiquetas HTML sobre lo 3D.
-- **Ya son Three.js** la moneda (oro con relieve, canto y anillo rojo), la laptop (la tapa se abre y la pantalla brilla) y la maqueta (bloques con sombra y etiquetas).
-- **Las animaciones nuevas de cada episodio** (regla §12) se hacen como un modo nuevo de `Objeto3D` sobre `<Estudio3D>`.
-
-### 13.3 Render más rápido
+### 13.2 Render más rápido
 - **Video:** se reparte solo en máquinas de GitHub según el largo, unos 80 s de video por máquina, de 2 a 16. Después se une con el audio.
 - **Fotos de prueba:** un solo navegador para todos los cuadros (`pipeline/fotos.mjs`), en vez de abrir uno por cuadro.
 

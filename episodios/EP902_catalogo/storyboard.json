@@ -295,13 +295,14 @@
   },
   {
    "id": "c07",
-   "bloque": "Objeto3D",
+   "bloque": "Medio",
    "texto": "El dinero cambia de manos sin dejar huella.",
    "duracion": 6,
    "transicion": "tunel",
    "params": {
-    "modo": "moneda",
-    "lados": true
+    "img": "calle",
+    "tarjeta": false,
+    "color": "frio"
    }
   },
   {
@@ -377,12 +378,9 @@
    "duracion": 6,
    "transicion": "iris",
    "params": {
-    "modo": "boveda",
+    "modo": "sello",
     "img": "briggs",
-    "persiana": {
-     "img": "westminster",
-     "en": "cae"
-    }
+    "texto": "EL CAPITÁN"
    }
   },
   {
@@ -465,33 +463,14 @@
   },
   {
    "id": "c15",
-   "bloque": "Objeto3D",
+   "bloque": "Medio",
    "texto": "El edificio de turbinas y el reactor número tres.",
    "duracion": 6,
    "transicion": "atraviesa",
    "params": {
-    "modo": "maqueta",
-    "atraviesa": "4 DE MAYO",
-    "bloques": [
-     {
-      "x": -300,
-      "z": 0,
-      "w": 420,
-      "d": 300,
-      "h": 220,
-      "texto": "Edificio de turbinas",
-      "en": "turbinas"
-     },
-     {
-      "x": 200,
-      "z": -60,
-      "w": 300,
-      "d": 360,
-      "h": 420,
-      "texto": "Reactor número 3",
-      "en": "reactor"
-     }
-    ]
+    "img": "pentagono",
+    "tarjeta": true,
+    "atraviesa": "4 DE MAYO"
    }
   },
   {
@@ -517,17 +496,29 @@
   },
   {
    "id": "c17",
-   "bloque": "Objeto3D",
+   "bloque": "Comparar",
    "texto": "De repente, la pantalla se pone roja.",
    "duracion": 6,
    "transicion": "disolvencia",
    "params": {
-    "modo": "laptop",
-    "img": "pentagono",
-    "rojo": {
-     "en": "roja"
+    "izq": {
+     "titulo": "ANTES",
+     "img": "calle",
+     "items": [
+      {
+       "texto": "Archivos"
+      }
+     ]
     },
-    "texto": "Tus archivos están cifrados"
+    "der": {
+     "titulo": "DESPUÉS",
+     "img": "pentagono",
+     "items": [
+      {
+       "texto": "Cifrados"
+      }
+     ]
+    }
    }
   },
   {
