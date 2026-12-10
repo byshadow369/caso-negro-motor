@@ -37,6 +37,10 @@ import {Fondo} from './comun/Fondos';
 import {Claves} from './comun/Claves';
 import {EfectosPlano, Paleta} from './comun/Efectos';
 import {Marcas} from './comun/Marcas';
+import {Foro} from './bloques/Foro';
+import {Estego} from './bloques/Estego';
+import {Globo} from './bloques/Globo';
+import {Runas} from './bloques/Runas';
 import {Encima} from './comun/Encima';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
@@ -77,6 +81,10 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Comparar,
 	Chat,
 	Objeto3D,
+	Foro,
+	Estego,
+	Globo,
+	Runas,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (

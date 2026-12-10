@@ -21,6 +21,8 @@ BLOQUES = {
     "Escena25D", "MapaVuelo",
     # catálogo de la misión 20: gráficos de íconos, comparación, chat y objetos 3D (ESTILO.md §11)
     "Iconos", "Comparar", "Chat", "Objeto3D",
+    # EP004 (Cicada 3301): foro anónimo, esteganografía, globo y libro de runas
+    "Foro", "Estego", "Globo", "Runas"
 }
 # Sin animaciones 3D modeladas (decisión del usuario, 10-dic-2026, ESTILO.md §12): solo 2D y 2.5D. Estos
 # bloques quedan solo para los episodios viejos ("legado": true); un episodio nuevo no los puede usar.
@@ -35,7 +37,7 @@ BLOQUES_BASE = {"Escena25D", "Medio", "FotoProfundidad", "Recorte", "Documento",
 # Bloques que pueden durar más de 9 s
 BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
                   "LineaTiempo", "Personas", "Notas", "Medio", "Recorte", "Personaje", "Navegador",
-                  "Escena25D", "MapaVuelo", "Iconos", "Chat", "Objeto3D"}
+                  "Escena25D", "MapaVuelo", "Iconos", "Chat", "Objeto3D", "Foro", "Globo"}
 # Transición -> cuadros que dura (0 = corte seco). Catálogo completo medido en la referencia
 # (analisis_detrasdelenigma/6_MISION20.md §3.1); cuándo usar cada una: ESTILO.md §11.
 TRANSICIONES = {

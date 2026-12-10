@@ -280,6 +280,20 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             c_ = prm["parpadeo"]
             S("estatica", inicio + c_.get("enFrame", 0), 0.1, hasta=inicio + c_.get("enFrame", 0) + s2f(c_.get("dura", 2)))
         # bloques nuevos del catálogo: todas sus anclas se resuelven solas
+        if b in ("Foro", "Estego", "Globo", "Runas"):
+            prm = anclar(prm)
+            if b == "Foro" and isinstance(prm.get("clave"), dict):
+                fc_ = prm["clave"].get("enFrame", int(dur * 0.35))
+                S("tecla", inicio + fc_ + 12, 0.12, hasta=inicio + fc_ + 12 + int(len("".join(prm["clave"].get("lineas", []))) * 0.9))
+            if b == "Estego":
+                S("glitch", inicio + prm.get("enFrame", int(dur * 0.3)), 0.25)
+                S("datos", inicio + prm.get("enFrame", int(dur * 0.3)) + 26, 0.18)
+            if b == "Globo":
+                for c_ in prm.get("ciudades", []):
+                    if "enFrame" in c_:
+                        S("pop", inicio + c_["enFrame"], 0.16)
+            if b == "Runas":
+                S("rotulador", inicio + prm.get("enFrame", int(dur * 0.5)), 0.2)
         if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
             prm = anclar(prm)
             fr = lambda x, d=0: inicio + (x.get("enFrame", d) if isinstance(x, dict) else d)  # noqa: E731

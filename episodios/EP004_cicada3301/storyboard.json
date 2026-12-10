@@ -1,0 +1,708 @@
+{
+  "id": "EP004_cicada3301",
+  "caso": "Cicada 3301",
+  "expediente": "005",
+  "formato": {
+    "ancho": 1920,
+    "alto": 1080,
+    "fps": 30
+  },
+  "voz": {
+    "motor": "gemini",
+    "gemini": "Iapetus",
+    "estilo": "narrador de thriller documental en español latino neutro; voz clara y calmada, con tensión contenida; frases cortas con pausas antes de cada revelación, como contando un secreto"
+  },
+  "musica": {
+    "pista": [
+      "Investigations"
+    ]
+  },
+  "subtitulos": false,
+  "estudio": "niebla",
+  "sonidos": {
+    "lluvia": {
+      "earshot": "rain on a city street at night",
+      "dura": 8
+    },
+    "bosque": {
+      "earshot": "night forest crickets",
+      "dura": 8
+    },
+    "hum_servidores": {
+      "earshot": "computer room hum",
+      "dura": 8
+    }
+  },
+  "fuentes": [
+    "https://en.wikipedia.org/wiki/Cicada_3301",
+    "https://www.npr.org/2014/01/05/259959632/the-internets-cicada-a-mystery-without-an-answer",
+    "https://davidkushner.com/article/cicada-solving-the-webs-deepest-mystery/",
+    "https://boxentriq.com/code-breaking/cicada-3301-first-puzzle-walkthrough"
+  ],
+  "recursos": {
+    "f_cuarto": {
+      "flow": "fondo_cuarto.jpg",
+      "profundidad": true
+    },
+    "f_pasillo": {
+      "flow": "fondo_pasillo.jpg",
+      "profundidad": true
+    },
+    "f_mesa": {
+      "flow": "fondo_mesa.jpg",
+      "profundidad": true
+    },
+    "f_calle": {
+      "flow": "fondo_calle.jpg",
+      "profundidad": true
+    },
+    "f_servidores": {
+      "flow": "fondo_servidores.jpg",
+      "profundidad": true
+    },
+    "f_biblioteca": {
+      "flow": "fondo_biblioteca.jpg",
+      "profundidad": true
+    },
+    "f_bosque": {
+      "flow": "fondo_bosque.jpg",
+      "profundidad": true
+    },
+    "f_habitacion": {
+      "flow": "fondo_habitacion.jpg",
+      "profundidad": true
+    },
+    "p_sudadera": {
+      "flow": "per_sudadera.jpg",
+      "recorte": true
+    },
+    "p_capucha": {
+      "flow": "per_capucha.jpg",
+      "recorte": true
+    },
+    "p_chico": {
+      "flow": "per_chico.jpg",
+      "recorte": true
+    },
+    "o_monitor": {
+      "flow": "obj_monitor.jpg",
+      "recorte": true
+    },
+    "o_teclado": {
+      "flow": "obj_teclado.jpg",
+      "recorte": true
+    },
+    "o_telefono": {
+      "flow": "obj_telefono.jpg",
+      "recorte": true
+    },
+    "o_cartel": {
+      "flow": "obj_cartel.jpg",
+      "recorte": true
+    },
+    "o_libro": {
+      "flow": "obj_libro.jpg",
+      "recorte": true
+    },
+    "o_cigarra": {
+      "flow": "obj_cigarra.jpg",
+      "recorte": true
+    },
+    "o_celular": {
+      "flow": "obj_celular.jpg",
+      "recorte": true
+    }
+  },
+  "planos": [
+    {
+      "id": "s01",
+      "bloque": "Escena25D",
+      "duracion": 3.6,
+      "transicion": "corte",
+      "ambiente": {
+        "s": "hum_servidores",
+        "vol": 0.18
+      },
+      "params": {
+        "fondo": "f_cuarto",
+        "capas": [
+          {
+            "img": "o_monitor",
+            "x": 90,
+            "y": -150,
+            "alto": 330,
+            "z": 1.2
+          },
+          {
+            "img": "p_sudadera",
+            "x": 150,
+            "y": 250,
+            "alto": 900,
+            "z": 2.8,
+            "pin": "respira"
+          },
+          {
+            "img": "o_teclado",
+            "x": -520,
+            "y": 420,
+            "alto": 300,
+            "z": 5.2
+          }
+        ],
+        "camara": {
+          "mov": "pushin",
+          "rampa": "lenta-rapida",
+          "temblor": 0.35,
+          "foco": [
+            {
+              "t": 2.2,
+              "capa": 0
+            }
+          ]
+        },
+        "luz": {
+          "x": 90,
+          "y": -160,
+          "color": "rgba(150,190,255,0.40)",
+          "radio": 520,
+          "parpadeo": true
+        }
+      }
+    },
+    {
+      "id": "s02",
+      "bloque": "Estego",
+      "duracion": 4.4,
+      "transicion": "negro",
+      "params": {
+        "mensaje": [
+          "Hello. We are looking for highly intelligent",
+          "individuals. To find them, we have devised",
+          "a test.",
+          "",
+          "There is a message hidden in this image.",
+          "",
+          "Find it, and it will lead you on the road to",
+          "finding us. Good luck.",
+          "",
+          "3301"
+        ],
+        "texto": "4d 65 73 73 61 67 65 / 3301",
+        "t": 1.3
+      }
+    },
+    {
+      "id": "v01",
+      "bloque": "Escena25D",
+      "transicion": "luz",
+      "texto": "No era un anuncio. No era una broma. No era un virus. Era una prueba… y hasta hoy nadie sabe quién la escribió.",
+      "params": {
+        "fondo": "f_pasillo",
+        "capas": [
+          {
+            "texto": "¿QUIÉN?",
+            "x": 0,
+            "y": -60,
+            "z": 0.6,
+            "tam": 330,
+            "color": "rojo",
+            "fuente": "impacto",
+            "en": "quién"
+          },
+          {
+            "img": "p_capucha",
+            "x": 0,
+            "y": 110,
+            "alto": 820,
+            "z": 2.4,
+            "pin": "persona"
+          }
+        ],
+        "camara": {
+          "mov": "pushin",
+          "rampa": "suave",
+          "temblor": 0.3,
+          "sacudones": [
+            {
+              "en": "prueba"
+            }
+          ]
+        },
+        "luz": {
+          "x": 0,
+          "y": -140,
+          "color": "rgba(230,235,255,0.35)",
+          "radio": 420
+        }
+      },
+      "claves": [
+        {
+          "texto": "NO ERA UN ANUNCIO / NO ERA UNA BROMA / NO ERA UN VIRUS",
+          "en": "No",
+          "estilo": "pila"
+        }
+      ]
+    },
+    {
+      "id": "v03",
+      "bloque": "Escena25D",
+      "transicion": "negro",
+      "texto": "Esta es la historia de Cicada tres mil trescientos uno.",
+      "pausa": 1.6,
+      "ambiente": {
+        "s": "bosque",
+        "vol": 0.2
+      },
+      "params": {
+        "fondo": "f_bosque",
+        "capas": [
+          {
+            "texto": "CICADA 3301",
+            "x": 0,
+            "y": -60,
+            "z": 0.9,
+            "tam": 240,
+            "color": "blanco",
+            "fuente": "impacto",
+            "en": "Cicada"
+          },
+          {
+            "img": "o_cigarra",
+            "x": 0,
+            "y": 120,
+            "alto": 470,
+            "z": 3.2,
+            "foco": true
+          }
+        ],
+        "camara": {
+          "mov": "pullout",
+          "rampa": "suave",
+          "temblor": 0.2
+        }
+      }
+    },
+    {
+      "id": "v05",
+      "bloque": "Foro",
+      "transicion": "quemado",
+      "texto": "Cuatro de enero de dos mil doce. En un foro anónimo aparece una imagen con un mensaje. «Hola. Buscamos individuos muy inteligentes. Para encontrarlos, hemos diseñado una prueba.»",
+      "params": {
+        "posts": [
+          {
+            "autor": "Anónimo",
+            "fecha": "04/01/12",
+            "texto": "¿alguien sabe qué es esto?"
+          },
+          {
+            "autor": "Anónimo",
+            "fecha": "04/01/12",
+            "texto": "bump"
+          },
+          {
+            "autor": "Anónimo",
+            "fecha": "04/01/12",
+            "texto": "parece un juego… o no"
+          }
+        ],
+        "clave": {
+          "autor": "Anónimo",
+          "fecha": "04/01/12",
+          "lineas": [
+            "Hola. Buscamos individuos muy",
+            "inteligentes. Para encontrarlos,",
+            "hemos diseñado una prueba."
+          ],
+          "firma": "3301",
+          "en": "Hola"
+        }
+      },
+      "claves": [
+        {
+          "texto": "4 DE *ENERO* DE 2012",
+          "en": "Cuatro",
+          "estilo": "fecha",
+          "pos": "arriba",
+          "tam": 100
+        }
+      ]
+    },
+    {
+      "id": "v06",
+      "bloque": "Iconos",
+      "transicion": "corte",
+      "texto": "Dentro de la imagen hay un código escondido. Quien lo descifra encuentra otro. Y otro más.",
+      "params": {
+        "modo": "transforma",
+        "pasos": [
+          {
+            "icono": "documento",
+            "texto": "LA IMAGEN",
+            "en": "imagen"
+          },
+          {
+            "icono": "codigo",
+            "texto": "UN CÓDIGO",
+            "en": "código"
+          },
+          {
+            "icono": "candado",
+            "texto": "OTRO",
+            "en": "descifra"
+          },
+          {
+            "icono": "abierto",
+            "texto": "Y OTRO MÁS",
+            "en": "más"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v07",
+      "bloque": "Escena25D",
+      "transicion": "luz",
+      "texto": "Un número de teléfono en Texas. Una voz grabada.",
+      "params": {
+        "fondo": "f_mesa",
+        "capas": [
+          {
+            "img": "o_telefono",
+            "x": 0,
+            "y": 110,
+            "alto": 560,
+            "z": 2.4,
+            "foco": true
+          }
+        ],
+        "camara": {
+          "mov": "orbita",
+          "rampa": "suave",
+          "temblor": 0.25
+        },
+        "luz": {
+          "x": -620,
+          "y": -300,
+          "color": "rgba(255,190,120,0.28)",
+          "radio": 520
+        }
+      },
+      "claves": [
+        {
+          "texto": "Texas, EE. UU.",
+          "en": "Texas",
+          "estilo": "lugar"
+        }
+      ]
+    },
+    {
+      "id": "v08",
+      "bloque": "Globo",
+      "transicion": "tapa",
+      "texto": "Pero lo más raro llega después: catorce coordenadas en el mapa. Varsovia, París, Seúl, Sídney, Seattle…",
+      "params": {
+        "contador": "coordenadas",
+        "total": 14,
+        "ciudades": [
+          {
+            "nombre": "Varsovia",
+            "lon": 21.01,
+            "lat": 52.23,
+            "en": "Varsovia"
+          },
+          {
+            "nombre": "París",
+            "lon": 2.35,
+            "lat": 48.86,
+            "en": "París"
+          },
+          {
+            "nombre": "Seúl",
+            "lon": 126.98,
+            "lat": 37.57,
+            "en": "Seúl"
+          },
+          {
+            "nombre": "Sídney",
+            "lon": 151.21,
+            "lat": -33.87,
+            "en": "Sídney"
+          },
+          {
+            "nombre": "Seattle",
+            "lon": -122.33,
+            "lat": 47.61,
+            "en": "Seattle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v09",
+      "bloque": "Escena25D",
+      "transicion": "corte",
+      "texto": "En cada punto, un cartel con una cigarra.",
+      "ambiente": {
+        "s": "lluvia",
+        "vol": 0.28
+      },
+      "params": {
+        "fondo": "f_calle",
+        "capas": [
+          {
+            "img": "o_cartel",
+            "x": 690,
+            "y": -10,
+            "alto": 330,
+            "z": 0.9,
+            "giro": 2
+          },
+          {
+            "img": "o_celular",
+            "x": 260,
+            "y": 260,
+            "alto": 760,
+            "z": 5.0,
+            "foco": true
+          }
+        ],
+        "camara": {
+          "mov": "pushin",
+          "rampa": "suave",
+          "temblor": 0.35,
+          "foco": [
+            {
+              "en": "cartel",
+              "capa": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v10",
+      "bloque": "Iconos",
+      "transicion": "cruza",
+      "texto": "Miles de personas siguen el rastro.",
+      "params": {
+        "modo": "multiplica",
+        "icono": "usuario",
+        "n": 60
+      }
+    },
+    {
+      "id": "v11",
+      "bloque": "Escena25D",
+      "transicion": "persiana",
+      "texto": "Muy pocas llegan a la última página, escondida en la red oscura.",
+      "ambiente": {
+        "s": "hum_servidores",
+        "vol": 0.22
+      },
+      "params": {
+        "fondo": "f_servidores",
+        "capas": [
+          {
+            "icono": "candado",
+            "x": 0,
+            "y": -20,
+            "alto": 260,
+            "z": 3.0,
+            "color": "rojo",
+            "en": "escondida"
+          }
+        ],
+        "camara": {
+          "mov": "pushin",
+          "rampa": "golpe",
+          "temblor": 0.3
+        }
+      },
+      "claves": [
+        {
+          "texto": "LA RED OSCURA",
+          "en": "red",
+          "estilo": "glitch"
+        }
+      ]
+    },
+    {
+      "id": "v12",
+      "bloque": "Iconos",
+      "transicion": "pared",
+      "texto": "Y los que llegan tarde solo encuentran una frase: «Queremos a los mejores, no a los seguidores».",
+      "params": {
+        "modo": "fila",
+        "icono": "usuario",
+        "n": 9,
+        "rojo": {
+          "indice": 4,
+          "en": "mejores"
+        }
+      },
+      "claves": [
+        {
+          "texto": "Queremos a los mejores, / no a los seguidores",
+          "en": "Queremos",
+          "estilo": "marcador",
+          "barras": [
+            "",
+            "amarilla"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v13",
+      "bloque": "Escena25D",
+      "transicion": "desenfoque",
+      "texto": "En dos mil trece vuelve. En dos mil catorce, otra vez, con un libro escrito en runas: el Liber Primus.",
+      "params": {
+        "fondo": "f_biblioteca",
+        "capas": [
+          {
+            "img": "o_libro",
+            "x": 40,
+            "y": 150,
+            "alto": 470,
+            "z": 2.2,
+            "foco": true
+          }
+        ],
+        "camara": {
+          "mov": "orbita",
+          "rampa": "suave",
+          "temblor": 0.25
+        },
+        "luz": {
+          "x": -560,
+          "y": -120,
+          "color": "rgba(160,255,170,0.18)",
+          "radio": 420
+        },
+        "marcas": [
+          {
+            "tipo": "lapso",
+            "fechas": [
+              "2013",
+              "2014"
+            ],
+            "texto": "Otra vez",
+            "y": -330,
+            "en": "trece"
+          }
+        ]
+      },
+      "claves": [
+        {
+          "texto": "Liber Primus",
+          "en": "Liber",
+          "estilo": "caligrafia"
+        }
+      ]
+    },
+    {
+      "id": "v14",
+      "bloque": "Runas",
+      "transicion": "sube",
+      "texto": "Casi todo sigue sin descifrar.",
+      "params": {
+        "texto": "UNA ADVERTENCIA",
+        "en": "sigue"
+      }
+    },
+    {
+      "id": "v15",
+      "bloque": "Documento",
+      "transicion": "golpe",
+      "texto": "En abril de dos mil diecisiete llega el último mensaje firmado. Después, silencio.",
+      "pausa": 1.2,
+      "params": {
+        "tipo": "diario",
+        "titulo": "ABRIL DE 2017",
+        "lineas": [
+          "-----BEGIN PGP SIGNED MESSAGE-----",
+          "Hello.",
+          "Beware false paths.",
+          "Always verify PGP signature from 7A35090F.",
+          "3301"
+        ],
+        "resaltar": 3,
+        "recreacion": true
+      }
+    },
+    {
+      "id": "v16",
+      "bloque": "Comparar",
+      "transicion": "desenfoque",
+      "texto": "¿Una agencia de espías buscando talentos? ¿Un grupo de hackers? Nadie lo ha probado.",
+      "params": {
+        "izq": {
+          "titulo": "¿Espías?",
+          "items": [
+            {
+              "texto": "Una agencia buscando talentos",
+              "en": "talentos"
+            }
+          ],
+          "en": "agencia"
+        },
+        "der": {
+          "titulo": "¿Hackers?",
+          "items": [
+            {
+              "texto": "Un grupo anónimo",
+              "en": "grupo"
+            }
+          ],
+          "en": "hackers"
+        }
+      },
+      "claves": [
+        {
+          "texto": "NADIE LO HA PROBADO",
+          "en": "Nadie",
+          "estilo": "rojo"
+        }
+      ]
+    },
+    {
+      "id": "v17",
+      "bloque": "Escena25D",
+      "transicion": "corte",
+      "texto": "¿Tú habrías llegado al final?",
+      "pausa": 2.2,
+      "params": {
+        "fondo": "f_habitacion",
+        "capas": [
+          {
+            "img": "p_chico",
+            "x": -380,
+            "y": 250,
+            "alto": 820,
+            "z": 2.6,
+            "pin": "persona"
+          }
+        ],
+        "camara": {
+          "mov": "pushin",
+          "rampa": "lenta-rapida",
+          "temblor": 0.3
+        },
+        "luz": {
+          "x": -560,
+          "y": -60,
+          "color": "rgba(255,200,130,0.30)",
+          "radio": 460
+        }
+      },
+      "claves": [
+        {
+          "texto": "¿Tú habrías llegado *al final*?",
+          "en": "Tú",
+          "estilo": "titulo"
+        }
+      ]
+    }
+  ]
+}

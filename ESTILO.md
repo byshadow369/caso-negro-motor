@@ -341,6 +341,12 @@ El estudio gris con foco al centro es el de la referencia. Para que el canal ten
 - Para un plano: `"estudio": "foco"` en `params`. Solo se ve en los planos con tarjeta.
 - Elige uno por episodio como base y cambia solo en los momentos fuertes (el `foco` para una revelación, la `niebla` para lo que no se sabe).
 
+### 11.12 Animaciones estrenadas en EP004 (Cicada 3301)
+- `Foro`: hilo de un foro anónimo con diseño propio, inclinado en 2.5D. La cámara baja y el mensaje clave (texto blanco sobre negro) se escribe solo. `params.posts`, `params.clave {lineas, firma, en}`.
+- `Estego`: la imagen (o un `mensaje` de texto sobre negro) se parte en una grilla de píxeles que se levantan y se dan vuelta (ceros y unos). En el medio queda el texto escondido, que se descifra.
+- `Globo`: la Tierra como esfera (mapa proyectado, no modelado) que gira hacia cada ciudad cuando la voz la nombra, con pulso rojo, línea entre ciudades y contador (`contador`, `total`).
+- `Runas`: página de un libro en runas que se entinta. Una franja de luz la lee y un grupo de runas se pone rojo con su traducción encima (`texto`).
+
 ## 12. Reglas del usuario: nada se repite en un video (9-dic-2026)
 El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja renderizar si no se cumplen.
 
