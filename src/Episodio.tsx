@@ -33,7 +33,7 @@ import {Comparar} from './bloques/Comparar';
 import {Chat} from './bloques/Chat';
 import {Objeto3D} from './bloques/Objeto3D';
 import {Losa, medida, useFlota} from './comun/Losa';
-import {FondoEstudio} from './comun/Estudio';
+import {Fondo} from './comun/Fondos';
 import {Claves} from './comun/Claves';
 import {EfectosPlano, Paleta} from './comun/Efectos';
 import {Marcas} from './comun/Marcas';
@@ -140,6 +140,8 @@ const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const fondoNegro = !ESTUDIO.has(p.bloque) && !enTarjeta;
 	return (
 		<AbsoluteFill style={{backgroundColor: fondoNegro ? C.negro : undefined, overflow: 'hidden'}}>
+			{/* fondo propio del plano (si no, se ve el del episodio, que está detrás de todos) */}
+			{!fondoNegro && p.params.estudio && <Fondo tipo={p.params.estudio} />}
 			<EfectosPlano params={p.params}>
 				<CamaraViva p={p} i={i}>
 					{enTarjeta ? (
@@ -210,7 +212,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 	const negro = Math.max(interpolate(f, [0, 10], [1, 0], CL), interpolate(f, [ep.total - 24, ep.total], [0, 1], CL));
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000'}}>
-			<FondoEstudio />
+			<Fondo tipo={ep.estudio} />
 			<TransitionSeries>
 				{ep.planos.flatMap((p, i) => {
 					const ultimo = i === n - 1;

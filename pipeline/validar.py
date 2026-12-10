@@ -15,6 +15,8 @@ def validar(sb: dict) -> list[str]:
         return ["El storyboard no tiene planos."]
     if len(sb.get("fuentes", [])) < 2:
         err.append("Faltan fuentes: pon al menos 2 enlaces en 'fuentes'.")
+    if sb.get("estudio") and sb["estudio"] not in FONDOS:
+        err.append(f"fondo '{sb['estudio']}' no existe. Usa: {', '.join(sorted(FONDOS))}")
 
     ids = [p.get("id") for p in planos]
     for i in {x for x in ids if ids.count(x) > 1}:
@@ -278,6 +280,7 @@ TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", 
 APARECE_ENCIMA = {"linea", "sube", "gira", "persiana", "rueda", "vuela", "cae", "funde", "brota", "sello", "aterriza"}
 MARCOS_ENCIMA = {"mano", "blanco", "redondo", "perfil", "vidrio", "ninguno"}
 COLORES_PLANO = {"rojo", "verde", "sepia", "bn", "frio", "calido", "vhs"}
+FONDOS = {"estudio", "grafito", "cuadricula", "baldosas", "puntos", "niebla", "rayas", "foco"}  # src/comun/Fondos.tsx
 MODOS = {"Iconos": {"diagrama", "transforma", "fila", "multiplica", "red", "circulos", "choque"},
          "Objeto3D": {"sello", "muro", "chapa", "reproductor", "reloj", "calendario"}}
 
@@ -324,6 +327,8 @@ def _revisar_catalogo(pid, b, p, prm, texto) -> list:
     for m in prm.get("marcas", []):
         if m.get("tipo") not in TIPOS_MARCA:
             err.append(f"{pid}: marca '{m.get('tipo')}' no existe. Usa: {', '.join(sorted(TIPOS_MARCA))}")
+    if prm.get("estudio") and prm["estudio"] not in FONDOS:
+        err.append(f"{pid}: fondo '{prm['estudio']}' no existe. Usa: {', '.join(sorted(FONDOS))}")
     if prm.get("color") and prm["color"] not in COLORES_PLANO:
         err.append(f"{pid}: color '{prm['color']}' no existe. Usa: {', '.join(sorted(COLORES_PLANO))}")
     if prm.get("colorEn") and buscar_ancla(texto, prm["colorEn"]) < 0:

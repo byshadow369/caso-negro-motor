@@ -594,6 +594,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         "fps": fps, "ancho": fmt.get("ancho", 1920), "alto": fmt.get("alto", 1080), "total": total,
         "estimado": estimar, "texturas": texturas, "planos": planos, "recursos": recursos,
         **({"paleta": sb["paleta"]} if sb.get("paleta") else {}),
+        **({"estudio": sb["estudio"]} if sb.get("estudio") else {}),
         "subs": subs,
         "audio": {
             "voces": voces if not estimar else [],

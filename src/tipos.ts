@@ -69,6 +69,7 @@ export type Episodio = {
 	recursos: Record<string, Recurso>;
 	/** tinte y viñeta comunes a todo el episodio */
 	paleta?: {tinte?: string; fuerza?: number; vineta?: number};
+	estudio?: string;
 	subs?: Subtitulo[];
 	audio: {
 		voces: {src: string; desde: number}[];

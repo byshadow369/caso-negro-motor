@@ -177,7 +177,9 @@
       "transicion": "lente",
       "params": {
         "img": "calle",
-        "cine": true
+        "cine": true,
+        "estudio": "foco",
+        "tarjeta": true
       },
       "claves": [
         {
@@ -309,7 +311,9 @@
             "y": 230,
             "en": "perfil"
           }
-        ]
+        ],
+        "estudio": "cuadricula",
+        "tarjeta": true
       },
       "claves": [
         {
@@ -439,7 +443,9 @@
             "y": 330,
             "en": "tenía"
           }
-        ]
+        ],
+        "estudio": "baldosas",
+        "tarjeta": true
       }
     },
     {
@@ -491,7 +497,9 @@
             "h": 560,
             "en": "otra"
           }
-        ]
+        ],
+        "estudio": "puntos",
+        "tarjeta": true
       }
     },
     {
@@ -514,6 +522,42 @@
             "en": "encontraron"
           }
         ]
+      }
+    },
+    {
+      "id": "c15",
+      "bloque": "Medio",
+      "texto": "Nadie sabía quién era.",
+      "duracion": 3,
+      "transicion": "corte",
+      "params": {
+        "img": "briggs",
+        "estudio": "grafito",
+        "tarjeta": true
+      }
+    },
+    {
+      "id": "c16",
+      "bloque": "FotoProfundidad",
+      "texto": "Ni de dónde venía.",
+      "duracion": 3,
+      "transicion": "corte",
+      "params": {
+        "img": "espalda",
+        "estudio": "niebla",
+        "tarjeta": true
+      }
+    },
+    {
+      "id": "c17",
+      "bloque": "Medio",
+      "texto": "Ni a quién avisó.",
+      "duracion": 3,
+      "transicion": "corte",
+      "params": {
+        "img": "pentagono",
+        "estudio": "rayas",
+        "tarjeta": true
       }
     }
   ]
