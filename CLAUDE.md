@@ -4,7 +4,7 @@
 - **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad 2D/2.5D/3D.
 - Este repo es **público**:
   - nunca subas claves (GEMINI_API_KEY, ELEVENLABS_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
-  - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas se usan solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9);
+  - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas y series se pueden usar como en la referencia, pero solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9 y §11.8);
   - no pongas correos personales.
 - Todo el render corre en GitHub Actions (`.github/workflows/render.yml`). En la PC solo se edita texto, se valida y se revisan tipos.
 - **Los episodios se hacen con la skill `/cuarto-oscuro`**, en 6 pasos: idea → gancho → guion → voz e imágenes → video → publicar.
@@ -21,4 +21,13 @@
   - **Es la única voz del canal:** Piper, ElevenLabs, VoiceStudio y Edge se quitaron el 9-dic-2026. De ElevenLabs solo quedan los efectos de sonido (`pipeline/elevenlabs.py`).
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
 - **Efectos:** con el plan gratis de ElevenLabs usa `"efectos": "sintetizados"`, porque esos efectos no se pueden monetizar.
-- Los episodios viejos llevan `"legado": true` porque usan transiciones que ahora están prohibidas. No copies sus transiciones.
+- **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
+  - 25 transiciones, sin prohibidas;
+  - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);
+  - marcas sobre la imagen;
+  - siluetas y texto 3D en Escena25D;
+  - color por plano;
+  - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D`;
+  - sonidos de tramo y de revelación.
+
+  Úsalo para que el video se parezca a la referencia. La prueba es `EP902_catalogo`.
