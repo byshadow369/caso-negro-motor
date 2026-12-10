@@ -178,14 +178,14 @@ const Rayas: React.FC = () => {
 
 const Foco: React.FC = () => {
 	const f = useCurrentFrame();
-	const giro = Math.sin(f / 120) * 4;
+	const giro = 24 + Math.sin(f / 120) * 4; // entra en diagonal desde arriba a la izquierda, para que se vea al lado de la tarjeta
 	return (
 		<AbsoluteFill style={{background: '#050506', overflow: 'hidden'}}>
 			<div
 				style={{
 					position: 'absolute',
-					left: 960 - 900,
-					top: -120,
+					left: 260 - 900,
+					top: -160,
 					width: 1800,
 					height: 1400,
 					transformOrigin: '50% 0%',
@@ -196,10 +196,10 @@ const Foco: React.FC = () => {
 				}}
 			/>
 			{/* charco de luz en el piso */}
-			<div style={{position: 'absolute', left: 960 - 520 + giro * 18, top: 860, width: 1040, height: 220, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(180,184,192,0.14), rgba(0,0,0,0) 70%)'}} />
+			<div style={{position: 'absolute', left: 40 + (giro - 24) * 18, top: 820, width: 1040, height: 220, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(180,184,192,0.14), rgba(0,0,0,0) 70%)'}} />
 			{/* polvo */}
 			{new Array(70).fill(0).map((_, i) => {
-				const x = 260 + random(`px${i}`) * 1400 + Math.sin(f / 40 + i) * 8;
+				const x = 40 + random(`px${i}`) * 900 + Math.sin(f / 40 + i) * 8;
 				const y = ((random(`py${i}`) * 1100 - f * (0.15 + random(`pv${i}`) * 0.3)) % 1100 + 1100) % 1100;
 				const op = 0.25 + random(`po${i}`) * 0.45;
 				return <div key={i} style={{position: 'absolute', left: x, top: y, width: 4, height: 4, borderRadius: 2, background: '#dfe2e8', opacity: op, filter: 'blur(0.6px)'}} />;
