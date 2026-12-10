@@ -302,9 +302,9 @@ const Humo: React.FC<Props> = ({children, presentationDirection, presentationPro
 		<AbsoluteFill>
 			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, filter: p < 0.8 ? `blur(${interpolate(p, [0.5, 0.8], [6, 0], CL)}px)` : undefined}}>{children}</AbsoluteFill>
 			<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
-				<filter id={id} x="0" y="0" width="100%" height="100%">
+				<filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
 					<feTurbulence type="fractalNoise" baseFrequency="0.0022 0.0034" numOctaves={5} seed={7} />
-					<feColorMatrix type="matrix" values={`0 0 0 0 0.36  0 0 0 0 0.37  0 0 0 0 0.39  ${s} 0 0 0 ${-s * t * 0.62}`} />
+					<feColorMatrix type="matrix" values={`0 0 0 0 0.30  0 0 0 0 0.31  0 0 0 0 0.33  ${s} 0 0 0 ${-s * t * 0.62}`} />
 					<feGaussianBlur stdDeviation={18} />
 				</filter>
 				<rect x={-700 + p * 620} y={-160 - p * 90} width={3300} height={1500} filter={`url(#${id})`} />
