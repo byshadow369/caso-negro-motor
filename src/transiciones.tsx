@@ -247,17 +247,31 @@ const Tapa: React.FC<Props> = ({children, presentationDirection, presentationPro
  *  (×2,4) y se va a la derecha con un borde de colores (rojo/cian); por la izquierda aparece la nueva,
  *  oscura, que se asienta desde un poco más grande. */
 const Cruza: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	// la vieja: crece desde el 30 % y se va a la derecha; su borde izquierdo queda en x = 1994·k
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.in(Easing.quad)});
 	if (presentationDirection === 'exiting') {
-		const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.in(Easing.cubic)});
-		const x = k * 1500;
 		return (
-			<AbsoluteFill style={{transform: `translateX(${x}px) scale(${1 + k * 1.4})`, transformOrigin: '30% 50%', filter: k > 0.02 ? `blur(${k * 6}px)` : undefined, boxShadow: '-14px 0 0 rgba(255,40,40,0.55), -26px 0 0 rgba(40,220,255,0.45)'}}>
+			<AbsoluteFill style={{transform: `translateX(${k * 2800}px) scale(${1 + k * 1.4})`, transformOrigin: '30% 50%', filter: k > 0.02 ? `blur(${k * 6}px)` : undefined}}>
 				{children}
 			</AbsoluteFill>
 		);
 	}
-	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
-	return <AbsoluteFill style={{transform: `scale(${1.12 - 0.12 * k})`, filter: `brightness(${0.6 + 0.4 * k})`}}>{children}</AbsoluteFill>;
+	// la nueva va encima: solo se ve a la izquierda del borde, con la franja roja y cian del borde
+	const borde = 1994 * k;
+	const kn = interpolate(p, [0, 1], [0, 1], {...CL, easing: frena});
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `inset(0 ${Math.max(0, 1920 - borde)}px 0 0)`}}>
+				<AbsoluteFill style={{transform: `scale(${1.12 - 0.12 * kn})`, filter: `brightness(${0.6 + 0.4 * kn})`}}>{children}</AbsoluteFill>
+			</AbsoluteFill>
+			{p > 0.02 && p < 0.98 && (
+				<>
+					<div style={{position: 'absolute', top: 0, bottom: 0, left: borde - 10, width: 10, background: 'rgba(40,220,255,0.55)', filter: 'blur(3px)'}} />
+					<div style={{position: 'absolute', top: 0, bottom: 0, left: borde, width: 12, background: 'rgba(255,40,40,0.55)', filter: 'blur(3px)'}} />
+				</>
+			)}
+		</AbsoluteFill>
+	);
 };
 
 /** PERSIANA (18 cuadros; Kryptos 7,5-8,5 s): la imagen nueva baja desde arriba como una persiana de garaje,
