@@ -44,7 +44,7 @@ export const Foro: React.FC<BloqueProps> = ({p, ep}) => {
 	const texto = clave?.lineas ? clave.lineas.join('\n') : '';
 	const real = clave?.img ? rec(ep, clave.img) : undefined;
 	const kr = interpolate(f, [fc, fc + 14], [0, 1], {...CL, easing: frena});
-	const letras = clave ? Math.floor(interpolate(f, [fc + 12, fc + 12 + texto.length * 0.9], [0, texto.length], CL)) : 0;
+	const letras = clave ? Math.floor(interpolate(f, [fc + 12, fc + 12 + Math.max(1, texto.length * 0.9)], [0, texto.length], CL)) : 0;
 	const cursor = Math.floor(f / 8) % 2 === 0;
 	return (
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 70% at 50% 40%, #1b1d21 0%, #08090a 100%)', perspective: 1500, overflow: 'hidden'}}>
