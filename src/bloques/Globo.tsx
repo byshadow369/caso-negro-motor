@@ -95,7 +95,7 @@ export const Globo: React.FC<BloqueProps> = ({p}) => {
 				);
 			})}
 			{p.params.contador && (
-				<div style={{position: 'absolute', left: 90, top: 80, fontFamily: F.redonda, color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.8)'}}>
+				<div style={{position: 'absolute', left: 110, top: 150, fontFamily: F.redonda, color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.8)'}}>
 					<div style={{fontSize: 110, fontWeight: 800, lineHeight: 1, color: ROJO, textShadow: '0 0 24px rgba(255,30,30,0.6)'}}>{String(p.params.total && ciudades.length ? Math.round(interpolate(f, [ciudades[0].enFrame!, ciudades[ciudades.length - 1].enFrame! + 10], [1, p.params.total], CL)) * (f >= ciudades[0].enFrame! ? 1 : 0) : encendidas.length).padStart(2, '0')}</div>
 					<div style={{fontSize: 30, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase'}}>{p.params.contador}</div>
 				</div>

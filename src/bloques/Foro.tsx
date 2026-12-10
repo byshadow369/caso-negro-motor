@@ -1,7 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, random, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, random, staticFile, useCurrentFrame} from 'remotion';
 import {Polvo, Vineta} from '../comun/Escena';
-import {CL} from '../comun/util';
+import {CL, rec} from '../comun/util';
 import {F} from '../marca';
 import type {BloqueProps} from '../tipos';
 
@@ -12,11 +12,12 @@ import type {BloqueProps} from '../tipos';
  *
  * params:
  *  posts   [{autor?, fecha?, texto, en?}]  mensajes de relleno (aparecen en su palabra o de a uno)
- *  clave   {autor?, fecha?, lineas: [..], firma?, en?}  el mensaje con la imagen que se escribe
+ *  clave   {autor?, fecha?, lineas: [..], firma?, img?, en?}  el mensaje: con img, la imagen REAL del caso
+ *          (aparece en la palabra); sin img, el texto se escribe solo
  *  inclina grados de inclinación (por defecto 16)
  */
 type Post = {autor?: string; fecha?: string; texto: string; enFrame?: number};
-type Clave = {autor?: string; fecha?: string; lineas: string[]; firma?: string; enFrame?: number};
+type Clave = {autor?: string; fecha?: string; lineas?: string[]; firma?: string; img?: string; enFrame?: number};
 
 const frena = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -28,7 +29,7 @@ const Cabecera: React.FC<{autor?: string; fecha?: string; n: number}> = ({autor 
 	</div>
 );
 
-export const Foro: React.FC<BloqueProps> = ({p}) => {
+export const Foro: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const posts: Post[] = p.params.posts ?? [];
 	const clave: Clave | undefined = p.params.clave;
@@ -40,7 +41,9 @@ export const Foro: React.FC<BloqueProps> = ({p}) => {
 	const acerca = interpolate(f, [fc, dur], [0, 1], {...CL, easing: Easing.inOut(Easing.sin)});
 	const altoPost = 150;
 	const yClave = posts.length * (altoPost + 26);
-	const texto = clave ? clave.lineas.join('\n') : '';
+	const texto = clave?.lineas ? clave.lineas.join('\n') : '';
+	const real = clave?.img ? rec(ep, clave.img) : undefined;
+	const kr = interpolate(f, [fc, fc + 14], [0, 1], {...CL, easing: frena});
 	const letras = clave ? Math.floor(interpolate(f, [fc + 12, fc + 12 + texto.length * 0.9], [0, texto.length], CL)) : 0;
 	const cursor = Math.floor(f / 8) % 2 === 0;
 	return (
@@ -98,6 +101,11 @@ export const Foro: React.FC<BloqueProps> = ({p}) => {
 						}}
 					>
 						<Cabecera autor={clave.autor} fecha={clave.fecha} n={4729999} />
+						{real?.src ? (
+							<div style={{marginTop: 16, width: 620, opacity: kr, transform: `scale(${0.94 + 0.06 * kr})`, transformOrigin: '0 0', boxShadow: '0 0 30px rgba(255,255,255,0.08)'}}>
+								<Img src={staticFile(real.src)} style={{width: '100%', display: 'block'}} />
+							</div>
+						) : (
 						<div
 							style={{
 								marginTop: 16,
@@ -121,6 +129,7 @@ export const Foro: React.FC<BloqueProps> = ({p}) => {
 								<div style={{marginTop: 22, fontWeight: 800, opacity: interpolate(f, [fc + 14 + texto.length * 0.9, fc + 26 + texto.length * 0.9], [0, 1], CL)}}>{clave.firma}</div>
 							)}
 						</div>
+						)}
 					</div>
 				)}
 			</div>

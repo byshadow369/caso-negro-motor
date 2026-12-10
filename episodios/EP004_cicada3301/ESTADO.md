@@ -12,6 +12,7 @@
 | 6 · Publicar | ⬜ pendiente | |
 
 ## Pedidos del usuario para este video (10-dic)
+- **Material real del caso** (pedido el 10-dic tras el primer borrador): Flow SOLO para personas y objetos comunes. Lo del caso es real: el primer mensaje de 3301 (Commons, dominio público), el segundo mensaje, el logo, una página del Liber Primus y las fotos de los lugares de los carteles (uso justo, se bajan en la nube). La cigarra, el cartel y el libro de Flow se borraron.
 - Imágenes y videos a pantalla completa, no todo en tarjetas.
 - Mucho 2.5D (`Escena25D`) para recrear escenas y representar cosas.
 - Mucho motion graphics, como en los 20 videos de la referencia.

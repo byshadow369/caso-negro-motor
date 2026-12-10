@@ -37,6 +37,12 @@ export const Estego: React.FC<BloqueProps> = ({p, ep}) => {
 			)}`
 		: undefined;
 	const src = r?.src ? staticFile(r.src) : svg;
+	// la foto real se ve entera (encajada) sobre negro, sin estirarse
+	const esc = r?.src && r.w && r.h ? Math.min(1920 / r.w, 1080 / r.h) * (p.params.zoom ?? 0.92) : 1;
+	const bw = r?.src && r.w ? r.w * esc : 1920;
+	const bh = r?.src && r.h ? r.h * esc : 1080;
+	const ox = (1920 - bw) / 2;
+	const oy = (1080 - bh) / 2;
 	const total = lineas.join('').length;
 	return (
 		<AbsoluteFill style={{background: '#020303', perspective: 1300, overflow: 'hidden'}}>
@@ -90,10 +96,12 @@ export const Estego: React.FC<BloqueProps> = ({p, ep}) => {
 									position: 'absolute',
 									inset: 0,
 									backfaceVisibility: 'hidden',
-									backgroundImage: src ? `url(${src})` : undefined,
-									backgroundColor: src ? undefined : '#111',
-									backgroundSize: '1920px 1080px',
-									backgroundPosition: `${-cx * tw}px ${-cy * th}px`,
+									backgroundImage: src ? `url("${src}")` : undefined,
+									backgroundSize: `${bw}px ${bh}px`,
+									backgroundPosition: `${ox - cx * tw}px ${oy - cy * th}px`,
+									backgroundRepeat: 'no-repeat',
+									backgroundColor: '#000',
+									opacity: k < 0.5 ? 1 : 0,
 									outline: k > 0.02 ? '1px solid rgba(0,0,0,0.6)' : undefined,
 								}}
 							/>
@@ -103,6 +111,7 @@ export const Estego: React.FC<BloqueProps> = ({p, ep}) => {
 									inset: 0,
 									backfaceVisibility: 'hidden',
 									transform: 'rotateY(180deg)',
+									opacity: k < 0.5 ? 0 : 1,
 									background: '#06140c',
 									border: '1px solid rgba(90,255,160,0.35)',
 									color: '#7dffb0',
