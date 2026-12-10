@@ -285,3 +285,45 @@ El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja render
 
 Los storyboards de prueba (`"prueba": true`) y los viejos (`"legado": true`) no pasan por estas dos reglas.
 
+## 13. Herramientas del motor (9-dic-2026)
+Evaluadas a pedido del usuario. Quedaron las que mejoran la calidad o hacen el render más rápido.
+
+| herramienta | estado | para qué |
+|---|---|---|
+| Remotion | ✅ es la base | arma el video cuadro a cuadro |
+| Three.js | ✅ más uso | objetos 3D reales con `Estudio3D` (luz, sombras, reflejos) |
+| earshot | ✅ nuevo | efectos grabados de dominio público, monetizables y sin crédito |
+| Openverse (audio) | ✅ nuevo | grabaciones reales con licencia libre: sirenas, multitudes, teléfonos |
+| GSAP | ❌ descartado | Remotion ya hace las mismas curvas; dentro de Remotion GSAP recalcula toda la línea de tiempo en cada cuadro |
+| HyperFrames | ❌ descartado | es otro motor completo; dos motores duplican todo. Sirve solo como idea de efectos |
+| Theatre.js | ❌ descartado | es un editor para animar a mano con el mouse, y está sin actualizar desde 2023 |
+| Real SFX | ❌ descartado | es una skill que no trae sonidos: hay que darle una biblioteca propia |
+
+### 13.1 Sonido real
+- **`"efectos": "earshot"`** (por defecto): los efectos del motor (boom, golpe, aire, whoosh, riser, papel, clic, obturador, pop…) salen de earshot.
+  - Son tomas nuevas de grabaciones reales en dominio público, no sonidos de sintetizador.
+  - El golpe se alinea con la palabra, y el riser termina justo en el corte.
+  - Lo que earshot no tiene sigue sintetizado: pitidos de computadora, módem, zumbidos y la canción.
+  - Si earshot falla en la nube, quedan los sintetizados y el render sigue.
+- **`"sonidos"`** del storyboard: los sonidos propios del episodio.
+  - `{"earshot": "rain on a window", "dura": 8}`: el pedido va en inglés, diciendo qué suena.
+  - `{"openverse": "<id>", "desde": 1.5, "dura": 4}`: una grabación real. El id se elige con `python pipeline/enigma.py buscar-sonido "police siren"`, que muestra solo licencias CC0, dominio público o CC BY. Las CC BY se acreditan solas en `creditos.json`.
+- **En el plano:**
+  - `"sfx": [{"s": "sirena", "en": "policía", "vol": 0.5}]` hace sonar un sonido en una palabra;
+  - `"ambiente": {"s": "lluvia", "vol": 0.22}` deja un fondo durante todo el plano. Se repite si es corto y entra y sale suave.
+  - **Regla de mezcla:** la voz siempre encima. Un ambiente va de 0.15 a 0.3 y un efecto puntual de 0.3 a 0.6.
+
+### 13.2 Objetos 3D reales (`src/comun/Estudio3D.tsx`)
+- **`<Estudio3D>`** da a cualquier animación nueva la calidad de estudio:
+  - luz de tres puntos con sombra suave;
+  - reflejos reales en el metal y el vidrio;
+  - piso claro (con azulejos) u oscuro;
+  - cámara que orbita y se acerca despacio;
+  - lienzos (íconos, fotos, textos) como texturas, y `proyectar()` para poner etiquetas HTML sobre lo 3D.
+- **Ya son Three.js** la moneda (oro con relieve, canto y anillo rojo), la laptop (la tapa se abre y la pantalla brilla) y la maqueta (bloques con sombra y etiquetas).
+- **Las animaciones nuevas de cada episodio** (regla §12) se hacen como un modo nuevo de `Objeto3D` sobre `<Estudio3D>`.
+
+### 13.3 Render más rápido
+- **Video:** se reparte solo en máquinas de GitHub según el largo, unos 80 s de video por máquina, de 2 a 16. Después se une con el audio.
+- **Fotos de prueba:** un solo navegador para todos los cuadros (`pipeline/fotos.mjs`), en vez de abrir uno por cuadro.
+

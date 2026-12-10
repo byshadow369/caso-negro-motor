@@ -20,7 +20,11 @@
   - Muestras de voces: workflow «Voces Google AI Studio» (`voces.yml`).
   - **Es la única voz del canal:** Piper, ElevenLabs, VoiceStudio y Edge se quitaron el 9-dic-2026. De ElevenLabs solo quedan los efectos de sonido (`pipeline/elevenlabs.py`).
 - Plan B de voz: Flow Studio en la PC (`"motor": "estudio"`, tomas en `episodios/<EP>/voz/`).
-- **Efectos:** con el plan gratis de ElevenLabs usa `"efectos": "sintetizados"`, porque esos efectos no se pueden monetizar.
+- **Efectos y sonidos: earshot y Openverse (ESTILO.md §13).**
+  - `"efectos": "earshot"` es el valor por defecto: grabaciones de dominio público, monetizables.
+  - Sonidos propios en `"sonidos"` (earshot u Openverse; ids con `python pipeline/enigma.py buscar-sonido "…"`), con `"ambiente"` y `"sfx"` en el plano.
+  - Los efectos de ElevenLabs (`"elevenlabs"`) no se pueden monetizar con el plan gratis.
+- **Objetos 3D reales:** `src/comun/Estudio3D.tsx` (Three.js: luz, sombras, reflejos). Cada animación 3D nueva se hace encima. GSAP, HyperFrames, Theatre.js y Real SFX se descartaron (ESTILO.md §13).
 - **Reglas del usuario: nada se repite en un video (ESTILO.md §12; el validador las exige):**
   - cada imagen (persona, objeto, fondo, foto o video) se usa una sola vez; las siluetas son la excepción, y `"repetir": "por qué"` en el recurso solo si no hay otra imagen;
   - cada episodio estrena sus animaciones 3D (bloque 3D, o modo de `Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. `Escena25D` no cuenta.
