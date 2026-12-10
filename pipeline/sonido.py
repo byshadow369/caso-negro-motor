@@ -318,6 +318,49 @@ def efectos():
     whine = np.sin(_barrido(3200, 200, 1.0, 0.5)) * _env(t, 0.01, 4) * 0.25
     rele = np.sin(_barrido(160, 60, 1.0, 0.3)) * _env(t, 0.001, 25)
     _guardar("apagado.wav", *_reverb(whine + rele, 0.7, 0.2, 10))
+
+    # --- catálogo de la misión 20 (6_MISION20.md §4.2): sonidos medidos en los espectrogramas ---
+    # RISER: whoosh en reversa de 0,8 s que crece en los lados y MUERE justo en el corte (la «succión»
+    # hacia la escena siguiente). Se pone para que termine exacto en el cambio de tramo.
+    t = _t(0.8)
+    r1, r2 = _ruido(0.8, 51), _ruido(0.8, 52)
+    sube = (t / 0.8) ** 2.6
+    ri = (_paso_bajo(r1, 10) * 1.6 + _paso_alto(r1, 4) * 0.18) * sube
+    rd = (_paso_bajo(r2, 10) * 1.6 + _paso_alto(r2, 4) * 0.18) * sube
+    ri[-int(SR * 0.004):] *= np.linspace(1, 0, int(SR * 0.004))
+    rd[-int(SR * 0.004):] *= np.linspace(1, 0, int(SR * 0.004))
+    _guardar("riser.wav", ri, rd)
+    # HUMO: soplo largo y suave que cruza (transición de humo o luz)
+    t = _t(1.3)
+    r = _ruido(1.3, 53)
+    hu = (_paso_bajo(r, 30) * 2.4 + _paso_bajo(_paso_alto(r, 8), 5) * 0.12) * np.sin(np.pi * np.clip(t / 1.25, 0, 1)) ** 1.6
+    _guardar("humo.wav", *_reverb(hu, 1.2, 0.3, 8))
+    # TINTA: un «shhh» húmedo y grave que se expande
+    t = _t(0.9)
+    r = _ruido(0.9, 54)
+    ti = _paso_bajo(r, 22) * 2.0 * np.sin(np.pi * np.clip(t / 0.85, 0, 1) ** 0.6) ** 2 + np.sin(_barrido(80, 45, 0.9, 0.5)) * _env(t, 0.05, 4) * 0.5
+    _guardar("tinta.wav", *_reverb(ti, 0.9, 0.25, 10))
+    # TÚNEL: zumbido grave que sube de tono con aire que pasa
+    t = _t(0.9)
+    tu = np.sin(_barrido(55, 180, 0.9, 1.6)) * (t / 0.9) ** 1.5 * 0.7 + _paso_bajo(_ruido(0.9, 55), 12) * np.sin(np.pi * t / 0.9) * 1.6
+    _guardar("tunel.wav", *_reverb(tu, 0.8, 0.25, 8))
+    # DATOS: ráfaga de bips digitales chiquitos (texto que se descifra o se tipea en pantalla)
+    t = _t(0.7)
+    da = np.zeros_like(t)
+    for k in range(16):
+        a = int(SR * (0.02 + k * 0.042))
+        n = int(SR * 0.018)
+        tt = np.arange(n) / SR
+        da[a:a + n] += np.sin(2 * np.pi * (900 + (k * 371) % 900) * tt) * np.exp(-tt * 160) * 0.5
+    _guardar("datos.wav", *_reverb(_paso_bajo(da, 2), 0.3, 0.12))
+    # ROTULADOR: el resaltador que pasa sobre el papel (raspado corto)
+    t = _t(0.45)
+    ro = (_paso_bajo(_ruido(0.45, 56), 3) - _paso_bajo(_ruido(0.45, 56), 30)) * np.sin(np.pi * np.clip(t / 0.42, 0, 1)) ** 0.8
+    _guardar("rotulador.wav", ro * 1.4)
+    # PAPEL: roce de papel (tarjeta que cae, pegatina que se pega)
+    t = _t(0.35)
+    pa = (_paso_alto(_ruido(0.35, 57), 3) * 0.5 + _paso_bajo(_ruido(0.35, 58), 6)) * _env(t, 0.02, 9)
+    _guardar("papel.wav", *_reverb(pa, 0.3, 0.12))
     print("efectos: ok")
 
 

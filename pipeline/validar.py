@@ -70,6 +70,10 @@ def validar(sb: dict) -> list[str]:
                 + [f.get("img") for f in prm.get("fotos", [])] + [g.get("img") for g in prm.get("personas", [])]
                 + [it.get("img") for it in prm.get("items", [])] + [prm.get("agente")]
                 + [c.get("img") for c in prm.get("capas", [])] + ([prm.get("fondo")] if isinstance(prm.get("fondo"), str) else []))
+        # recursos usados por los bloques nuevos del catálogo
+        refs += [(prm.get(l_) or {}).get("img") for l_ in ("izq", "der", "persiana")]
+        refs += [(r_ if isinstance(r_, str) else None) for r_ in (prm.get("imgs") or []) if b == "Objeto3D"]
+        err += _revisar_catalogo(pid, b, p, prm, texto)
         for campo in ("marco", "formato"):
             if prm.get(campo) and prm[campo] not in FORMATOS:
                 err.append(f"{pid}: {campo} '{prm[campo]}' no vale; usa {', '.join(sorted(FORMATOS))}")
@@ -99,7 +103,7 @@ def validar(sb: dict) -> list[str]:
                     err.append(f"{pid}: la imagen de Flow '{r_}' va en Escena25D, en capas (fondo sin personas + recortes),"
                                " no como foto plana (ESTILO.md §10)")
         if b == "Escena25D":
-            if not prm.get("fondo"):
+            if not prm.get("fondo") and not prm.get("sinFondo"):
                 err.append(f"{pid}: Escena25D necesita 'fondo' (un plano SIN personas: las personas van en 'capas')")
             for c in prm.get("capas", []):
                 rr = recursos.get(c.get("img"), {})
@@ -147,4 +151,76 @@ def validar(sb: dict) -> list[str]:
         elif t - ultimo_3d > 90:
             err.append(f"{pid}: llevas más de 90 s sin un plano 3D")
             ultimo_3d = t
+    return err
+
+
+# ---------------------------------------------------------------------------------------------------
+# Catálogo de la misión 20 (ESTILO.md §11): estilos de texto, marcas, efectos de plano e íconos
+ESTILOS_TEXTO = {"frase", "titulo", "rojo", "glitch", "caja", "descifra", "teclea", "fecha", "pila", "pegatina",
+                 "resaltador", "lugar", "cita", "traduce"}
+TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco"}
+COLORES_PLANO = {"rojo", "verde", "sepia", "bn", "frio", "calido", "vhs"}
+MODOS = {"Iconos": {"diagrama", "transforma", "fila", "multiplica", "red", "circulos", "choque"},
+         "Objeto3D": {"sello", "moneda", "muro", "boveda", "chapa", "maqueta", "reproductor", "laptop", "reloj", "calendario"}}
+
+
+def _nombres_iconos() -> set:
+    from comun import RAIZ
+    src = (RAIZ / "src" / "comun" / "Iconos.tsx").read_text(encoding="utf-8")
+    return set(re.findall(r"^	(\w+): ", src, flags=re.M))
+
+
+def _anclas(x, camino=""):
+    """Todas las palabras "en" que hay dentro de un parámetro (a cualquier profundidad)."""
+    if isinstance(x, dict):
+        if isinstance(x.get("en"), str):
+            yield camino, x["en"]
+        for k, v in x.items():
+            yield from _anclas(v, f"{camino}.{k}" if camino else k)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _anclas(v, f"{camino}[{i}]")
+
+
+def _iconos_usados(x):
+    if isinstance(x, dict):
+        if isinstance(x.get("icono"), str):
+            yield x["icono"]
+        for v in x.values():
+            yield from _iconos_usados(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _iconos_usados(v)
+
+
+def _revisar_catalogo(pid, b, p, prm, texto) -> list:
+    err = []
+    for c in p.get("claves", []):
+        est = c.get("estilo", "frase")
+        if est not in ESTILOS_TEXTO:
+            err.append(f"{pid}: estilo de texto '{est}' no existe. Usa: {', '.join(sorted(ESTILOS_TEXTO))}")
+        if est == "traduce" and not c.get("de"):
+            err.append(f"{pid}: el estilo 'traduce' necesita \"de\" (el texto original que se traduce)")
+    if p.get("transicion") == "atraviesa" and not prm.get("atraviesa"):
+        err.append(f"{pid}: la transición 'atraviesa' necesita params.atraviesa (el texto gigante, p. ej. \"4 DE ENERO\")")
+    for m in prm.get("marcas", []):
+        if m.get("tipo") not in TIPOS_MARCA:
+            err.append(f"{pid}: marca '{m.get('tipo')}' no existe. Usa: {', '.join(sorted(TIPOS_MARCA))}")
+    if prm.get("color") and prm["color"] not in COLORES_PLANO:
+        err.append(f"{pid}: color '{prm['color']}' no existe. Usa: {', '.join(sorted(COLORES_PLANO))}")
+    if prm.get("colorEn") and buscar_ancla(texto, prm["colorEn"]) < 0:
+        err.append(f"{pid}: colorEn='{prm['colorEn']}' no está en el texto")
+    revisar = {k: prm[k] for k in ("marcas", "congelar", "parpadeo") if k in prm}
+    if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
+        revisar = prm
+    for camino, en in _anclas(revisar):
+        if buscar_ancla(texto, en) < 0:
+            err.append(f"{pid}: {camino or 'params'} con en='{en}', que no está en el texto")
+    if b in MODOS and prm.get("modo", next(iter(MODOS[b]))) not in MODOS[b]:
+        err.append(f"{pid}: {b} con modo '{prm.get('modo')}'; usa: {', '.join(sorted(MODOS[b]))}")
+    usados = set(_iconos_usados(prm)) if b in ("Iconos", "Objeto3D") else set(_iconos_usados(prm.get("capas", [])))
+    if usados:
+        validos = _nombres_iconos()
+        for ic in sorted(usados - validos):
+            err.append(f"{pid}: el ícono '{ic}' no existe. Hay: {', '.join(sorted(validos))}")
     return err

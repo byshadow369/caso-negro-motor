@@ -1,5 +1,5 @@
 import React, {useId} from 'react';
-import {AbsoluteFill, Easing, interpolate} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, random} from 'remotion';
 import type {TransitionPresentation, TransitionPresentationComponentProps} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {CL} from './comun/util';
@@ -10,8 +10,8 @@ import {CL} from './comun/util';
  * - 57-93 % de los cambios son CORTES secos (sin transición), casi siempre con un golpe de sonido.
  * - Las transiciones con movimiento duran 4-6 cuadros (mediana 5) y llevan desenfoque de movimiento
  *   en la dirección del movimiento; luego la imagen nueva FRENA despacio (curva de salida larga).
- * - Nada de cubos, iris, glitch de colores ni destellos blancos: el «destello» de ellos es una luz
- *   cálida de película o un zoom radial con aberración cromática.
+ * - Desde el 9-dic-2026 el dueño pidió TODO el catálogo de la referencia, también destello, iris,
+ *   cubo y glitch (antes prohibidos). Cuándo usar cada una: ESTILO.md §11.
  */
 
 type Sin = Record<string, never>;
@@ -226,6 +226,321 @@ const Paneo: React.FC<Props & {dir: DirPaneo}> = ({children, presentationDirecti
 	);
 };
 
+/* =====================================================================================================
+ * CATÁLOGO COMPLETO (misión 20, analisis_detrasdelenigma/6_MISION20.md §3.1). Duraciones a 30 fps en
+ * pipeline/comun.py (TRANSICIONES). Todas dibujan cada imagen UNA sola vez (nada de copias de la
+ * escena: los bloques 3D no se duplican).
+ * ===================================================================================================== */
+
+/** DESENFOQUE (11 cuadros, la «suave» del canal): la saliente se desenfoca empujando hacia adentro y
+ *  la entrante llega desenfocada y se enfoca mientras frena. */
+const DesenfoqueT: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.6], [0, 1], {...CL, easing: acelera});
+		return <AbsoluteFill style={{transform: `scale(${1 + k * 0.12})`, filter: `blur(${k * 24}px)`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.3, 1], [0, 1], {...CL, easing: frena});
+	return (
+		<AbsoluteFill style={{opacity: interpolate(p, [0.3, 0.6], [0, 1], CL), transform: `scale(${1.1 - 0.1 * k})`, filter: k < 1 ? `blur(${(1 - k) * 24}px)` : undefined}}>
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** ADENTRO (8 cuadros, empuje hacia adentro): la cámara entra en la imagen acelerando y corta en el
+ *  punto más cercano; la nueva aparece apenas acercada y se asienta. */
+const Adentro: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.55], [0, 1], {...CL, easing: acelera});
+		return <AbsoluteFill style={{opacity: p < 0.55 ? 1 : 0, transform: `scale(${1 + k * 0.55})`, filter: `blur(${k * 10}px)`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.55, 1], [0, 1], {...CL, easing: frena});
+	return <AbsoluteFill style={{opacity: p >= 0.55 ? 1 : 0, transform: `scale(${1.14 - 0.14 * k})`, filter: k < 1 ? `blur(${(1 - k) * 6}px)` : undefined}}>{children}</AbsoluteFill>;
+};
+
+/** NEGRO (8 cuadros, «por negro»): baja a negro y sube la siguiente. Va antes de fechas y de frases
+ *  sobre negro. La entrante (que se dibuja encima) pone el negro. */
+const Negro: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill>{children}</AbsoluteFill>;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{background: '#000', opacity: interpolate(p, [0, 0.5], [0, 1], {...CL, easing: Easing.in(Easing.quad)})}} />
+			<AbsoluteFill style={{opacity: interpolate(p, [0.5, 1], [0, 1], {...CL, easing: Easing.out(Easing.quad)})}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** VOLTEO EN Y (8 cuadros): la tarjeta gira de canto con desenfoque horizontal y del otro lado está
+ *  la siguiente. (YouAreAnIdiot 0:42.1) */
+const Volteo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	const sale = presentationDirection === 'exiting';
+	const k = sale ? interpolate(p, [0, 0.5], [0, 1], {...CL, easing: acelera}) : interpolate(p, [0.5, 1], [1, 0], {...CL, easing: frena});
+	const visible = sale ? p < 0.5 : p >= 0.5;
+	return (
+		<AbsoluteFill style={{perspective: 2200, opacity: visible ? 1 : 0}}>
+			<AbsoluteFill style={{transform: `rotateY(${(sale ? 1 : -1) * k * 90}deg) scale(${1 - k * 0.12})`, filter: k > 0.02 ? `url(#${id}) brightness(${1 - k * 0.45})` : undefined}}>
+				<Desenfoque id={id} x={k * 30} y={0} />
+				{children}
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** HUMO (20 cuadros, transición «de material»): una nube de humo llena la pantalla y al irse deja la
+ *  escena nueva. El humo es ruido fractal que se desplaza (SVG), sin imágenes externas. */
+const Humo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0}}>{children}</AbsoluteFill>;
+	// umbral: 1 = sin humo, 0 = todo tapado (llega a 0 en la mitad)
+	const t = p < 0.5 ? interpolate(p, [0, 0.5], [1.05, -0.15], {...CL, easing: Easing.inOut(Easing.quad)}) : interpolate(p, [0.5, 1], [-0.15, 1.05], {...CL, easing: Easing.inOut(Easing.quad)});
+	const s = 5;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0}}>{children}</AbsoluteFill>
+			<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+				<filter id={id} x="0" y="0" width="100%" height="100%">
+					<feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves={4} seed={7} />
+					<feColorMatrix type="matrix" values={`0 0 0 0 0.82  0 0 0 0 0.83  0 0 0 0 0.85  ${s} 0 0 0 ${-s * t}`} />
+					<feGaussianBlur stdDeviation={5} />
+				</filter>
+				<rect x={-400 + p * 380} y={-60 - p * 120} width={2800} height={1400} filter={`url(#${id})`} />
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+/** Contorno de una mancha (polar, con armónicos al azar) para la tinta. */
+const mancha = (cx: number, cy: number, r: number, sem: number) => {
+	const n = 72;
+	const arm = [2, 3, 5, 7, 11].map((h, j) => [h, (random(`m${sem}a${j}`) - 0.5) * 0.38 / (j + 1) ** 0.4, random(`m${sem}f${j}`) * 6.28]);
+	let d = '';
+	for (let i = 0; i <= n; i++) {
+		const a = (i / n) * Math.PI * 2;
+		let k = 1;
+		for (const [h, amp, fase] of arm) k += amp * Math.sin(h * a + fase);
+		const x = cx + Math.cos(a) * r * k;
+		const y = cy + Math.sin(a) * r * k;
+		d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+	}
+	return `${d}Z`;
+};
+
+/** TINTA (18 cuadros): una mancha de tinta crece desde un punto y deja ver la imagen siguiente, con
+ *  gotas alrededor y un borde oscuro de tinta. (Mustafa Al Bassam) */
+const Tinta: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill>{children}</AbsoluteFill>;
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.55, 0, 0.35, 1)});
+	const r = k * 1250;
+	const gotas = [0, 1, 2, 3, 4, 5].map((j) => {
+		const a = random(`g${j}`) * 6.28;
+		const dist = 300 + random(`gd${j}`) * 420;
+		const rg = Math.max(0, interpolate(k, [0.05 + j * 0.04, 0.5 + j * 0.05], [0, 60 + random(`gr${j}`) * 110], CL));
+		return rg > 1 ? mancha(1000 + Math.cos(a) * dist, 520 + Math.sin(a) * dist, rg, 20 + j) : '';
+	});
+	const forma = (extra: number) => `path('${[mancha(1000, 520, r + extra, 1), ...gotas].filter(Boolean).join(' ')}')`;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{background: '#0b0a09', clipPath: forma(26)}} />
+			<AbsoluteFill style={{clipPath: forma(0)}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** TÚNEL ROJO (16 cuadros): la cámara se mete en la imagen y atraviesa anillos rojos que pasan; del
+ *  otro lado está la escena nueva. (Red Triangle) */
+const Tunel: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.5], [0, 1], {...CL, easing: acelera});
+		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, transform: `scale(${1 + k * 1.6})`, filter: `blur(${k * 8}px) saturate(${1 - k * 0.6})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.5, 1], [0, 1], {...CL, easing: frena});
+	const velo = Math.sin(Math.PI * Math.min(1, p * 1.05));
+	const desfase = (p * 900) % 140;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, transform: `scale(${0.7 + 0.3 * k})`, filter: k < 1 ? `blur(${(1 - k) * 8}px)` : undefined}}>{children}</AbsoluteFill>
+			<AbsoluteFill
+				style={{
+					opacity: velo * 0.95,
+					background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0.95) 0px, rgba(0,0,0,0) ${120 + p * 500}px), repeating-radial-gradient(circle at 50% 50%, rgba(255,20,20,0) ${desfase}px, rgba(255,25,25,0.85) ${desfase + 10}px, rgba(120,0,0,0.25) ${desfase + 30}px, rgba(255,20,20,0) ${desfase + 70}px, rgba(255,20,20,0) ${desfase + 140}px)`,
+					mixBlendMode: 'screen',
+				}}
+			/>
+		</AbsoluteFill>
+	);
+};
+
+/** BARRIDO (12 cuadros, cortina): un borde suave cruza la pantalla y deja la imagen nueva, con
+ *  desenfoque de movimiento en ambas. */
+const Barrido: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.65, 0, 0.35, 1)});
+	const vel = Math.sin(Math.PI * k);
+	if (presentationDirection === 'exiting') {
+		return (
+			<AbsoluteFill style={{transform: `translateX(${-k * 160}px)`, filter: vel > 0.05 ? `url(#${id})` : undefined}}>
+				<Desenfoque id={id} x={vel * 16} y={0} />
+				{children}
+			</AbsoluteFill>
+		);
+	}
+	const borde = -20 + k * 140; // % de la pantalla
+	const mascara = `linear-gradient(to left, #000 ${Math.max(0, borde - 18)}%, transparent ${borde}%)`;
+	return (
+		<AbsoluteFill style={{WebkitMaskImage: mascara, maskImage: mascara, transform: `translateX(${(1 - k) * 160}px)`, filter: vel > 0.05 ? `url(#${id})` : undefined}}>
+			<Desenfoque id={id} x={vel * 16} y={0} />
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** LÁTIGO (10 cuadros, whip pan): un paneo muy rápido con un desenfoque fuerte que une las dos. */
+const Latigo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	const sale = presentationDirection === 'exiting';
+	const k = sale ? interpolate(p, [0, 0.5], [0, 1], {...CL, easing: Easing.in(Easing.cubic)}) : interpolate(p, [0.5, 1], [1, 0], {...CL, easing: Easing.out(Easing.cubic)});
+	return (
+		<AbsoluteFill style={{opacity: sale ? (p < 0.5 ? 1 : 0) : p >= 0.5 ? 1 : 0, transform: `translateX(${(sale ? -1 : 1) * k * 1500}px)`, filter: k > 0.02 ? `url(#${id})` : undefined}}>
+			<Desenfoque id={id} x={k * 90} y={k * 3} />
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** DESTELLO (6 cuadros): la imagen se sobreexpone hasta el blanco en 3 cuadros y la nueva entra
+ *  quemada y se asienta. (Cicada: 1 cuadro sobreexpuesto) */
+const Destello: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.5], [0, 1], {...CL, easing: Easing.in(Easing.quad)});
+		return <AbsoluteFill style={{opacity: p < 0.5 ? 1 : 0, filter: `brightness(${1 + k * 5}) contrast(${1 - k * 0.4})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.5, 1], [1, 0], {...CL, easing: Easing.out(Easing.quad)});
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, filter: `brightness(${1 + k * 4}) contrast(${1 - k * 0.3})`, transform: `scale(${1 + k * 0.03})`}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{background: '#fff', opacity: Math.max(0, 1 - Math.abs(p - 0.5) * 4)}} />
+		</AbsoluteFill>
+	);
+};
+
+/** IRIS (14 cuadros): un círculo se abre desde el centro y muestra la imagen nueva. (4chan) */
+const Iris: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{filter: `brightness(${1 - p * 0.4})`}}>{children}</AbsoluteFill>;
+	const r = interpolate(p, [0, 1], [0, 1110], {...CL, easing: Easing.bezier(0.6, 0, 0.3, 1)});
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `circle(${r + 6}px at 50% 50%)`, background: 'rgba(255,255,255,0.85)'}} />
+			<AbsoluteFill style={{clipPath: `circle(${r}px at 50% 50%)`, transform: `scale(${1.08 - 0.08 * p})`}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** CUBO (16 cuadros): las dos imágenes son caras de un cubo que gira. */
+const Cubo: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const k = interpolate(p, [0, 1], [0, 1], {...CL, easing: Easing.bezier(0.65, 0, 0.35, 1)});
+	const sale = presentationDirection === 'exiting';
+	const ang = sale ? -90 * k : 90 * (1 - k);
+	const sombra = sale ? k : 1 - k;
+	return (
+		<AbsoluteFill style={{perspective: 2600}}>
+			<AbsoluteFill style={{transform: `translateZ(-960px) rotateY(${ang}deg) translateZ(960px) scale(${1 - Math.sin(Math.PI * k) * 0.08})`, backfaceVisibility: 'hidden', filter: `brightness(${1 - sombra * 0.55})`}}>
+				{children}
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** GLITCH (10 cuadros): la imagen se rompe en franjas horizontales que se corren y los colores se
+ *  separan (rojo a un lado, cian al otro); en la mitad cambia a la nueva. (4chan, Habitación 1046) */
+const Glitch: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	const sale = presentationDirection === 'exiting';
+	const visible = sale ? p < 0.5 : p >= 0.5;
+	const fuerza = Math.sin(Math.PI * p);
+	const cuadro = Math.floor(p * 30);
+	const amp = fuerza * (60 + random(`gl${cuadro}`) * 120);
+	const ab = fuerza * 18;
+	return (
+		<AbsoluteFill style={{opacity: visible ? 1 : 0, filter: `url(#${id})`, transform: `translateX(${(random(`gx${cuadro}`) - 0.5) * fuerza * 30}px)`}}>
+			<svg width={0} height={0} style={{position: 'absolute'}}>
+				<filter id={id} x="-5%" y="0" width="110%" height="100%" colorInterpolationFilters="sRGB">
+					<feTurbulence type="fractalNoise" baseFrequency="0.00001 0.09" numOctaves={1} seed={cuadro} result="n" />
+					<feColorMatrix in="n" type="matrix" values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1" result="m" />
+					<feDisplacementMap in="SourceGraphic" in2="m" scale={amp} xChannelSelector="R" yChannelSelector="G" result="d" />
+					<feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+					<feOffset in="r" dx={ab} result="r2" />
+					<feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
+					<feOffset in="gb" dx={-ab} result="gb2" />
+					<feComposite in="r2" in2="gb2" operator="arithmetic" k1={0} k2={1} k3={1} k4={0} />
+				</filter>
+			</svg>
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** ZOOM / ATRAVIESA (12 cuadros): la cámara atraviesa la imagen (se agranda acelerando, desenfocada)
+ *  y del otro lado se acerca la siguiente. */
+const Zoom: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.6], [0, 1], {...CL, easing: acelera});
+		return <AbsoluteFill style={{opacity: interpolate(p, [0.4, 0.6], [1, 0], CL), transform: `scale(${1 + k * 3})`, filter: `blur(${k * 16}px)`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0.35, 1], [0, 1], {...CL, easing: frena});
+	return <AbsoluteFill style={{opacity: interpolate(p, [0.35, 0.55], [0, 1], CL), transform: `scale(${0.72 + 0.28 * k})`, filter: k < 1 ? `blur(${(1 - k) * 10}px)` : undefined}}>{children}</AbsoluteFill>;
+};
+
+/** CAE (14 cuadros): la tarjeta nueva cae desde arriba con desenfoque y se apila sobre la anterior,
+ *  que se queda quieta y se oscurece. (Cicada: el collage se arma de a una tarjeta) */
+const Cae: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{filter: `brightness(${interpolate(p, [0.4, 1], [1, 0.5], CL)})`, transform: `scale(${1 - p * 0.03})`}}>{children}</AbsoluteFill>;
+	}
+	const k = interpolate(p, [0, 0.8], [0, 1], {...CL, easing: Easing.bezier(0.5, 0, 0.75, 0)});
+	const rebote = p > 0.8 ? Math.sin(((p - 0.8) / 0.2) * Math.PI) * 14 : 0;
+	const vel = p < 0.8 ? k : 0;
+	return (
+		<AbsoluteFill style={{transform: `translateY(${-(1 - k) * 1250 - rebote}px) rotate(${(1 - k) * -5}deg)`, filter: vel > 0.05 ? `url(#${id})` : undefined, opacity: interpolate(p, [0, 0.1], [0, 1], CL)}}>
+			<Desenfoque id={id} x={0} y={vel * 26} />
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/** Texto gigante que la cámara atraviesa (transición «atraviesa», con params.atraviesa = "4 DE ENERO").
+ *  Se dibuja encima de las dos imágenes. */
+const AtraviesaTexto: React.FC<Props & {texto: string}> = ({children, presentationDirection, presentationProgress: p, texto}) => {
+	if (presentationDirection === 'exiting') {
+		return <AbsoluteFill style={{opacity: p < 0.55 ? 1 : 0, filter: `brightness(${1 - interpolate(p, [0, 0.4], [0, 0.65], CL)})`}}>{children}</AbsoluteFill>;
+	}
+	const esc = p < 0.4 ? interpolate(p, [0, 0.4], [0.85, 1.25], CL) : interpolate(p, [0.4, 0.8], [1.25, 26], {...CL, easing: Easing.in(Easing.cubic)});
+	const k = interpolate(p, [0.55, 1], [0, 1], {...CL, easing: frena});
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{opacity: p >= 0.55 ? 1 : 0, transform: `scale(${0.85 + 0.15 * k})`, filter: k < 1 ? `blur(${(1 - k) * 8}px)` : undefined}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: interpolate(p, [0, 0.08, 0.7, 0.82], [0, 1, 1, 0], CL)}}>
+				<div
+					style={{
+						fontFamily: 'Arial Black, Arial, sans-serif',
+						fontWeight: 900,
+						fontStyle: 'italic',
+						fontSize: 190,
+						color: '#fff',
+						whiteSpace: 'nowrap',
+						transform: `scale(${esc})`,
+						textShadow: '0 0 30px rgba(255,255,255,0.45), 0 8px 18px rgba(0,0,0,0.6)',
+						filter: `blur(${Math.max(0, esc - 3) * 0.5}px)`,
+					}}
+				>
+					{texto}
+				</div>
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
 // Componentes estables (definidos una vez): si se crearan en cada cuadro, React volvería a montar
 // la escena entera en cada cuadro (y los lienzos 3D se reiniciarían).
 const EmpujeArriba: React.FC<Props> = (props) => <Empuje {...props} dir="arriba" />;
@@ -246,12 +561,28 @@ const TABLA: Record<string, React.FC<Props>> = {
 	disuelve: Disuelve,
 	zoomradial: ZoomRadial,
 	luz: Luz,
+	desenfoque: DesenfoqueT,
+	adentro: Adentro,
+	negro: Negro,
+	volteo: Volteo,
+	humo: Humo,
+	tinta: Tinta,
+	tunel: Tunel,
+	barrido: Barrido,
+	latigo: Latigo,
+	destello: Destello,
+	iris: Iris,
+	cubo: Cubo,
+	glitch: Glitch,
+	zoom: Zoom,
+	cae: Cae,
 };
 const PRESENTACIONES: Record<string, TransitionPresentation<Sin>> = Object.fromEntries(
 	Object.entries(TABLA).map(([k, component]) => [k, {component, props: {}}]),
 );
 const FUNDIDO = fade();
+const ATRAVIESA = AtraviesaTexto as unknown as React.FC<TransitionPresentationComponentProps<{texto: string}>>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const presentacion = (nombre: string, _ancho: number, _alto: number): TransitionPresentation<any> =>
-	PRESENTACIONES[nombre] ?? FUNDIDO;
+export const presentacion = (nombre: string, _ancho: number, _alto: number, texto?: string): TransitionPresentation<any> =>
+	nombre === 'atraviesa' ? {component: ATRAVIESA, props: {texto: texto ?? ''}} : PRESENTACIONES[nombre] ?? FUNDIDO;

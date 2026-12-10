@@ -1,11 +1,15 @@
-import React, {useMemo} from 'react';
-import {AbsoluteFill, Easing, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import React, {useEffect, useLayoutEffect, useMemo, useState} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {AbsoluteFill, cancelRender, continueRender, delayRender, Easing, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {Polvo, Vineta} from '../comun/Escena';
+import {Icono} from '../comun/Iconos';
+import {Marcas, type Marca, type Proyecta} from '../comun/Marcas';
 import {rec, useTextura} from '../comun/util';
-import type {BloqueProps, Recurso} from '../tipos';
+import {F} from '../marca';
+import type {BloqueProps, PlanoData, Recurso} from '../tipos';
 
 /**
  * ESCENA 2.5D EN CAPAS (la técnica del canal de referencia): un FONDO sin personas y, encima,
@@ -37,6 +41,16 @@ import type {BloqueProps, Recurso} from '../tipos';
  *            foco?: [{en, capa: número | "fondo"}], sacudones?: [{en}]}
  *   luz?: {x, y, color?, radio?, parpadeo?}   brillo de una pantalla o lámpara encima
  *   polvo?: false   brillo?: 1 (oscurece o aclara toda la escena)
+ *
+ * Capas que no son fotos (viven en la escena 3D: tienen paralaje y se desenfocan con el rack focus):
+ *   {texto, x?, y?, z?, tam?, color?: "blanco"|"rojo", fuente?: "impacto"|"texto"|"cursiva"|"mano", en?}
+ *     texto 3D dentro de la escena: el nombre gigante DETRÁS del personaje (z menor que la persona) o
+ *     «tres hombres encapuchados» DELANTE, desenfocado (z mayor).
+ *   {icono, x?, y?, alto?, z?, color?, en?}  un ícono de línea metido en la escena (la carpeta amarilla
+ *     en las manos del hacker). Nombres en src/comun/Iconos.tsx.
+ * Siluetas: capa.silueta = "blanca" | "roja" | "negra" convierte a la persona en una silueta (la blanca
+ *   y la roja brillan), para recrear sin caras dentro de fotos reales (Ricky McCormick, Zodiaco).
+ * Marcas: params.marcas (ver src/comun/Marcas.tsx) con "z" = la capa sobre la que van; siguen a la cámara.
  */
 
 const FOV = 38;
@@ -76,6 +90,12 @@ type Capa = {
 	sombra?: boolean;
 	brillo?: number;
 	foco?: boolean;
+	texto?: string;
+	tam?: number;
+	color?: string;
+	fuente?: string;
+	icono?: string;
+	silueta?: string;
 };
 type Camara = {
 	mov?: string;
@@ -116,13 +136,14 @@ void main() {
 }`;
 const FRAG = /* glsl */ `
 uniform sampler2D uMapa;
-uniform float uBias, uBrillo, uOpac;
-uniform vec3 uTinte;
+uniform float uBias, uBrillo, uOpac, uSilK;
+uniform vec3 uTinte, uSil;
 varying vec2 vUv;
 void main() {
 	vec4 c = texture2D(uMapa, vUv, uBias);
 	if (c.a * uOpac < 0.004) discard;
-	gl_FragColor = vec4(c.rgb * uBrillo * uTinte, c.a * uOpac);
+	vec3 rgb = mix(c.rgb * uBrillo, uSil, uSilK);
+	gl_FragColor = vec4(rgb * uTinte, c.a * uOpac);
 }`;
 
 const material = (mapa: THREE.Texture, prof: THREE.Texture | null, w: number, h: number) =>
@@ -140,6 +161,8 @@ const material = (mapa: THREE.Texture, prof: THREE.Texture | null, w: number, h:
 			uBrillo: {value: 1},
 			uOpac: {value: 1},
 			uTinte: {value: new THREE.Color(1, 1, 1)},
+			uSil: {value: new THREE.Color(1, 1, 1)},
+			uSilK: {value: 0},
 			uT: {value: 0},
 			uResp: {value: 0},
 			uBal: {value: 0},
@@ -229,14 +252,104 @@ const Placa: React.FC<{r: Recurso; e: Estado; ancho: number; alto: number}> = ({
 	return <mesh geometry={geo} material={mat} renderOrder={0} />;
 };
 
-const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r, e, k}) => {
-	const base = useTextura(staticFile(r.src!), false);
-	const prep = useMemo(() => (base ? lienzoCapa(base.image as HTMLImageElement, r, !!c.papel, `${c.img}${k}`) : null), [base, r, c.papel, c.img, k]);
+type Prep = {t: THREE.Texture; w: number; h: number; hFoto: number};
+
+/** Lienzo hecho en el navegador (texto o ícono) convertido en textura, dentro del ThreeCanvas: frena el
+ *  render hasta que está listo y fuerza un dibujo (igual que useTextura). */
+const useLienzo = (crear: (() => Promise<HTMLCanvasElement>) | null, clave: string) => {
+	const {advance} = useThree();
+	const [prep, setPrep] = useState<Prep | null>(null);
+	const [handle] = useState(() => (crear ? delayRender(`lienzo ${clave}`) : null));
+	useEffect(() => {
+		if (!crear || handle === null) return;
+		crear()
+			.then((c) => {
+				const t = new THREE.CanvasTexture(c);
+				t.colorSpace = THREE.NoColorSpace;
+				t.generateMipmaps = true;
+				t.minFilter = THREE.LinearMipmapLinearFilter;
+				setPrep({t, w: c.width, h: c.height, hFoto: c.height});
+			})
+			.catch((e) => cancelRender(e));
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [clave, handle]);
+	useLayoutEffect(() => {
+		if (prep) advance(performance.now());
+	}, [prep, advance]);
+	useEffect(() => {
+		if (prep && handle !== null) continueRender(handle);
+	}, [prep, handle]);
+	return prep;
+};
+
+const FUENTES: Record<string, () => [string, string]> = {
+	impacto: () => ['400', F.impacto],
+	texto: () => ['800', F.texto],
+	cursiva: () => ['italic 400', F.cita],
+	mano: () => ['700', F.mano],
+};
+const COLORES: Record<string, string> = {blanco: '#ffffff', rojo: '#ff1a1a', amarillo: '#ffd400', negro: '#0c0c0c'};
+
+/** Texto 3D de la escena: letras grandes con brillo, en un lienzo transparente. */
+const lienzoTexto = (c: Capa) => async () => {
+	const [peso, familia] = (FUENTES[c.fuente ?? 'impacto'] ?? FUENTES.impacto)();
+	const tam = 220;
+	const fuente = `${peso} ${tam}px "${familia}"`;
+	await document.fonts.load(fuente);
+	const lineas = (c.texto ?? '').split('\n');
+	const med = document.createElement('canvas').getContext('2d')!;
+	med.font = fuente;
+	const ancho = Math.max(...lineas.map((l) => med.measureText(l).width));
+	const m = 90;
+	const cv = document.createElement('canvas');
+	cv.width = Math.ceil(ancho + m * 2);
+	cv.height = Math.ceil(lineas.length * tam * 1.05 + m * 2);
+	const g = cv.getContext('2d')!;
+	g.font = fuente;
+	g.textBaseline = 'middle';
+	g.textAlign = 'center';
+	const col = COLORES[c.color ?? 'blanco'] ?? c.color ?? '#fff';
+	lineas.forEach((l, i) => {
+		const y = m + tam * 1.05 * (i + 0.5);
+		g.shadowColor = col === '#0c0c0c' ? 'rgba(0,0,0,0)' : col;
+		g.shadowBlur = 50;
+		g.fillStyle = col;
+		g.fillText(l, cv.width / 2, y);
+		g.shadowBlur = 14;
+		g.fillText(l, cv.width / 2, y);
+	});
+	return cv;
+};
+
+/** Ícono de línea con brillo, en un lienzo transparente. */
+const lienzoIcono = (c: Capa) => async () => {
+	const col = COLORES[c.color ?? 'blanco'] ?? c.color ?? '#fff';
+	const svg = renderToStaticMarkup(<Icono nombre={c.icono ?? 'pregunta'} tam={512} color={col} grosor={1.6} brillo={false} />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+	const img = new Image();
+	img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+	await img.decode();
+	const m = 80;
+	const cv = document.createElement('canvas');
+	cv.width = 512 + m * 2;
+	cv.height = 512 + m * 2;
+	const g = cv.getContext('2d')!;
+	g.shadowColor = col;
+	g.shadowBlur = 40;
+	g.drawImage(img, m, m);
+	g.shadowBlur = 10;
+	g.drawImage(img, m, m);
+	return cv;
+};
+
+const SILUETAS: Record<string, [number, number, number]> = {blanca: [1, 1, 1], roja: [1, 0.1, 0.1], negra: [0.02, 0.02, 0.03]};
+
+/** Una capa ya preparada (foto, texto o ícono) puesta en la escena a su distancia. */
+const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; altoBase: number}> = ({c, prep, e, k, altoBase}) => {
 	const z = c.z ?? 1.5 + k * 0.8;
 	const d = e.inicio[2] - z;
 	const px = (K * d) / 1080; // unidades por px de pantalla a esa distancia
-	// alto = el de la foto; el borde de papel se suma por fuera
-	const alto = (c.alto ?? 760) * px * (prep ? prep.h / prep.hFoto : 1);
+	// alto = el de la foto; el borde de papel (o el margen del brillo) se suma por fuera
+	const alto = (c.alto ?? altoBase) * px * (prep ? prep.h / prep.hFoto : 1);
 	const ancho = prep ? (alto * prep.w) / prep.h : alto * 0.6;
 	const geo = useMemo(() => new THREE.PlaneGeometry(ancho, alto, 24, 48), [ancho, alto]);
 	const mat = useMemo(() => (prep ? material(prep.t, null, ancho, alto) : null), [prep, ancho, alto]);
@@ -246,6 +359,16 @@ const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r,
 		m.uniforms.uTinte.value = new THREE.Color(0, 0, 0);
 		return m;
 	}, [prep, ancho, alto]);
+	// halo de la silueta blanca o roja: la misma figura, más grande, muy desenfocada y sumando luz
+	const sil = c.silueta ? SILUETAS[c.silueta] : null;
+	const haloMat = useMemo(() => {
+		if (!prep || !sil || c.silueta === 'negra') return null;
+		const m = material(prep.t, null, ancho, alto);
+		m.blending = THREE.AdditiveBlending;
+		m.uniforms.uSil.value = new THREE.Color(...sil);
+		m.uniforms.uSilK.value = 1;
+		return m;
+	}, [prep, ancho, alto, sil, c.silueta]);
 	if (!mat || !sombraMat) return null;
 	const d0 = e.f - (c.enFrame ?? 0);
 	if (d0 < 0) return null;
@@ -254,7 +377,8 @@ const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r,
 	const todo = pins.has('persona');
 	const fu = c.fuerza ?? 1;
 	const t = e.f / e.fps + k * 1.7;
-	for (const m of [mat, sombraMat]) {
+	for (const m of [mat, sombraMat, haloMat]) {
+		if (!m) continue;
 		m.uniforms.uT.value = t;
 		m.uniforms.uResp.value = (todo || pins.has('respira') ? 1 : 0) * fu;
 		m.uniforms.uBal.value = (todo || pins.has('balanceo') ? 1 : 0) * fu;
@@ -263,6 +387,14 @@ const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r,
 	mat.uniforms.uBias.value = desenfoque(z, e) + (1 - entra) * 3;
 	mat.uniforms.uBrillo.value = e.brillo * (c.brillo ?? 1);
 	mat.uniforms.uOpac.value = entra;
+	if (sil) {
+		mat.uniforms.uSil.value = new THREE.Color(...sil);
+		mat.uniforms.uSilK.value = 1;
+	}
+	if (haloMat) {
+		haloMat.uniforms.uBias.value = 4.5;
+		haloMat.uniforms.uOpac.value = entra * 0.75 * (0.9 + 0.1 * Math.sin(e.f * 0.11 + k));
+	}
 	sombraMat.uniforms.uBias.value = 3.2;
 	sombraMat.uniforms.uOpac.value = entra * 0.55;
 	const x = e.inicio[0] + (c.x ?? 0) * px;
@@ -271,19 +403,35 @@ const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r,
 	const conSombra = c.sombra ?? !!c.papel;
 	return (
 		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[c.espejo ? -1 : 1, 1, 1]}>
+			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.06, 1.03, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
 			{conSombra && <mesh geometry={geo} material={sombraMat} position={[alto * 0.025, -alto * 0.035, -0.02]} renderOrder={1 + z * 10 - 0.5} />}
 			<mesh geometry={geo} material={mat} renderOrder={1 + z * 10} />
 		</group>
 	);
 };
 
-const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> = ({p, recursos}) => {
-	const f = useCurrentFrame();
-	const {fps} = useVideoConfig();
-	const {camera} = useThree();
+const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r, e, k}) => {
+	const base = useTextura(staticFile(r.src!), false);
+	const prep = useMemo(() => (base ? lienzoCapa(base.image as HTMLImageElement, r, !!c.papel, `${c.img}${k}`) : null), [base, r, c.papel, c.img, k]);
+	return <CapaDibujo c={c} prep={prep} e={e} k={k} altoBase={760} />;
+};
+
+const CapaTexto: React.FC<{c: Capa; e: Estado; k: number}> = ({c, e, k}) => {
+	const prep = useLienzo(lienzoTexto(c), `t${k}${c.texto}${c.fuente}${c.color}`);
+	// el tamaño pedido (tam, px de pantalla) es el de la letra; el lienzo (letra de 220 px) suma margen
+	const tam = c.tam ?? 180;
+	return <CapaDibujo c={{...c, alto: prep ? (tam * prep.h) / 220 : tam}} prep={prep} e={e} k={k} altoBase={tam} />;
+};
+
+const CapaIcono: React.FC<{c: Capa; e: Estado; k: number}> = ({c, e, k}) => {
+	const prep = useLienzo(lienzoIcono(c), `i${k}${c.icono}${c.color}`);
+	return <CapaDibujo c={{...c, alto: (c.alto ?? 220) * (672 / 512)}} prep={prep} e={e} k={k} altoBase={220} />;
+};
+
+/** Posición de la cámara en el cuadro f (sin React): la usan la escena 3D y las marcas de encima. */
+const camaraEn = (f: number, p: PlanoData) => {
 	const dur = Math.max(1, p.duracion + p.trans);
 	const cam: Camara = p.params.camara ?? {};
-	const capas: Capa[] = p.params.capas ?? [];
 	const [a0, b0] = MOVS[cam.mov ?? 'pushin'] ?? MOVS.pushin;
 	const fu = cam.fuerza ?? 1;
 	const A = escalar(a0, fu);
@@ -304,9 +452,36 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 			roll += 0.012 * amp * Math.sin(d * 1.7);
 		}
 	}
-	camera.position.set(pos[0] + sx, pos[1] + sy, pos[2]);
-	if (cam.mov === 'orbita') camera.lookAt(0, 0, 0);
-	else camera.lookAt(pos[0] * 0.25 + sx, pos[1] * 0.25 + sy, 0);
+	const look: V3 = cam.mov === 'orbita' ? [0, 0, 0] : [pos[0] * 0.25 + sx, pos[1] * 0.25 + sy, 0];
+	return {A, B, pos: [pos[0] + sx, pos[1] + sy, pos[2]] as V3, look, roll};
+};
+
+/** Proyecta coordenadas de capa (px desde el centro en el primer cuadro, a la distancia z) a la pantalla
+ *  en el cuadro f: así las marcas quedan pegadas a lo que señalan aunque la cámara se mueva. */
+const proyector = (f: number, p: PlanoData): Proyecta => {
+	const c = camaraEn(f, p);
+	const cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.05, 100);
+	cam.position.set(...c.pos);
+	cam.lookAt(...c.look);
+	cam.rotateZ(c.roll);
+	cam.updateMatrixWorld();
+	const v = new THREE.Vector3();
+	return (x, y, z = 0) => {
+		const px = (K * (c.A[2] - z)) / 1080;
+		v.set(c.A[0] + x * px, c.A[1] - y * px, z).project(cam);
+		return [((v.x + 1) / 2) * 1920, ((1 - v.y) / 2) * 1080];
+	};
+};
+
+const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> = ({p, recursos}) => {
+	const f = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const {camera} = useThree();
+	const cam: Camara = p.params.camara ?? {};
+	const capas: Capa[] = p.params.capas ?? [];
+	const {A, B, pos, look, roll} = camaraEn(f, p);
+	camera.position.set(...pos);
+	camera.lookAt(...look);
 	camera.rotateZ(roll);
 
 	// rack focus: el foco va de una capa a otra cuando se dice la palabra
@@ -327,6 +502,8 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 		<>
 			{rf?.src && <Placa r={rf} e={e} ancho={ancho} alto={alto} />}
 			{capas.map((c, k) => {
+				if (c.texto) return <CapaTexto key={k} c={c} e={e} k={k} />;
+				if (c.icono) return <CapaIcono key={k} c={c} e={e} k={k} />;
 				const r = recursos[c.img];
 				return r?.src ? <CapaMalla key={k} c={c} r={r} e={e} k={k} /> : null;
 			})}
@@ -338,10 +515,11 @@ export const Escena25D: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
 	const {width, height} = useVideoConfig();
 	const luz = p.params.luz as {x: number; y: number; color?: string; radio?: number; parpadeo?: boolean} | undefined;
-	const falta = !rec(ep, p.params.fondo)?.src;
+	const falta = !rec(ep, p.params.fondo)?.src && !p.params.sinFondo;
 	const parp = luz?.parpadeo ? 0.85 + 0.15 * Math.sin(f * 0.9) * Math.sin(f * 0.37 + 1) : 1;
+	const marcas: Marca[] = p.params.marcas ?? [];
 	return (
-		<AbsoluteFill style={{background: '#050608'}}>
+		<AbsoluteFill style={{background: p.params.fondoColor ?? '#050608'}}>
 			{falta ? (
 				<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', color: '#888', fontSize: 34}}>{p.params.fondo ?? 'sin fondo'}</AbsoluteFill>
 			) : (
@@ -361,6 +539,7 @@ export const Escena25D: React.FC<BloqueProps> = ({p, ep}) => {
 			)}
 			{p.params.polvo !== false && <Polvo ancho={1920} alto={1080} n={28} />}
 			<Vineta fuerza={0.72} />
+			{marcas.length > 0 && <Marcas marcas={marcas} proyecta={proyector(f, p)} />}
 		</AbsoluteFill>
 	);
 };

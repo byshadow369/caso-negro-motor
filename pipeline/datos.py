@@ -127,6 +127,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
 
     planos, voces, sfx, ducking, subs = [], [], [], [], []
     modos = []  # "t" = tarjeta/estudio, "p" = pantalla completa (para alternar)
+    tramos = []  # [desde, hasta] en que la música se calla antes de un cambio de tramo
+
     def S(nombre, desde, vol=0.6, hasta=None):
         src = nombre if nombre.startswith("ep/") else f"ep/sonido/{nombre}.wav"
         sfx.append({"src": src, "desde": int(desde), "vol": round(vol, 3), **({"hasta": int(hasta)} if hasta else {})})
@@ -140,6 +142,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             musica_desde = inicio
         dv = dur_voz.get(p["id"], palabras(texto) / PALABRAS_POR_SEG if texto else 0.0)
         vd = p.get("vozDesde", ADELANTO)
+        if p.get("revela") and "vozDesde" not in p:
+            vd += 0.35  # revelación: el golpe suena y la voz entra un instante después
         prm0 = p.get("params", {})
         if p["bloque"] == "Ordenador3D" and prm0.get("modo", "gancho") == "gancho" and prm0.get("apagar"):
             # ARRANQUE: la recreación va sin voz; el guion empieza cuando la pantalla ya se apagó
@@ -183,10 +187,27 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 f_prev = fw
             dura = s2f(c.get("dura", 1.4 if estilo == "frase" else CLAVE_DURA))
             hasta = dur + tr if c.get("hastaFin") else min(f_prev + dura, dur + tr)
+            pos = c.get("pos") or {"frase": "abajo", "titulo": "centro", "rojo": "centro"}.get(estilo)
+            extra = {k: c[k] for k in ("tam", "color", "de", "fuente", "giro", "velocidad", "ultimaGris") if k in c}
             claves.append({"texto": c["texto"], "frame": f0, "hasta": hasta, "estilo": estilo, "palabras": pal,
-                           "pos": c.get("pos", "abajo" if estilo == "frase" else "centro"), **({"tam": c["tam"]} if c.get("tam") else {})})
-            if estilo in ("titulo", "rojo"):
+                           **({"pos": pos} if pos else {}), **extra})
+            # sonido de cada estilo de texto (bajo: la voz siempre encima)
+            if estilo in ("titulo", "rojo", "fecha"):
                 S("golpe_suave", inicio + f0, 0.35)
+            elif estilo in ("descifra", "traduce"):
+                S("datos", inicio + f0, 0.22 if estilo == "descifra" else 0.12)
+            elif estilo == "teclea":
+                S("tecleo", inicio + f0, 0.18, hasta=inicio + f0 + int(len(c["texto"]) / c.get("velocidad", 0.75)) + 2)
+            elif estilo == "pila":
+                for k, w in enumerate(pal):
+                    if w["t"] != "/" and (k == 0 or pal[k - 1]["t"] == "/"):
+                        S("golpe_suave", inicio + w["f"], 0.3)
+            elif estilo == "pegatina":
+                S("papel", inicio + f0, 0.35)
+            elif estilo == "resaltador":
+                S("rotulador", inicio + f0 + 10, 0.3)
+            elif estilo == "lugar":
+                S("tic", inicio + f0, 0.3)
         # una frase no pisa a la siguiente
         claves.sort(key=lambda c: c["frame"])
         for a_, b_ in zip(claves, claves[1:]):
@@ -200,6 +221,89 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         # SONIDO (reglas medidas en la referencia): pocos efectos, graves y limpios; la voz siempre encima.
         prm = dict(p.get("params", {}))
         b = p["bloque"]
+
+        def anclar(x):
+            """Pone enFrame en todo diccionario con "en" (palabra) o "t" (segundos), a cualquier profundidad."""
+            if isinstance(x, list):
+                return [anclar(v) for v in x]
+            if isinstance(x, dict):
+                y = {k: anclar(v) for k, v in x.items()}
+                if isinstance(x.get("en"), str) and "enFrame" not in x:
+                    y["enFrame"] = ancla(x["en"])
+                elif isinstance(x.get("t"), (int, float)) and "enFrame" not in x:
+                    y["enFrame"] = s2f(x["t"])
+                return y
+            return x
+
+        # efectos de plano y marcas (cualquier bloque): ESTILO.md §11
+        for clave_ in ("marcas", "congelar", "parpadeo"):
+            if clave_ in prm:
+                prm[clave_] = anclar(prm[clave_])
+        if prm.get("colorEn"):
+            prm["colorEnFrame"] = ancla(prm["colorEn"])
+        for m_ in prm.get("marcas", []):
+            fm = inicio + m_.get("enFrame", 0)
+            son = {"recuadro": ("tic", 0.28), "circulo": ("rotulador", 0.22), "etiqueta": ("tic", 0.25), "flecha": ("aire", 0.18),
+                   "mide": ("tic", 0.22), "hilo": ("chincheta", 0.3), "contador": ("datos", 0.15), "contorno": ("aire", 0.14),
+                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16)}.get(m_.get("tipo"))
+            if son:
+                S(son[0], fm, son[1])
+        if prm.get("congelar"):
+            c_ = prm["congelar"]
+            S("estatica", inicio + c_.get("enFrame", 0), 0.12, hasta=inicio + c_.get("enFrame", 0) + s2f(c_.get("dura", 4.5)))
+        if prm.get("parpadeo"):
+            c_ = prm["parpadeo"]
+            S("estatica", inicio + c_.get("enFrame", 0), 0.1, hasta=inicio + c_.get("enFrame", 0) + s2f(c_.get("dura", 2)))
+        # bloques nuevos del catálogo: todas sus anclas se resuelven solas
+        if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
+            prm = anclar(prm)
+            fr = lambda x, d=0: inicio + (x.get("enFrame", d) if isinstance(x, dict) else d)  # noqa: E731
+            if b == "Iconos":
+                pops = [x for clave_ in ("nodos", "pasos", "iconos") for x in prm.get(clave_, []) if isinstance(x, dict) and "enFrame" in x]
+                for x in pops[:14]:
+                    S("pop", fr(x), 0.14)
+                if isinstance(prm.get("rojo"), dict):
+                    S("golpe_suave", fr(prm["rojo"]), 0.4)
+                if prm.get("modo") == "choque":
+                    S("aire", fr(prm, 20) - 14, 0.3)
+                    S("boom", fr(prm, 20), 0.55)
+                if prm.get("modo") == "multiplica":
+                    for k in range(8):
+                        S("pop", fr(prm, 10) + int(40 * (1 - 0.93 ** (k * 3 + 1)) * 1.4), 0.1)
+                if prm.get("contador"):
+                    S("subida", fr(prm["contador"]) - s2f(0.3), 0.14)
+                    S("datos", fr(prm["contador"]), 0.14)
+            elif b == "Comparar":
+                for k_, lado in enumerate((prm.get("izq", {}), prm.get("der", {}))):
+                    S("golpe_suave" if k_ else "aire", fr(lado, 30 if k_ else 0), 0.35 if k_ else 0.2)
+            elif b == "Chat":
+                for k, m_ in enumerate(prm.get("mensajes", [])[:12]):
+                    S("pop", fr(m_, 8 + k * 22), 0.16)
+                if prm.get("final"):
+                    S("boom", fr(prm["final"], 10 ** 9), 0.5)
+            elif b == "Objeto3D":
+                modo_ = prm.get("modo", "sello")
+                if modo_ == "laptop" and prm.get("rojo"):
+                    S("error", fr(prm["rojo"], 40), 0.4)
+                    S("boom", fr(prm["rojo"], 40), 0.5)
+                elif modo_ == "sello":
+                    S("aire", inicio, 0.25)
+                elif modo_ == "moneda":
+                    S("whoosh", inicio, 0.18)
+                elif modo_ == "calendario":
+                    S("rotulador", inicio + 18, 0.3)
+                elif modo_ == "reloj":
+                    S("tic", inicio + 4, 0.3)
+                elif modo_ == "boveda":
+                    S("humo", inicio, 0.18)
+                    if prm.get("persiana"):
+                        S("papel", fr(prm["persiana"], 30), 0.3)
+                elif modo_ == "chapa":
+                    for k, d_ in enumerate(prm.get("datos", [])):
+                        S("tic", fr(d_, 12 + k * 18), 0.28)
+                elif modo_ == "maqueta":
+                    for k, b_ in enumerate(prm.get("bloques", [])):
+                        S("golpe_suave", fr(b_, k * 8), 0.22)
         if b == "Contador":
             prm["enFrame"] = ancla(prm["en"]) if prm.get("en") else s2f(0.3)
             S("subida", inicio + prm["enFrame"] - s2f(0.5), 0.18)
@@ -417,15 +521,35 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         # solo si el storyboard lo pide con "golpeCorte": true)
         corte = inicio + dur
         if i < n - 1:
+            # (nombre, volumen, cuadros antes del corte). El corte está a mitad de la transición para las
+            # que cambian en el medio, y al principio para las que se montan encima.
+            m = tr // 2
             sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
                          "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
-                         "luz": [("aire", 0.2, 8)], "disuelve": [],
+                         "luz": [("aire", 0.2, 8)], "disuelve": [], "disolvencia": [], "fundido": [],
                          # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
                          "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
                          "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],
+                         # catálogo de la misión 20
+                         "desenfoque": [("aire", 0.22, 4)], "adentro": [("aire", 0.25, 6)], "negro": [],
+                         "volteo": [("aire", 0.26, 2)], "cae": [("aire", 0.2, 2), ("papel", 0.35, -int(tr * 0.8))],
+                         "zoom": [("whoosh", 0.25, 12)], "atraviesa": [("whoosh", 0.3, 6), ("boom", 0.35, -m)],
+                         "barrido": [("whoosh2", 0.3, 2)], "latigo": [("latigo", 0.4, -m + 3)],
+                         "humo": [("humo", 0.35, 8)], "tinta": [("tinta", 0.4, 4)], "tunel": [("tunel", 0.4, 10), ("boom", 0.35, -m)],
+                         "destello": [("golpe", 0.45, -m)], "iris": [("aire", 0.25, 2)], "cubo": [("whoosh2", 0.32, 0)],
+                         "glitch": [("glitch", 0.35, 1)],
                          "corte": [("golpe_suave", 0.3, 0)] if p.get("golpeCorte") else []}.get(tr_nombre, [("aire", 0.25, 6)])
             for nombre, vol, antes in sonido_tr:
                 S(nombre, corte - antes, vol)
+            # CAMBIO DE TRAMO (el plano siguiente lleva "tramo": true): riser de 0,8 s que muere justo en el
+            # corte y la música que se calla antes y vuelve con el plano nuevo (6_MISION20.md §4.2)
+            sig = sb["planos"][i + 1]
+            if sig.get("tramo"):
+                S("riser", corte + m - s2f(0.8), 0.42)
+                tramos.append([corte + m - s2f(1.2), corte + m])
+            # REVELACIÓN (el plano siguiente lleva "revela": true): golpe grave en el corte, la voz calla un instante
+            if sig.get("revela"):
+                S("boom", corte + m, 0.6)
 
         planos.append({"id": p["id"], "bloque": b, "texto": texto, "params": prm, "claves": claves,
                        "inicio": inicio, "duracion": dur, "transicion": tr_nombre, "trans": tr})
@@ -443,6 +567,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         "id": sb["id"], "caso": sb["caso"], "expediente": sb.get("expediente", "000"),
         "fps": fps, "ancho": fmt.get("ancho", 1920), "alto": fmt.get("alto", 1080), "total": total,
         "estimado": estimar, "texturas": texturas, "planos": planos, "recursos": recursos,
+        **({"paleta": sb["paleta"]} if sb.get("paleta") else {}),
         "subs": subs,
         "audio": {
             "voces": voces if not estimar else [],
@@ -450,6 +575,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             "musicaDesde": musica_desde,
             "sfx": [s for s in sfx if 0 <= s["desde"] < total] if sonido else [],
             "ducking": ducking,
+            "tramos": tramos,
         },
     }
     escribir_json(DATOS_JSON, datos)

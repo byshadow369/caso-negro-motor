@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
 import type {Clave} from '../tipos';
 import {GRIS, TextoEstudio, TituloEstudio} from './Estudio';
+import {ESTILOS_TEXTO} from './Textos';
 import {iv} from './util';
 
 /**
@@ -14,7 +15,15 @@ export const Claves: React.FC<{claves: Clave[]}> = ({claves}) => (
 	<>
 		{claves.map((c, i) => (
 			<Sequence key={i} from={c.frame} durationInFrames={Math.max(1, c.hasta - c.frame)} layout="none">
-				{c.estilo === 'titulo' ? <Titulo c={c} /> : c.estilo === 'rojo' || c.estilo === 'glitch' ? <Rojo c={c} /> : <Frase c={c} />}
+				{ESTILOS_TEXTO[c.estilo] ? (
+					React.createElement(ESTILOS_TEXTO[c.estilo], {c})
+				) : c.estilo === 'titulo' ? (
+					<Titulo c={c} />
+				) : c.estilo === 'rojo' || c.estilo === 'glitch' ? (
+					<Rojo c={c} />
+				) : (
+					<Frase c={c} />
+				)}
 			</Sequence>
 		))}
 	</>
@@ -24,13 +33,20 @@ const POS: Record<string, React.CSSProperties> = {
 	abajo: {justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 120},
 	centro: {justifyContent: 'center', alignItems: 'center'},
 	arriba: {justifyContent: 'flex-start', alignItems: 'center', paddingTop: 110},
+	arribaizq: {justifyContent: 'flex-start', alignItems: 'flex-start', padding: '100px 0 0 120px'},
+	abajoizq: {justifyContent: 'flex-end', alignItems: 'flex-start', padding: '0 0 140px 130px'},
 	izquierda: {justifyContent: 'flex-end', alignItems: 'flex-start', padding: '0 0 140px 130px'},
 	// al costado de una tarjeta corrida a la izquierda (Medio con lado: "izquierda")
 	derecha: {justifyContent: 'center', alignItems: 'flex-end', paddingRight: 110},
 };
 
 const palabrasDe = (c: Clave) =>
-	(c.palabras ?? c.texto.split(/\s+/).map((t, k) => ({t, f: c.frame + k * 4, rojo: false}))).map((w) => ({...w, f: w.f - c.frame}));
+	(c.palabras ?? c.texto.split(/\s+/).map((t, k) => ({t, f: c.frame + k * 4, rojo: false}))).map((w, k, todas) => ({
+		...w,
+		f: w.f - c.frame,
+		// «la última palabra entra gris y se aclara» (Silk Road)
+		gris: !!c.ultimaGris && k === todas.length - 1,
+	}));
 
 const Frase: React.FC<{c: Clave}> = ({c}) => {
 	const f = useCurrentFrame();

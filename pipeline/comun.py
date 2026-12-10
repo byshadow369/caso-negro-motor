@@ -19,26 +19,30 @@ BLOQUES = {
     "Personaje", "Navegador", "Anios",
     # escena 2.5D en capas (fondo + recortes, cámara real) y mapa con vuelo de cámara
     "Escena25D", "MapaVuelo",
+    # catálogo de la misión 20: gráficos de íconos, comparación, chat y objetos 3D (ESTILO.md §11)
+    "Iconos", "Comparar", "Chat", "Objeto3D",
 }
 BLOQUES_3D = {"Barco3D", "FotoProfundidad", "Silueta", "Rejilla3D", "Ordenador3D", "Titulo3D", "MapaRed",
-              "LineaTiempo", "Galeria", "Recorte", "Personaje", "Navegador", "Escena25D", "MapaVuelo"}
+              "LineaTiempo", "Galeria", "Recorte", "Personaje", "Navegador", "Escena25D", "MapaVuelo", "Objeto3D"}
 # Bloques que pueden durar más de 9 s
 BLOQUES_LARGOS = {"TarjetasFlotantes", "Pizarra", "Carpeta", "MapaRuta", "MapaRed", "Ordenador3D", "Galeria",
                   "LineaTiempo", "Personas", "Notas", "Medio", "Recorte", "Personaje", "Navegador",
-                  "Escena25D", "MapaVuelo"}
-# Transición -> cuadros que dura (0 = corte seco)
+                  "Escena25D", "MapaVuelo", "Iconos", "Chat", "Objeto3D"}
+# Transición -> cuadros que dura (0 = corte seco). Catálogo completo medido en la referencia
+# (analisis_detrasdelenigma/6_MISION20.md §3.1); cuándo usar cada una: ESTILO.md §11.
 TRANSICIONES = {
-    # PANEOS (lo aprendido en el clon, ver ESTILO.md): lo que sale se va ENTERO por un lado acelerando
-    # y con desenfoque; lo nuevo entra desde fuera de cuadro frenando. Nunca se tocan. Usar estos.
+    # PANEOS (lo aprendido en el clon, ver ESTILO.md §3): lo que sale se va ENTERO por un lado acelerando
+    # y con desenfoque; lo nuevo entra desde fuera de cuadro frenando. Nunca se tocan.
     "sube": 36, "baja": 36, "izquierda": 36, "derecha": 36,
-    # estilo Detrás del Enigma (medido): corte seco por defecto; movimientos cortos con desenfoque
-    "corte": 0, "empuje": 10, "empujelado": 10, "desliza": 10, "golpe": 6, "disuelve": 14,
-    "zoomradial": 10, "luz": 12,
-    # antiguas (episodio piloto): ahora se dibujan como fundido. PROHIBIDAS en episodios nuevos
-    "barrido": 14, "destello": 12, "tinta": 18, "glitch": 10, "zoom": 14, "iris": 16,
-    "fundido": 16, "cubo": 18, "latigo": 10}
-# Transiciones que validar rechaza (destellos blancos, efectos baratos o cosas que se cruzan)
-TRANSICIONES_PROHIBIDAS = {"destello", "glitch", "iris", "cubo", "tinta", "barrido", "zoom", "latigo", "luz"}
+    # la gramática de la referencia (cuadros medidos a 30 fps)
+    "corte": 0, "desenfoque": 11, "disolvencia": 4, "adentro": 8, "negro": 8, "desliza": 10,
+    "empuje": 10, "empujelado": 10, "golpe": 6, "disuelve": 14, "volteo": 8, "cae": 14,
+    "zoomradial": 10, "zoom": 12, "atraviesa": 24, "barrido": 12, "latigo": 10,
+    # de material y de impacto
+    "luz": 12, "humo": 20, "tinta": 18, "tunel": 16, "destello": 6, "iris": 16, "cubo": 18, "glitch": 10,
+    "fundido": 16}
+# Antes había transiciones prohibidas; el 9-dic-2026 el dueño pidió el catálogo entero de la referencia.
+TRANSICIONES_PROHIBIDAS: set = set()
 # Marcos (formato de la tarjeta) que se aceptan
 FORMATOS = {"16:9", "4:3", "3:2", "1:1", "3:4", "9:16"}
 

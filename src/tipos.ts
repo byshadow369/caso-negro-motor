@@ -5,8 +5,19 @@ export type Clave = {
 	estilo: 'frase' | 'titulo' | 'rojo' | string;
 	/** palabra por palabra, con el cuadro (relativo al plano) en que la voz la dice */
 	palabras?: {t: string; f: number; rojo?: boolean}[];
-	pos?: 'abajo' | 'centro' | 'arriba' | 'izquierda' | 'derecha';
+	pos?: 'abajo' | 'centro' | 'arriba' | 'izquierda' | 'derecha' | 'arribaizq' | 'abajoizq';
 	tam?: number;
+	/** "rojo" | "blanco" | "amarillo" | "azul" según el estilo */
+	color?: string;
+	/** texto original que se traduce (estilo traduce) */
+	de?: string;
+	/** "pixel" para la letra de terminal/VHS */
+	fuente?: string;
+	giro?: number;
+	/** letras por cuadro (estilo teclea) */
+	velocidad?: number;
+	/** la última palabra entra gris y se aclara (estilo frase) */
+	ultimaGris?: boolean;
 };
 
 export type PlanoData = {
@@ -52,6 +63,8 @@ export type Episodio = {
 	texturas: boolean;
 	planos: PlanoData[];
 	recursos: Record<string, Recurso>;
+	/** tinte y viñeta comunes a todo el episodio */
+	paleta?: {tinte?: string; fuerza?: number; vineta?: number};
 	subs?: Subtitulo[];
 	audio: {
 		voces: {src: string; desde: number}[];
@@ -59,6 +72,8 @@ export type Episodio = {
 		musicaDesde?: number;
 		sfx: {src: string; desde: number; vol: number; hasta?: number}[];
 		ducking: number[][];
+		/** [desde, hasta]: la música se calla antes de un cambio de tramo */
+		tramos?: number[][];
 	};
 };
 

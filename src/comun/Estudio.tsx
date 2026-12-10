@@ -147,7 +147,7 @@ export const entrada = (f: number, desde: number, dur = 14) => {
 	return {k, vel};
 };
 
-export type PalabraT = {t: string; f: number; rojo?: boolean};
+export type PalabraT = {t: string; f: number; rojo?: boolean; gris?: boolean};
 
 /** Texto del estudio: blanco con brillo, palabra por palabra, palabra clave en rojo. */
 export const TextoEstudio: React.FC<{
@@ -177,7 +177,8 @@ export const TextoEstudio: React.FC<{
 			{palabras.map((w, i) => {
 				const d = f - w.f;
 				if (d < 0) return null;
-				const col = w.rojo ? GRIS.rojo : '#ffffff';
+				const g = w.gris ? interpolate(d, [6, 22], [0, 1], CL) : 1;
+				const col = w.rojo ? GRIS.rojo : w.gris ? `rgb(${Math.round(120 + 135 * g)},${Math.round(120 + 135 * g)},${Math.round(124 + 131 * g)})` : '#ffffff';
 				const brillo = w.rojo
 					? `0 0 12px rgba(255,30,30,0.85), 0 0 34px rgba(255,0,0,0.55), 0 3px 4px rgba(0,0,0,0.6)`
 					: `0 0 10px rgba(255,255,255,0.45), 0 0 28px rgba(255,255,255,0.18), 0 3px 4px rgba(0,0,0,0.7)`;

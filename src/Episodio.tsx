@@ -28,9 +28,15 @@ import {Navegador} from './bloques/Navegador';
 import {Anios} from './bloques/Anios';
 import {Escena25D} from './bloques/Escena25D';
 import {MapaVuelo} from './bloques/MapaVuelo';
+import {Iconos} from './bloques/Iconos';
+import {Comparar} from './bloques/Comparar';
+import {Chat} from './bloques/Chat';
+import {Objeto3D} from './bloques/Objeto3D';
 import {Losa, medida, useFlota} from './comun/Losa';
 import {FondoEstudio} from './comun/Estudio';
 import {Claves} from './comun/Claves';
+import {EfectosPlano, Paleta} from './comun/Efectos';
+import {Marcas} from './comun/Marcas';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
 import {C, F} from './marca';
@@ -66,6 +72,10 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Anios,
 	Escena25D,
 	MapaVuelo,
+	Iconos,
+	Comparar,
+	Chat,
+	Objeto3D,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -129,15 +139,19 @@ const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 	const fondoNegro = !ESTUDIO.has(p.bloque) && !enTarjeta;
 	return (
 		<AbsoluteFill style={{backgroundColor: fondoNegro ? C.negro : undefined, overflow: 'hidden'}}>
-			<CamaraViva p={p} i={i}>
-				{enTarjeta ? (
-					<Marco p={p} i={i}>
+			<EfectosPlano params={p.params}>
+				<CamaraViva p={p} i={i}>
+					{enTarjeta ? (
+						<Marco p={p} i={i}>
+							<B p={p} ep={ep} />
+						</Marco>
+					) : (
 						<B p={p} ep={ep} />
-					</Marco>
-				) : (
-					<B p={p} ep={ep} />
-				)}
-			</CamaraViva>
+					)}
+					{/* marcas sobre cualquier bloque (en Escena25D las dibuja el bloque, pegadas a su cámara) */}
+					{p.bloque !== 'Escena25D' && p.params.marcas?.length > 0 && <Marcas marcas={p.params.marcas} />}
+				</CamaraViva>
+			</EfectosPlano>
 			<Claves claves={p.claves} />
 		</AbsoluteFill>
 	);
@@ -150,7 +164,13 @@ const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 	const volumenMusica = (f: number) => {
 		const fa = f + desde;
 		const d = Math.min(...ducking.map(([a, b]) => (fa < a ? a - fa : fa > b ? fa - b : 0)), 999);
-		return interpolate(d, [0, 12], [0.13, 0.28], CL) * interpolate(f, [0, 20], [0, 1], CL);
+		// cambio de tramo: la música se calla 1,2 s antes del corte y vuelve de golpe con el plano nuevo
+		// (en la referencia la música «cambia de sección» justo en el corte)
+		let tramo = 1;
+		for (const [a, b] of ep.audio.tramos ?? []) {
+			if (fa >= a - 8 && fa < b) tramo = Math.min(tramo, interpolate(fa, [a - 8, a + 10], [1, 0.12], CL));
+		}
+		return interpolate(d, [0, 12], [0.13, 0.28], CL) * interpolate(f, [0, 20], [0, 1], CL) * tramo;
 	};
 	return (
 		<>
@@ -197,7 +217,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 						items.push(
 							<TransitionSeries.Transition
 								key={`${p.id}-t`}
-								presentation={presentacion(p.transicion, ep.ancho, ep.alto)}
+								presentation={presentacion(p.transicion, ep.ancho, ep.alto, p.params.atraviesa)}
 								timing={linearTiming({durationInFrames: p.trans})}
 							/>,
 						);
@@ -205,6 +225,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 					return items;
 				})}
 			</TransitionSeries>
+			<Paleta paleta={ep.paleta} />
 			<Grano ep={ep} />
 			<AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />
 			{ep.estimado && (

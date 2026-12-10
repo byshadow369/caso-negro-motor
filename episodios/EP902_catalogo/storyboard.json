@@ -1,0 +1,740 @@
+{
+ "id": "EP902_catalogo",
+ "caso": "Prueba del catálogo",
+ "expediente": "902",
+ "formato": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30
+ },
+ "voz": {
+  "motor": "gemini",
+  "gemini": "Iapetus"
+ },
+ "musica": {
+  "pista": [
+   "Investigations"
+  ]
+ },
+ "efectos": "sintetizados",
+ "subtitulos": false,
+ "paleta": {
+  "tinte": "#1d3a48",
+  "fuerza": 0.18,
+  "vineta": 0.3
+ },
+ "fuentes": [
+  "https://commons.wikimedia.org/",
+  "https://es.wikipedia.org/wiki/Pent%C3%A1gono_(edificio)"
+ ],
+ "recursos": {
+  "calle": {
+   "commons": "Jeepneys in Metro Manila 04.jpg",
+   "profundidad": true
+  },
+  "espalda": {
+   "commons": "2015 FDA Science Writers Symposium - 1164 (21545084306).jpg",
+   "caja": [
+    0.0,
+    0.2,
+    0.35,
+    0.86
+   ],
+   "borrar": [
+    [
+     0.207,
+     0.2,
+     0.35,
+     0.428
+    ],
+    [
+     0.214,
+     0.428,
+     0.35,
+     0.446
+    ]
+   ],
+   "recorte": true
+  },
+  "mesa": {
+   "commons": "Lap desk of Captain Benjamin Briggs from the Mary Celeste (PEM M6557) 01.jpg",
+   "profundidad": true
+  },
+  "westminster": {
+   "commons": "Palace of Westminster London 2023 01.jpg"
+  },
+  "pentagono": {
+   "commons": "Aerial photograph of the Pentagon.jpg"
+  },
+  "briggs": {
+   "commons": "Benjamin Briggs captain of Mary Celeste.jpg"
+  }
+ },
+ "planos": [
+  {
+   "id": "c01",
+   "bloque": "Escena25D",
+   "texto": "Una calle de Manila, una noche cualquiera.",
+   "duracion": 6,
+   "transicion": "desenfoque",
+   "params": {
+    "fondo": "calle",
+    "capas": [
+     {
+      "texto": "MANILA",
+      "x": 120,
+      "y": -120,
+      "tam": 300,
+      "z": 0.8,
+      "fuente": "impacto"
+     },
+     {
+      "img": "espalda",
+      "x": -260,
+      "y": 120,
+      "alto": 900,
+      "z": 2.4,
+      "pin": "persona",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "suave",
+     "temblor": 0.4
+    }
+   },
+   "claves": [
+    {
+     "texto": "Manila, 2000",
+     "en": "Manila",
+     "estilo": "lugar"
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "bloque": "Escena25D",
+   "texto": "No deja rastro, no pide permiso, no se detiene.",
+   "duracion": 6,
+   "transicion": "adentro",
+   "params": {
+    "fondo": "mesa",
+    "capas": [
+     {
+      "img": "espalda",
+      "x": -150,
+      "y": 140,
+      "alto": 860,
+      "z": 2.0,
+      "silueta": "blanca",
+      "foco": true
+     },
+     {
+      "icono": "carpeta",
+      "x": 330,
+      "y": 130,
+      "alto": 200,
+      "z": 3.4,
+      "color": "amarillo"
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "temblor": 0.3
+    },
+    "marcas": [
+     {
+      "tipo": "foco",
+      "x": -150,
+      "y": 60,
+      "r": 420,
+      "z": 2.0
+     },
+     {
+      "tipo": "etiqueta",
+      "x": 330,
+      "y": 120,
+      "tx": 620,
+      "ty": -200,
+      "texto": "Archivos",
+      "z": 3.4,
+      "en": "permiso"
+     }
+    ]
+   },
+   "claves": [
+    {
+     "texto": "NO DEJA RASTRO / NO PIDE PERMISO / NO SE DETIENE",
+     "en": "No",
+     "estilo": "pila"
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "bloque": "Medio",
+   "texto": "Aquí, en el Pentágono, alguien entra sin permiso.",
+   "duracion": 6,
+   "transicion": "negro",
+   "params": {
+    "img": "pentagono",
+    "tarjeta": false,
+    "marcas": [
+     {
+      "tipo": "contorno",
+      "puntos": [
+       [
+        -250,
+        -270
+       ],
+       [
+        140,
+        -300
+       ],
+       [
+        330,
+        20
+       ],
+       [
+        60,
+        300
+       ],
+       [
+        -330,
+        130
+       ]
+      ],
+      "en": "Pentágono"
+     },
+     {
+      "tipo": "recuadro",
+      "x": 300,
+      "y": -200,
+      "w": 260,
+      "h": 170,
+      "texto": "ACCESO",
+      "en": "entra"
+     }
+    ]
+   },
+   "claves": [
+    {
+     "texto": "WASHINGTON 1999",
+     "en": "Aquí",
+     "estilo": "descifra",
+     "pos": "arriba"
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "bloque": "Iconos",
+   "texto": "Un correo se abre y se convierte en nueve archivos.",
+   "duracion": 6,
+   "transicion": "volteo",
+   "params": {
+    "modo": "transforma",
+    "pasos": [
+     {
+      "icono": "sobre",
+      "texto": "UN CORREO"
+     },
+     {
+      "icono": "documento",
+      "n": 9,
+      "texto": "NUEVE ARCHIVOS",
+      "en": "convierte"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c05",
+   "bloque": "Objeto3D",
+   "texto": "Todo empieza en una agencia secreta.",
+   "duracion": 6,
+   "transicion": "humo",
+   "params": {
+    "modo": "sello",
+    "icono": "escudo",
+    "texto": "LA AGENCIA"
+   }
+  },
+  {
+   "id": "c06",
+   "bloque": "Iconos",
+   "texto": "Entre todos ellos, solo uno es el culpable.",
+   "duracion": 6,
+   "transicion": "tinta",
+   "params": {
+    "modo": "fila",
+    "icono": "usuario",
+    "n": 7,
+    "rojo": {
+     "indice": 4,
+     "en": "uno"
+    }
+   }
+  },
+  {
+   "id": "c07",
+   "bloque": "Objeto3D",
+   "texto": "El dinero cambia de manos sin dejar huella.",
+   "duracion": 6,
+   "transicion": "tunel",
+   "params": {
+    "modo": "moneda",
+    "lados": true
+   }
+  },
+  {
+   "id": "c08",
+   "bloque": "Iconos",
+   "texto": "Cada día se suman miles de usuarios nuevos.",
+   "duracion": 6,
+   "transicion": "barrido",
+   "params": {
+    "modo": "red",
+    "n": 18,
+    "color": "rojo",
+    "contador": {
+     "de": 121,
+     "a": 3989,
+     "en": "miles"
+    }
+   }
+  },
+  {
+   "id": "c09",
+   "bloque": "Objeto3D",
+   "texto": "Fotos y más fotos, de todas partes.",
+   "duracion": 6,
+   "transicion": "latigo",
+   "params": {
+    "modo": "muro",
+    "vertical": true,
+    "imgs": [
+     "westminster",
+     "pentagono",
+     "briggs",
+     "calle"
+    ]
+   }
+  },
+  {
+   "id": "c10",
+   "bloque": "Comparar",
+   "texto": "Parece un juego. En realidad, roba tus datos.",
+   "duracion": 6,
+   "transicion": "destello",
+   "params": {
+    "izq": {
+     "titulo": "APARIENCIA",
+     "img": "westminster",
+     "items": [
+      {
+       "texto": "Un juego"
+      },
+      {
+       "texto": "Gratis"
+      }
+     ]
+    },
+    "der": {
+     "titulo": "REALIDAD",
+     "img": "pentagono",
+     "en": "realidad",
+     "items": [
+      {
+       "texto": "Roba datos",
+       "en": "roba"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "c11",
+   "bloque": "Objeto3D",
+   "texto": "Dentro de la bóveda, la cortina cae.",
+   "duracion": 6,
+   "transicion": "iris",
+   "params": {
+    "modo": "boveda",
+    "img": "briggs",
+    "persiana": {
+     "img": "westminster",
+     "en": "cae"
+    }
+   }
+  },
+  {
+   "id": "c12",
+   "bloque": "Chat",
+   "texto": "Los usuarios escriben furiosos.",
+   "duracion": 6,
+   "transicion": "cubo",
+   "params": {
+    "mensajes": [
+     {
+      "texto": "¡Es un virus!",
+      "autor": "maria88"
+     },
+     {
+      "texto": "No puedo desinstalarlo",
+      "autor": "jp_2000"
+     },
+     {
+      "texto": "¿Alguien sabe qué es esto?",
+      "autor": "anon"
+     }
+    ],
+    "final": {
+     "texto": "INDIGNACIÓN",
+     "en": "furiosos"
+    }
+   }
+  },
+  {
+   "id": "c13",
+   "bloque": "Objeto3D",
+   "texto": "Mide tres metros y tiene ochocientas letras.",
+   "duracion": 6,
+   "transicion": "glitch",
+   "params": {
+    "modo": "chapa",
+    "img": "briggs",
+    "datos": [
+     {
+      "texto": "Tres metros",
+      "en": "tres"
+     },
+     {
+      "texto": "Ochocientas letras",
+      "en": "ochocientas"
+     }
+    ],
+    "marcas": [
+     {
+      "tipo": "mide",
+      "x1": -720,
+      "y1": -360,
+      "x2": -720,
+      "y2": 360,
+      "texto": "3 m",
+      "en": "Mide"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c14",
+   "bloque": "Iconos",
+   "texto": "El hacker choca contra el antivirus.",
+   "duracion": 6,
+   "transicion": "zoom",
+   "params": {
+    "modo": "choque",
+    "a": {
+     "icono": "hacker",
+     "texto": "HACKER"
+    },
+    "b": {
+     "icono": "escudo",
+     "texto": "ANTIVIRUS"
+    },
+    "en": "choca"
+   }
+  },
+  {
+   "id": "c15",
+   "bloque": "Objeto3D",
+   "texto": "El edificio de turbinas y el reactor número tres.",
+   "duracion": 6,
+   "transicion": "atraviesa",
+   "params": {
+    "modo": "maqueta",
+    "atraviesa": "4 DE MAYO",
+    "bloques": [
+     {
+      "x": -300,
+      "z": 0,
+      "w": 420,
+      "d": 300,
+      "h": 220,
+      "texto": "Edificio de turbinas",
+      "en": "turbinas"
+     },
+     {
+      "x": 200,
+      "z": -60,
+      "w": 300,
+      "d": 360,
+      "h": 420,
+      "texto": "Reactor número 3",
+      "en": "reactor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c16",
+   "bloque": "Medio",
+   "texto": "Y entonces, todo se tiñe de rojo.",
+   "duracion": 6,
+   "transicion": "cae",
+   "params": {
+    "img": "westminster",
+    "tarjeta": false,
+    "color": "rojo",
+    "colorEn": "rojo",
+    "aberracion": 4
+   },
+   "claves": [
+    {
+     "texto": "el mayor enigma",
+     "en": "entonces",
+     "estilo": "resaltador"
+    }
+   ]
+  },
+  {
+   "id": "c17",
+   "bloque": "Objeto3D",
+   "texto": "De repente, la pantalla se pone roja.",
+   "duracion": 6,
+   "transicion": "disolvencia",
+   "params": {
+    "modo": "laptop",
+    "img": "pentagono",
+    "rojo": {
+     "en": "roja"
+    },
+    "texto": "Tus archivos están cifrados"
+   }
+  },
+  {
+   "id": "c18",
+   "bloque": "Escena25D",
+   "texto": "La cámara de vigilancia se traba.",
+   "duracion": 6,
+   "transicion": "empuje",
+   "params": {
+    "fondo": "calle",
+    "color": "verde",
+    "congelar": {
+     "en": "traba",
+     "dura": 2.5
+    },
+    "capas": [
+     {
+      "img": "espalda",
+      "x": 200,
+      "y": 120,
+      "alto": 820,
+      "z": 2.2,
+      "pin": "persona"
+     }
+    ],
+    "camara": {
+     "mov": "fijo"
+    }
+   },
+   "claves": [
+    {
+     "texto": "NADA TE SIGUE",
+     "en": "cámara",
+     "estilo": "teclea",
+     "color": "rojo",
+     "fuente": "pixel"
+    }
+   ],
+   "tramo": true
+  },
+  {
+   "id": "c19",
+   "bloque": "Objeto3D",
+   "texto": "Son las ocho de la mañana.",
+   "duracion": 6,
+   "transicion": "golpe",
+   "params": {
+    "modo": "reloj",
+    "hora": "08:00"
+   },
+   "claves": [
+    {
+     "texto": "4 DE *Mayo* DE 2000",
+     "en": "ocho",
+     "estilo": "fecha",
+     "pos": "abajo",
+     "tam": 110
+    }
+   ]
+  },
+  {
+   "id": "c20",
+   "bloque": "Medio",
+   "texto": "Su carta decía: lo siento mucho.",
+   "duracion": 6,
+   "transicion": "zoomradial",
+   "params": {
+    "img": "briggs",
+    "color": "sepia",
+    "parpadeo": {
+     "en": "carta",
+     "dura": 1
+    }
+   },
+   "claves": [
+    {
+     "texto": "Benjamin Briggs, 1872",
+     "en": "Su",
+     "estilo": "pegatina"
+    },
+    {
+     "texto": "Lo siento mucho",
+     "en": "lo",
+     "estilo": "cita"
+    }
+   ]
+  },
+  {
+   "id": "c21",
+   "bloque": "Objeto3D",
+   "texto": "El calendario marca el cuatro de mayo.",
+   "duracion": 6,
+   "transicion": "luz",
+   "params": {
+    "modo": "calendario",
+    "mes": 5,
+    "dia": 4,
+    "anio": 2000
+   }
+  },
+  {
+   "id": "c22",
+   "bloque": "Medio",
+   "texto": "No es un foro oscuro.",
+   "duracion": 6,
+   "transicion": "desliza",
+   "params": {
+    "img": "pentagono",
+    "tarjeta": false,
+    "color": "vhs"
+   },
+   "claves": [
+    {
+     "texto": "NO ES UN FORO OSCURO",
+     "en": "No",
+     "estilo": "frase",
+     "pos": "centro",
+     "tam": 80,
+     "ultimaGris": true
+    }
+   ],
+   "revela": true
+  },
+  {
+   "id": "c23",
+   "bloque": "Objeto3D",
+   "texto": "Nadie entiende los comentarios en código.",
+   "duracion": 6,
+   "transicion": "sube",
+   "params": {
+    "modo": "reproductor",
+    "img": "calle"
+   },
+   "claves": [
+    {
+     "texto": "Nadie entiende esto",
+     "de": "Nobody understands this",
+     "en": "Nadie",
+     "estilo": "traduce",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "c24",
+   "bloque": "Iconos",
+   "texto": "Desde su cuarto ataca bancos, empresas y gobiernos.",
+   "duracion": 6,
+   "transicion": "derecha",
+   "params": {
+    "modo": "diagrama",
+    "nodos": [
+     {
+      "icono": "hacker",
+      "x": 0,
+      "y": 40,
+      "tam": 200,
+      "texto": "Él"
+     },
+     {
+      "icono": "dinero",
+      "x": -600,
+      "y": -250,
+      "texto": "Bancos",
+      "en": "bancos"
+     },
+     {
+      "icono": "edificio",
+      "x": 0,
+      "y": -330,
+      "texto": "Empresas",
+      "en": "empresas"
+     },
+     {
+      "icono": "escudo",
+      "x": 600,
+      "y": -250,
+      "texto": "Gobiernos",
+      "en": "gobiernos",
+      "rojo": true
+     }
+    ],
+    "enlaces": [
+     {
+      "de": 0,
+      "a": 1,
+      "flecha": true
+     },
+     {
+      "de": 0,
+      "a": 2,
+      "flecha": true
+     },
+     {
+      "de": 0,
+      "a": 3,
+      "flecha": true,
+      "rojo": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "c25",
+   "bloque": "Iconos",
+   "texto": "Un arma y un teléfono: las dos pistas.",
+   "duracion": 6,
+   "transicion": "corte",
+   "params": {
+    "modo": "circulos",
+    "iconos": [
+     {
+      "icono": "pistola",
+      "texto": "El arma",
+      "en": "arma"
+     },
+     {
+      "icono": "telefono",
+      "texto": "El teléfono",
+      "en": "teléfono"
+     }
+    ]
+   }
+  }
+ ]
+}

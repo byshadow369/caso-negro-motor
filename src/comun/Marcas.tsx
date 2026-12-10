@@ -1,0 +1,297 @@
+import React from 'react';
+import {AbsoluteFill, Easing, interpolate, random, useCurrentFrame} from 'remotion';
+import {F} from '../marca';
+import {GRIS} from './Estudio';
+import {CL} from './util';
+
+/**
+ * MARCAS sobre la imagen (lo que la referencia dibuja encima del material para contar la historia):
+ *
+ *  recuadro  {x, y, w, h, texto?}        recuadro rojo que se dibuja (capturas: «esto es lo importante»)
+ *  circulo   {x, y, r, rx?, ry?}          círculo rojo hecho a mano alrededor de algo
+ *  anillo    {x, y, r, texto?}            anillo rojo punteado que gira (con una palabra en cursiva adentro)
+ *  etiqueta  {x, y, tx, ty, texto, color?} punto + línea roja curva hasta una etiqueta negra
+ *                                         ("color": "amarilla" = etiqueta de resaltador; "blanca" = pegatina)
+ *  mide      {x1, y1, x2, y2, texto?}     línea roja que mide, con topes y la medida en el medio
+ *  contorno  {puntos: [[x, y], …], cerrado?} línea blanca punteada que dibuja un contorno («aquí»)
+ *  hilo      {desde: [x, y], hasta: [x, y]} hilo rojo con chinchetas (pruebas conectadas)
+ *  flecha    {x1, y1, x2, y2}             flecha roja que se dibuja
+ *  contador  {x, y, de, a, sufijo?, tam?} número rojo digital que sube dentro de un objeto
+ *  foco      {x, y, r}                    reflector: todo se oscurece menos un círculo de luz
+ *
+ * Coordenadas en px de pantalla desde el CENTRO (1920×1080), como las capas de Escena25D. Cada marca
+ * puede llevar "en" (palabra de la voz en que aparece). En Escena25D además lleva "z" (la distancia de
+ * la capa sobre la que está) y sigue a la cámara.
+ */
+
+export type Marca = {
+	tipo: string;
+	enFrame?: number;
+	x?: number;
+	y?: number;
+	z?: number;
+	w?: number;
+	h?: number;
+	r?: number;
+	rx?: number;
+	ry?: number;
+	tx?: number;
+	ty?: number;
+	x1?: number;
+	y1?: number;
+	x2?: number;
+	y2?: number;
+	texto?: string;
+	color?: string;
+	puntos?: number[][];
+	cerrado?: boolean;
+	desde?: number[];
+	hasta?: number[];
+	de?: number;
+	a?: number;
+	sufijo?: string;
+	tam?: number;
+};
+
+/** De coordenadas de la marca (desde el centro, en su capa z) a px de pantalla. */
+export type Proyecta = (x: number, y: number, z?: number) => [number, number];
+export const SIN_PROYECCION: Proyecta = (x, y) => [960 + x, 540 + y];
+
+const ROJO = GRIS.rojo;
+const halo = `drop-shadow(0 0 6px rgba(255,30,30,0.85)) drop-shadow(0 0 16px rgba(255,0,0,0.45))`;
+const frena = Easing.bezier(0.16, 1, 0.3, 1);
+const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Trazo que se dibuja: largo total y cuánto mostrar. */
+const trazo = (k: number, largo = 4000): React.SVGProps<SVGPathElement> => ({strokeDasharray: largo, strokeDashoffset: largo * (1 - k)});
+
+export const elipseMano = (cx: number, cy: number, rx: number, ry: number, sem: string) => {
+	// una vuelta y un poco más, con el pulso de una mano (radio que varía y no cierra exacto)
+	let d = '';
+	const n = 60;
+	for (let i = 0; i <= n; i++) {
+		const t = (i / n) * Math.PI * 2.18 - 0.6;
+		const j = 1 + (random(`${sem}${Math.floor(i / 6)}`) - 0.5) * 0.07 + 0.04 * Math.sin(t * 1.5);
+		d += `${i ? 'L' : 'M'}${(cx + Math.cos(t) * rx * j).toFixed(1)} ${(cy + Math.sin(t) * ry * j * (1 + i / n / 14)).toFixed(1)}`;
+	}
+	return d;
+};
+
+const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, i}) => {
+	const d = f - (m.enFrame ?? 0);
+	if (d < 0) return null;
+	const k = interpolate(d, [0, 16], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+	const ap = interpolate(d, [0, 10], [0, 1], {...CL, easing: frena});
+	const z = m.z ?? 0;
+	switch (m.tipo) {
+		case 'recuadro': {
+			const [x0, y0] = P((m.x ?? 0) - (m.w ?? 200) / 2, (m.y ?? 0) - (m.h ?? 120) / 2, z);
+			const [x1, y1] = P((m.x ?? 0) + (m.w ?? 200) / 2, (m.y ?? 0) + (m.h ?? 120) / 2, z);
+			const per = 2 * (x1 - x0 + y1 - y0);
+			return (
+				<>
+					<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
+						<rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="rgba(255,20,20,0.06)" stroke={ROJO} strokeWidth={5} strokeDasharray={per} strokeDashoffset={per * (1 - k)} />
+					</svg>
+					{m.texto && (
+						<div style={{position: 'absolute', left: x0, top: y0 - 54, background: ROJO, color: '#fff', fontFamily: F.texto, fontWeight: 800, fontSize: 30, padding: '4px 14px', opacity: ap, transform: `translateY(${(1 - ap) * 12}px)`}}>
+							{m.texto}
+						</div>
+					)}
+				</>
+			);
+		}
+		case 'circulo': {
+			const [cx, cy] = P(m.x ?? 0, m.y ?? 0, z);
+			const [ex] = P((m.x ?? 0) + (m.rx ?? m.r ?? 120), m.y ?? 0, z);
+			const rx = ex - cx;
+			const ry = rx * ((m.ry ?? m.r ?? m.rx ?? 120) / (m.rx ?? m.r ?? 120));
+			return (
+				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
+					<path d={elipseMano(cx, cy, rx, ry, `c${i}`)} fill="none" stroke={ROJO} strokeWidth={7} strokeLinecap="round" {...trazo(k, rx * 7.5 + ry * 7.5)} />
+				</svg>
+			);
+		}
+		case 'anillo': {
+			const [cx, cy] = P(m.x ?? 0, m.y ?? 0, z);
+			const [ex] = P((m.x ?? 0) + (m.r ?? 160), m.y ?? 0, z);
+			const r = ex - cx;
+			return (
+				<>
+					<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo, opacity: ap}}>
+						<circle cx={cx} cy={cy} r={r * (1.2 - 0.2 * ap)} fill="none" stroke={ROJO} strokeWidth={5} strokeDasharray="18 14" transform={`rotate(${d * 1.6} ${cx} ${cy})`} />
+						<circle cx={cx} cy={cy} r={r * 0.86 * (1.2 - 0.2 * ap)} fill="none" stroke={ROJO} strokeWidth={1.5} opacity={0.6} strokeDasharray="4 10" transform={`rotate(${-d * 1.1} ${cx} ${cy})`} />
+					</svg>
+					{m.texto && (
+						<div style={{position: 'absolute', left: cx - 400, width: 800, top: cy - 40, textAlign: 'center', fontFamily: F.cita, fontStyle: 'italic', fontSize: m.tam ?? 56, color: '#fff', textShadow: '0 0 12px rgba(255,255,255,0.5), 0 3px 6px rgba(0,0,0,0.8)', opacity: ap}}>
+							{m.texto}
+						</div>
+					)}
+				</>
+			);
+		}
+		case 'etiqueta': {
+			const [px, py] = P(m.x ?? 0, m.y ?? 0, z);
+			const [tx, ty] = P(m.tx ?? (m.x ?? 0) + 260, m.ty ?? (m.y ?? 0) - 160, z);
+			const cx = (px + tx) / 2 + (ty - py) * 0.18;
+			const cy = (py + ty) / 2 - Math.abs(tx - px) * 0.18;
+			const kl = interpolate(d, [0, 12], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+			const ke = interpolate(d, [10, 20], [0, 1], {...CL, easing: frena});
+			const amarilla = m.color === 'amarilla';
+			const blanca = m.color === 'blanca';
+			return (
+				<>
+					<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
+						<circle cx={px} cy={py} r={9 * ap} fill={ROJO} />
+						<path d={`M${px} ${py} Q${cx} ${cy} ${tx} ${ty}`} fill="none" stroke={ROJO} strokeWidth={4} {...trazo(kl, 1600)} />
+					</svg>
+					<div
+						style={{
+							position: 'absolute',
+							left: tx,
+							top: ty,
+							transform: `translate(${tx > px ? 0 : -100}%, -50%) scale(${0.85 + 0.15 * ke})`,
+							opacity: ke,
+							background: amarilla ? 'rgba(255,214,0,0.92)' : blanca ? '#f6f5f0' : '#0b0b0c',
+							color: amarilla || blanca ? '#111' : '#fff',
+							border: amarilla || blanca ? undefined : '2px solid rgba(255,255,255,0.18)',
+							fontFamily: blanca ? F.mano : F.texto,
+							fontWeight: 800,
+							fontSize: m.tam ?? (blanca ? 46 : 30),
+							letterSpacing: blanca ? 0 : 2,
+							textTransform: blanca ? undefined : 'uppercase',
+							padding: '10px 20px',
+							whiteSpace: 'nowrap',
+							boxShadow: '0 8px 18px rgba(0,0,0,0.55)',
+						}}
+					>
+						{m.texto}
+					</div>
+				</>
+			);
+		}
+		case 'mide': {
+			const [ax, ay] = P(m.x1 ?? -200, m.y1 ?? 0, z);
+			const [bx, by] = P(m.x2 ?? 200, m.y2 ?? 0, z);
+			const ang = Math.atan2(by - ay, bx - ax);
+			const nx = -Math.sin(ang) * 18;
+			const ny = Math.cos(ang) * 18;
+			const ex = ax + (bx - ax) * k;
+			const ey = ay + (by - ay) * k;
+			return (
+				<>
+					<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
+						<line x1={ax - nx} y1={ay - ny} x2={ax + nx} y2={ay + ny} stroke={ROJO} strokeWidth={4} opacity={ap} />
+						<line x1={ax} y1={ay} x2={ex} y2={ey} stroke={ROJO} strokeWidth={4} />
+						{k > 0.98 && <line x1={bx - nx} y1={by - ny} x2={bx + nx} y2={by + ny} stroke={ROJO} strokeWidth={4} />}
+					</svg>
+					{m.texto && k > 0.6 && (
+						<div style={{position: 'absolute', left: (ax + bx) / 2 + nx * 2.5, top: (ay + by) / 2 + ny * 2.5, transform: 'translate(-50%,-50%)', background: 'rgba(255,214,0,0.92)', color: '#111', fontFamily: F.texto, fontWeight: 800, fontSize: m.tam ?? 30, padding: '6px 16px', opacity: interpolate(k, [0.6, 1], [0, 1], CL)}}>
+							{m.texto}
+						</div>
+					)}
+				</>
+			);
+		}
+		case 'contorno': {
+			const pts = (m.puntos ?? []).map(([x, y]) => P(x, y, z));
+			if (pts.length < 2) return null;
+			const dd = pts.map(([x, y], j) => `${j ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('') + (m.cerrado !== false ? 'Z' : '');
+			let largo = 0;
+			for (let j = 1; j < pts.length; j++) largo += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+			if (m.cerrado !== false) largo += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]);
+			const kc = interpolate(d, [0, 30], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+			return (
+				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+					<defs>
+						<mask id={`mc${i}`}>
+							<path d={dd} fill="none" stroke="#fff" strokeWidth={10} strokeDasharray={largo + 10} strokeDashoffset={(largo + 10) * (1 - kc)} />
+						</mask>
+					</defs>
+					<path d={dd} fill={m.color === 'rojo' ? 'rgba(255,20,20,0.12)' : 'rgba(255,255,255,0.05)'} opacity={kc} />
+					<path d={dd} fill="none" stroke={m.color === 'rojo' ? ROJO : '#fff'} strokeWidth={4} strokeDasharray="2 12" strokeLinecap="round" mask={`url(#mc${i})`} style={{filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.8))'}} />
+				</svg>
+			);
+		}
+		case 'hilo': {
+			const [ax, ay] = P(m.desde?.[0] ?? -300, m.desde?.[1] ?? 0, z);
+			const [bx, by] = P(m.hasta?.[0] ?? 300, m.hasta?.[1] ?? 0, z);
+			const cx = (ax + bx) / 2;
+			const cy = (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * 0.08;
+			return (
+				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+					<path d={`M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}`} fill="none" stroke="#c4161c" strokeWidth={4} style={{filter: 'drop-shadow(0 3px 2px rgba(0,0,0,0.6))'}} {...trazo(k, 3000)} />
+					{[
+						[ax, ay, 1],
+						[bx, by, k > 0.97 ? 1 : 0],
+					].map(([x, y, v], j) => (
+						<g key={j} opacity={v}>
+							<circle cx={x} cy={y + 3} r={11} fill="rgba(0,0,0,0.45)" />
+							<circle cx={x} cy={y} r={11} fill="#d81e24" />
+							<circle cx={x - 3} cy={y - 3} r={3.5} fill="#ff8a8a" />
+						</g>
+					))}
+				</svg>
+			);
+		}
+		case 'flecha': {
+			const [ax, ay] = P(m.x1 ?? -200, m.y1 ?? 0, z);
+			const [bx, by] = P(m.x2 ?? 200, m.y2 ?? 0, z);
+			const ex = ax + (bx - ax) * k;
+			const ey = ay + (by - ay) * k;
+			const ang = Math.atan2(by - ay, bx - ax);
+			const pu = 26;
+			return (
+				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0, filter: halo}}>
+					<line x1={ax} y1={ay} x2={ex} y2={ey} stroke={ROJO} strokeWidth={6} strokeLinecap="round" />
+					<path
+						d={`M${ex + Math.cos(ang + 2.6) * pu} ${ey + Math.sin(ang + 2.6) * pu} L${ex} ${ey} L${ex + Math.cos(ang - 2.6) * pu} ${ey + Math.sin(ang - 2.6) * pu}`}
+						fill="none"
+						stroke={ROJO}
+						strokeWidth={6}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						opacity={k > 0.1 ? 1 : 0}
+					/>
+				</svg>
+			);
+		}
+		case 'contador': {
+			const [x, y] = P(m.x ?? 0, m.y ?? 0, z);
+			const t = interpolate(d, [0, 45], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+			const v = Math.round((m.de ?? 0) + ((m.a ?? 100) - (m.de ?? 0)) * t);
+			return (
+				<div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) scale(${0.8 + 0.2 * ap})`, opacity: ap, fontFamily: F.pixel, fontSize: m.tam ?? 120, color: ROJO, textShadow: '0 0 12px rgba(255,30,30,0.9), 0 0 36px rgba(255,0,0,0.5)', whiteSpace: 'nowrap'}}>
+					{miles(v)}
+					{m.sufijo ?? ''}
+				</div>
+			);
+		}
+		case 'foco': {
+			const [x, y] = P(m.x ?? 0, m.y ?? 0, z);
+			const r = m.r ?? 320;
+			return (
+				<AbsoluteFill
+					style={{
+						background: `radial-gradient(ellipse ${r}px ${r * 1.15}px at ${x}px ${y}px, rgba(255,250,235,0.10) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.82) 100%), linear-gradient(180deg, rgba(255,250,230,0.10), rgba(0,0,0,0))`,
+						opacity: ap,
+					}}
+				/>
+			);
+		}
+		default:
+			return null;
+	}
+};
+
+/** Dibuja todas las marcas de un plano. P proyecta las coordenadas (en Escena25D sigue a la cámara). */
+export const Marcas: React.FC<{marcas: Marca[]; proyecta?: Proyecta}> = ({marcas, proyecta = SIN_PROYECCION}) => {
+	const f = useCurrentFrame();
+	return (
+		<AbsoluteFill style={{pointerEvents: 'none'}}>
+			{marcas.map((m, i) => (
+				<Una key={i} m={m} f={f} P={proyecta} i={i} />
+			))}
+		</AbsoluteFill>
+	);
+};
