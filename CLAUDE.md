@@ -36,6 +36,7 @@
   - siluetas y texto 2.5D en Escena25D;
   - color por plano;
   - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D` (objetos planos con efecto 3D);
-  - sonidos de tramo y de revelación.
+  - sonidos de tramo y de revelación;
+  - fondos propios además del estudio gris: `grafito`, `cuadricula`, `baldosas`, `puntos`, `niebla`, `rayas` y `foco` (ESTILO.md §11.11).
 
   Úsalo para que el video se parezca a la referencia. Las pruebas son `EP902_catalogo` y `EP903_reanalisis`.

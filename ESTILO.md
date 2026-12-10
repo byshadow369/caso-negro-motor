@@ -323,6 +323,24 @@ El dueño pidió copiar **todas** las transiciones, efectos y animaciones de los
 - `"cine": true`: franjas negras de cine sobre material de época (Pirámides).
 - `"ondea": true` (o 0,4): la imagen flamea como una tela (la bandera de Francia, Redoine).
 
+### 11.11 Fondos propios (10-dic-2026)
+El estudio gris con foco al centro es el de la referencia. Para que el canal tenga cara propia hay 7 fondos más de la misma familia (neutros y oscuros, para que el texto blanco y las tarjetas resalten), todos con movimiento lento:
+
+| Fondo | Qué es |
+|---|---|
+| `estudio` | el gris con foco al centro (por defecto) |
+| `grafito` | gris carbón con textura de concreto y una luz que barre de costado |
+| `cuadricula` | piso de cuadrícula en perspectiva (2.5D) que avanza y se pierde en la niebla |
+| `baldosas` | pared de cuadrados de tonos distintos; algunos se encienden y apagan |
+| `puntos` | trama de puntos en dos capas con paralaje (2.5D) |
+| `niebla` | casi negro con bancos de niebla que pasan |
+| `rayas` | rayas diagonales finas que se deslizan |
+| `foco` | negro con un cono de luz desde arriba que se balancea y polvo en el aire |
+
+- Para todo el episodio: `"estudio": "grafito"` en el storyboard.
+- Para un plano: `"estudio": "foco"` en `params`. Solo se ve en los planos con tarjeta.
+- Elige uno por episodio como base y cambia solo en los momentos fuertes (el `foco` para una revelación, la `niebla` para lo que no se sabe).
+
 ## 12. Reglas del usuario: nada se repite en un video (9-dic-2026)
 El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja renderizar si no se cumplen.
 

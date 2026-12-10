@@ -122,8 +122,8 @@ const Puntos: React.FC = () => {
 	);
 	return (
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 70% at 50% 45%, #232427 0%, #101113 100%)'}}>
-			{capa(1.3, 30, 0.22, 0.12)}
-			{capa(2.6, 74, 0.13, 0.35)}
+			{capa(1.4, 30, 0.3, 0.12)}
+			{capa(2.8, 74, 0.2, 0.35)}
 			{vineta(0.8)}
 		</AbsoluteFill>
 	);
@@ -146,7 +146,7 @@ const Niebla: React.FC = () => {
 					width: w,
 					height: w * 0.36,
 					borderRadius: '50%',
-					background: 'radial-gradient(ellipse at center, rgba(150,156,166,0.16), rgba(0,0,0,0) 70%)',
+					background: 'radial-gradient(ellipse at center, rgba(160,166,176,0.28), rgba(0,0,0,0) 70%)',
 					filter: 'blur(30px)',
 				}}
 			/>
@@ -166,7 +166,7 @@ const Rayas: React.FC = () => {
 		<AbsoluteFill style={{background: '#141416'}}>
 			<AbsoluteFill
 				style={{
-					backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 22px)',
+					backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 2px, transparent 2px, transparent 22px)',
 					backgroundPosition: `${f * 0.4}px 0px`,
 				}}
 			/>
@@ -190,19 +190,19 @@ const Foco: React.FC = () => {
 					height: 1400,
 					transformOrigin: '50% 0%',
 					transform: `rotate(${giro}deg)`,
-					clipPath: 'polygon(44% 0, 56% 0, 86% 100%, 14% 100%)',
-					background: 'linear-gradient(180deg, rgba(215,218,226,0.20) 0%, rgba(160,164,172,0.08) 55%, rgba(0,0,0,0) 100%)',
+					clipPath: 'polygon(40% 0, 60% 0, 100% 100%, 0% 100%)',
+					background: 'linear-gradient(180deg, rgba(220,223,232,0.34) 0%, rgba(165,170,180,0.14) 60%, rgba(0,0,0,0) 100%)',
 					filter: 'blur(22px)',
 				}}
 			/>
 			{/* charco de luz en el piso */}
 			<div style={{position: 'absolute', left: 960 - 520 + giro * 18, top: 860, width: 1040, height: 220, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(180,184,192,0.14), rgba(0,0,0,0) 70%)'}} />
 			{/* polvo */}
-			{new Array(40).fill(0).map((_, i) => {
-				const x = 620 + random(`px${i}`) * 680 + Math.sin(f / 40 + i) * 8;
+			{new Array(70).fill(0).map((_, i) => {
+				const x = 260 + random(`px${i}`) * 1400 + Math.sin(f / 40 + i) * 8;
 				const y = ((random(`py${i}`) * 1100 - f * (0.15 + random(`pv${i}`) * 0.3)) % 1100 + 1100) % 1100;
 				const op = 0.25 + random(`po${i}`) * 0.45;
-				return <div key={i} style={{position: 'absolute', left: x, top: y, width: 3, height: 3, borderRadius: 2, background: '#dfe2e8', opacity: op, filter: 'blur(0.6px)'}} />;
+				return <div key={i} style={{position: 'absolute', left: x, top: y, width: 4, height: 4, borderRadius: 2, background: '#dfe2e8', opacity: op, filter: 'blur(0.6px)'}} />;
 			})}
 			{vineta(0.6)}
 		</AbsoluteFill>
