@@ -276,7 +276,7 @@ const lienzoCapa = (img: HTMLImageElement, r: Recurso, papel: boolean, semilla: 
 	return {t, w: c.width, h: c.height, hFoto: ih};
 };
 
-type Estado = {f: number; fps: number; inicio: V3; zFoco: number; apertura: number; brillo: number; luzS: [number, number]};
+type Estado = {f: number; fps: number; inicio: V3; zFoco: number; apertura: number; brillo: number; luzS: [number, number]; cam: V3};
 
 const desenfoque = (z: number, e: Estado) => Math.min(4.5, Math.abs(z - e.zFoco) * 0.85 * e.apertura);
 
@@ -477,15 +477,18 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 	const y = e.inicio[1] - (c.y ?? 0) * px - (1 - entra) * alto * 0.08 - caeY;
 	const giro = ((c.giro ?? 0) * Math.PI) / 180 + caeGiro;
 	const conSombra = (c.sombra ?? !!c.papel) && c.sombra !== 'proyectada';
-	// sombra proyectada: vive pegada a la pared del fondo (z ≈ 0,05), corrida según la luz y la distancia;
-	// como está a otra profundidad que la capa, la cámara la mueve distinto (cambia con el movimiento)
+	// sombra proyectada: la sombra cae en la pared del fondo (z ≈ 0,05), corrida según la luz y la distancia.
+	// Se dibuja justo detrás de la figura, en el lugar donde la cámara ACTUAL ve ese punto de la pared:
+	// así se corre distinto que la figura cuando la cámara se mueve (paralaje de verdad).
 	const sx = (c.espejo ? -1 : 1) * caeEsc;
 	const dz = Math.max(0, z - 0.05);
-	const agranda = (e.inicio[2] - 0.05) / Math.max(0.5, e.inicio[2] - z);
+	const rr = (e.cam[2] - z) / Math.max(0.5, e.cam[2] - 0.05);
+	const osx = (e.cam[0] - x) * (1 - rr) + e.luzS[0] * dz * rr;
+	const osy = (e.cam[1] - y) * (1 - rr) + e.luzS[1] * dz * rr;
 	return (
 		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[sx, caeEsc, 1]}>
 			{c.sombra === 'proyectada' && (
-				<mesh geometry={geo} material={sombraMat} position={[(e.luzS[0] * dz) / sx, (e.luzS[1] * dz) / caeEsc, -dz]} scale={[agranda * 1.04, agranda * 1.04, 1]} renderOrder={0.5} />
+				<mesh geometry={geo} material={sombraMat} position={[osx / sx, osy / caeEsc, -0.03]} scale={[1.05, 1.05, 1]} renderOrder={1 + z * 10 - 0.55} />
 			)}
 			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.025, 1.012, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
 			{conSombra && <mesh geometry={geo} material={sombraMat} position={[alto * 0.025, -alto * 0.035, -0.02]} renderOrder={1 + z * 10 - 0.5} />}
@@ -578,7 +581,7 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 	}
 	const ls = (p.params.luzSombra ?? {}) as {x?: number; y?: number; mueve?: boolean};
 	const luzS: [number, number] = [(ls.x ?? 0.45) + (ls.mueve ? Math.sin(f / 70) * 0.25 : 0), (ls.y ?? -0.2) + (ls.mueve ? Math.cos(f / 90) * 0.08 : 0)];
-	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1, luzS};
+	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1, luzS, cam: pos};
 	// el fondo tiene que tapar todo el cuadro en cualquier punto del movimiento
 	const dMax = Math.max(A[2], B[2]) + 0.3;
 	const alto = K * dMax + 2 * Math.max(Math.abs(A[1]), Math.abs(B[1])) + 0.8;
