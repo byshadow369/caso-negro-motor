@@ -2,10 +2,10 @@
 
 Convierte un `storyboard.json` en un documental con voz, música, efectos, 3D y transiciones. Todo corre en GitHub Actions; la PC solo edita texto.
 
-**Estilo:** lee [ESTILO.md](ESTILO.md) antes de escribir un episodio (qué hacer y qué evitar). Ejemplo completo: `episodios/EP900_prueba_motor`.
+**Estilo:** lee [ESTILO.md](ESTILO.md) antes de escribir un episodio (qué hacer y qué evitar). Ejemplo completo: `episodios/EP005_dbcooper`.
 
 ## Flujo
-1. Escribir `episodios/EPxxx_nombre/storyboard.json` (ver el piloto `EP000_piloto`).
+1. Escribir `episodios/EPxxx_nombre/storyboard.json` (ver `EP005_dbcooper`).
 2. `python pipeline/enigma.py validar EPxxx_nombre`: tiene que decir ✓.
 3. `python pipeline/enigma.py datos EPxxx_nombre --estimar` + `npx tsc --noEmit`: revisa tipos sin render.
 4. Subir los cambios y lanzar: `gh workflow run render.yml -f episodio=EPxxx_nombre -f calidad=borrador`.

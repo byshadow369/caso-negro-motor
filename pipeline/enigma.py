@@ -1,8 +1,8 @@
 """CLI del motor de Cuarto Oscuro. Cada paso es un comando; 'preparar' los encadena todos.
 
-  python pipeline/enigma.py validar   EP000_piloto
-  python pipeline/enigma.py datos     EP000_piloto --estimar   (en la PC, sin voz)
-  python pipeline/enigma.py preparar  EP000_piloto             (en la nube: recursos, voz, texturas, sonido)
+  python pipeline/enigma.py validar   EP005_dbcooper
+  python pipeline/enigma.py datos     EP005_dbcooper --estimar   (en la PC, sin voz)
+  python pipeline/enigma.py preparar  EP005_dbcooper             (en la nube: recursos, voz, texturas, sonido)
   python pipeline/enigma.py hoja      out/final.mp4 out/hoja.jpg
   python pipeline/enigma.py buscar-sonido "police siren"     (sonidos reales de Openverse para "sonidos")
 """

@@ -6,7 +6,7 @@ on:
       episodio:
         description: "Carpeta dentro de episodios/"
         required: true
-        default: "EP001_youareanidiot"
+        default: "EP005_dbcooper"
       calidad:
         description: "final = 4K (2160p, como la referencia) · final1080 = 1080p · borrador = 540p · fotos = solo cuadros sueltos para revisar"
         required: true
