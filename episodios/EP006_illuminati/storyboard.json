@@ -11,7 +11,7 @@
  "voz": {
   "motor": "gemini",
   "gemini": "Iapetus",
-  "estilo": "narrador de thriller documental en español latino neutro; voz grave, clara y calmada, con tensión contenida; frases cortas, en presente, con una pausa breve antes de cada revelación"
+  "estilo": "narrador de thriller documental en español latino neutro; voz grave, clara y calmada, con tensión contenida; frases cortas, en presente, ritmo ágil y continuo, sin pausas largas entre frases"
  },
  "musica": {
   "pista": [
@@ -47,9 +47,9 @@
    "profundidad": true,
    "caja": [
     0.17,
-    0.03,
+    0.0,
     0.62,
-    0.78
+    0.75
    ]
   },
   "r_weishaupt": {
@@ -102,7 +102,7 @@
     "s": "viento",
     "vol": 0.18
    },
-   "texto": "Baviera, primero de mayo de mil setecientos setenta y seis.",
+   "texto": "Baviera, mayo de mil setecientos setenta y seis.",
    "params": {
     "fondo": "r_ingolstadt",
     "niebla": 0.6,
@@ -136,7 +136,7 @@
     "s": "velas",
     "vol": 0.22
    },
-   "texto": "Un profesor de veintiocho años funda en secreto una orden:",
+   "texto": "Un profesor de veintiocho años funda una orden secreta:",
    "params": {
     "fondo": "f_estudio",
     "capas": [
@@ -190,11 +190,11 @@
      "pos": "arribaizq"
     },
     {
-     "texto": "en secreto",
+     "texto": "una orden secreta",
      "rojo": [
-      "secreto"
+      "secreta"
      ],
-     "en": "secreto",
+     "en": "secreta",
      "estilo": "frase",
      "pos": "abajo"
     }
@@ -205,7 +205,7 @@
    "bloque": "Medio",
    "transicion": "corte",
    "revela": true,
-   "pausa": 0.6,
+   "pausa": 0.3,
    "texto": "los Illuminati.",
    "params": {
     "img": "r_sistema",
@@ -213,6 +213,7 @@
     "lado": "izquierda",
     "formato": "3:4",
     "encuadre": "arriba",
+    "ancho": 820,
     "reflejo": {
      "en": "Illuminati"
     }
@@ -230,7 +231,7 @@
    "id": "c01",
    "bloque": "NombresClave",
    "transicion": "corte",
-   "texto": "Usan nombres en clave. Él es Espartaco.",
+   "texto": "Usan nombres en clave: él es Espartaco.",
    "params": {
     "rotulo": "ORDEN DE LOS ILLUMINATI · NOMBRES EN CLAVE",
     "filas": [
@@ -245,14 +246,14 @@
      },
      {
       "nombre": "Adolph von Knigge",
-      "en": "clave",
+      "en": "en",
       "clave": {
        "texto": "PHILO"
       }
      },
      {
       "nombre": "J. W. von Goethe",
-      "en": "Él",
+      "en": "clave",
       "clave": {
        "texto": "ABARIS"
       }
@@ -268,7 +269,7 @@
     "s": "velas",
     "vol": 0.2
    },
-   "texto": "En ocho años ya son dos mil.",
+   "texto": "En ocho años, son dos mil.",
    "params": {
     "fondo": "f_logia",
     "niebla": 0.5,
@@ -320,7 +321,7 @@
    "id": "p01",
    "bloque": "Recorte",
    "transicion": "corte",
-   "texto": "En mil setecientos ochenta y cinco, Baviera los prohíbe.",
+   "texto": "Nueve años después, los prohíben.",
    "params": {
     "items": [
      {
@@ -328,8 +329,7 @@
       "x": 0,
       "y": 80,
       "alto": 640,
-      "z": 2,
-      "en": "ochenta"
+      "z": 2
      }
     ],
     "marcas": [
@@ -343,7 +343,7 @@
         64
        ]
       ],
-      "en": "prohíbe",
+      "en": "prohíben",
       "texto": "PROHIBIDO"
      }
     ]
@@ -351,7 +351,7 @@
    "claves": [
     {
      "texto": "*2 de marzo* DE 1785",
-     "en": "mil",
+     "en": "Nueve",
      "estilo": "fecha",
      "pos": "arriba",
      "tam": 100
@@ -362,8 +362,8 @@
    "id": "p02",
    "bloque": "Escena25D",
    "transicion": "corte",
-   "pausa": 0.5,
-   "texto": "La orden desaparece. Oficialmente.",
+   "pausa": 0.3,
+   "texto": "Desaparece. Oficialmente.",
    "params": {
     "sinFondo": true,
     "fondoColor": "#050506",
@@ -377,7 +377,7 @@
       "z": 2.2,
       "sale": {
        "modo": "borra",
-       "en": "desaparece"
+       "en": "Desaparece"
       }
      },
      {
@@ -403,7 +403,7 @@
    "bloque": "Medio",
    "transicion": "corte",
    "tramo": true,
-   "texto": "Siglo y medio después, una pirámide con un ojo llega al dólar.",
+   "texto": "Pero en el dólar aparece una pirámide con un ojo.",
    "params": {
     "img": "r_dolar",
     "tarjeta": false,
@@ -426,7 +426,7 @@
    "claves": [
     {
      "texto": "1935",
-     "en": "Siglo",
+     "en": "dólar",
      "estilo": "fecha",
      "pos": "arriba",
      "tam": 120
@@ -446,10 +446,10 @@
    "id": "d02",
    "bloque": "PiramideOjo",
    "transicion": "crt",
-   "texto": "En su base, un año: mil setecientos setenta y seis.",
+   "texto": "Y en su base: mil setecientos setenta y seis.",
    "params": {
     "ojo": {
-     "en": "año"
+     "en": "base"
     },
     "anio": {
      "texto": "MDCCLXXVI",
@@ -463,7 +463,7 @@
    "id": "f01",
    "bloque": "Escena25D",
    "transicion": "desenfoque",
-   "texto": "No tiene nada que ver con ellos.",
+   "texto": "No tiene nada que ver.",
    "params": {
     "sinFondo": true,
     "fondoColor": "#0d0f0e",
@@ -501,8 +501,8 @@
     "s": "ciudad",
     "vol": 0.22
    },
-   "pausa": 1.8,
-   "texto": "Pero para millones, la orden nunca se fue.",
+   "pausa": 1.0,
+   "texto": "Pero para millones, nunca se fueron.",
    "params": {
     "fondo": "f_ciudad",
     "niebla": 0.8,
@@ -514,7 +514,7 @@
       "y": 280,
       "alto": 760,
       "z": 3,
-      "en": "orden"
+      "en": "millones"
      }
     ],
     "camara": {
@@ -525,7 +525,7 @@
    },
    "claves": [
     {
-     "texto": "la orden nunca se fue",
+     "texto": "nunca se fueron",
      "rojo": [
       "nunca"
      ],

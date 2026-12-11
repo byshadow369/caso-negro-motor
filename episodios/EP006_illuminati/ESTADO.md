@@ -6,9 +6,9 @@
 |---|---|---|
 | 1 · Idea | ✅ hecho | Illuminati (pedido directo del usuario) |
 | 2 · Gancho | ✅ hecho | Lugar y fecha en el segundo 0: «Baviera, primero de mayo de 1776» sobre el grabado real de Ingolstadt |
-| 3 · Guion | ✅ hecho | [guion.md](guion.md): thriller, 86 palabras (~31 s) |
+| 3 · Guion | ✅ hecho | [guion.md](guion.md): thriller, 69 palabras (~30 s; recortado tras el borrador de 40 s) |
 | 4 · Voz e imágenes | ✅ hecho | Voz Gemini Iapetus. 5 imágenes reales de Commons (dominio público) + 7 de Flow (Nano Banana 2.1, gratis) |
-| 5 · Video | 🟡 en curso | Borrador de cuadros |
+| 5 · Video | 🟡 en curso | Borrador de cuadros revisado (11-dic): duraba 40 s, se recortó a ~30 s; final en 4K lanzado |
 | 6 · Publicar | ⬜ pendiente | |
 
 ## Qué prueba este video
