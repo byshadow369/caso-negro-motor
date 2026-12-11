@@ -54,7 +54,9 @@ def _info_commons(nombre: str) -> dict:
     limpiar = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
     return {
         # Original si no es enorme; si no, miniatura de ancho estándar (las medidas raras se limitan más)
-        "url": ii["url"] if ii.get("width", 0) <= 2600 else (ii.get("thumburl") or ii["url"]),
+        # Los SVG (sellos, escudos) se piden como PNG: PIL no abre vectores
+        "url": ii["url"] if ii.get("width", 0) <= 2600 and not urllib.parse.urlparse(ii["url"]).path.lower().endswith((".svg", ".tif", ".tiff"))
+        else (ii.get("thumburl") or ii["url"]),
         "pagina": ii.get("descriptionurl"),
         "licencia": limpiar(meta.get("LicenseShortName", {}).get("value")),
         "autor": limpiar(meta.get("Artist", {}).get("value")) or "Desconocido",
