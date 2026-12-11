@@ -491,6 +491,43 @@ export const Rasgado: React.FC<P> = ({c}) => {
 	);
 };
 
+/** ESPACIADA (estreno EP005; Habitación 1046, «ROLAND T. OWEN»): mayúsculas finas que entran juntas y
+ *  desenfocadas y se separan despacio (tracking que se abre), con una línea fina que crece debajo.
+ *  Una segunda línea chica opcional después de « / ». Va bien sobre una escena a pantalla completa. */
+export const Espaciada: React.FC<P> = ({c}) => {
+	const {f, dur, estilo} = useSalida(c);
+	const k = frena(interpolate(f, [0, 22], [0, 1], CL));
+	const abre = interpolate(f, [0, dur], [0, 1], CL);
+	const [linea1, linea2] = c.texto.split(' / ');
+	return (
+		<AbsoluteFill style={{...POS[c.pos ?? 'centro'], ...estilo}}>
+			<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+				<div
+					style={{
+						fontFamily: F.redonda,
+						fontWeight: 500,
+						fontSize: c.tam ?? 84,
+						color: '#fff',
+						letterSpacing: 4 + k * 18 + abre * 10,
+						opacity: k,
+						filter: `blur(${(1 - k) * 8}px)`,
+						textShadow: brilloBlanco,
+						whiteSpace: 'nowrap',
+					}}
+				>
+					{linea1}
+				</div>
+				<div style={{height: 2, marginTop: 14, width: `${k * 100}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85), rgba(255,255,255,0))'}} />
+				{linea2 && (
+					<div style={{marginTop: 14, fontFamily: F.redonda, fontWeight: 600, fontSize: (c.tam ?? 84) * 0.36, letterSpacing: 10 + abre * 6, color: esRojo(c) ? ROJO : 'rgba(235,235,240,0.85)', opacity: interpolate(f, [10, 24], [0, 1], CL)}}>
+						{linea2}
+					</div>
+				)}
+			</div>
+		</AbsoluteFill>
+	);
+};
+
 export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	descifra: Descifra,
 	teclea: Teclea,
@@ -504,4 +541,5 @@ export const ESTILOS_TEXTO: Record<string, React.FC<P>> = {
 	marcador: Marcador,
 	caligrafia: Caligrafia,
 	rasgado: Rasgado,
+	espaciada: Espaciada,
 };

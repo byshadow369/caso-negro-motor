@@ -12,7 +12,8 @@ import {F} from '../marca';
  * - Texto blanco, negrita, con brillo suave; la palabra importante en ROJO con brillo rojo.
  *   Aparece palabra por palabra, en sincronía con la voz.
  */
-export const GRIS = {centro: '#4b4b4e', borde: '#111113', rojo: '#ff1a1a'};
+// Análisis 2: el estudio de la referencia es más claro en el centro (brillo mediano 56 de 255)
+export const GRIS = {centro: '#5d5d61', borde: '#141416', rojo: '#ff1a1a'};
 
 export const FondoEstudio: React.FC<{foco?: [number, number]}> = ({foco = [50, 46]}) => {
 	const f = useCurrentFrame();
@@ -22,7 +23,7 @@ export const FondoEstudio: React.FC<{foco?: [number, number]}> = ({foco = [50, 4
 	return (
 		<AbsoluteFill
 			style={{
-				background: `radial-gradient(ellipse 62% 70% at ${x}% ${y}%, ${GRIS.centro} 0%, #2b2b2e 48%, ${GRIS.borde} 100%)`,
+				background: `radial-gradient(ellipse 62% 70% at ${x}% ${y}%, ${GRIS.centro} 0%, #353538 50%, ${GRIS.borde} 100%)`,
 			}}
 		/>
 	);

@@ -22,14 +22,17 @@ BLOQUES = {
     # catálogo de la misión 20: gráficos de íconos, comparación, chat y objetos 3D (ESTILO.md §11)
     "Iconos", "Comparar", "Chat", "Objeto3D",
     # EP004 (Cicada 3301): foro anónimo, esteganografía, globo y libro de runas
-    "Foro", "Estego", "Globo", "Runas"
+    "Foro", "Estego", "Globo", "Runas",
+    # EP005 (D. B. Cooper, análisis 2): piso con fecha 3D, nota que se despliega, rescate, desembarco,
+    # mapa del noroeste, evidencia con linterna o lupa y fotos colgadas con sello
+    "PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj"
 }
 # Sin animaciones 3D modeladas (decisión del usuario, 10-dic-2026, ESTILO.md §12): solo 2D y 2.5D. Estos
 # bloques quedan solo para los episodios viejos ("legado": true); un episodio nuevo no los puede usar.
 RETIRADOS = {"Barco3D", "Ordenador3D", "Rejilla3D"}
 # Bloques con profundidad (2.5D o efecto 3D sobre algo plano): tiene que haber uno cada 90 s
 BLOQUES_3D = {"FotoProfundidad", "Silueta", "Titulo3D", "MapaRed", "LineaTiempo", "Galeria", "Recorte", "Personaje",
-              "Navegador", "Escena25D", "MapaVuelo", "Objeto3D"}
+              "Navegador", "Escena25D", "MapaVuelo", "Objeto3D", "PisoFecha", "NotaDoblada", "Colgados", "MapaNoroeste"}
 # Bloques que son la BASE donde va el material del episodio (foto, video, recortes, documento, página):
 # no son «animaciones hechas», así que la regla de no repetir animaciones no los cuenta.
 BLOQUES_BASE = {"Escena25D", "Medio", "FotoProfundidad", "Recorte", "Documento", "Notas", "Archivo", "Navegador",

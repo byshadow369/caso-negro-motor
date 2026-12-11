@@ -70,11 +70,15 @@ export type Episodio = {
 	/** tinte y viñeta comunes a todo el episodio */
 	paleta?: {tinte?: string; fuerza?: number; vineta?: number};
 	estudio?: string;
+	/** gradación común: saturación y contraste de todo el episodio */
+	grado?: {saturacion?: number; contraste?: number};
 	subs?: Subtitulo[];
 	audio: {
 		voces: {src: string; desde: number}[];
 		musica: string | null;
 		musicaDesde?: number;
+		/** volumen de la música en las pausas (la calcula datos.py: 11,5 dB bajo la voz) */
+		musicaVol?: number;
 		sfx: {src: string; desde: number; vol: number; hasta?: number; bucle?: boolean; fundido?: number}[];
 		ducking: number[][];
 		/** [desde, hasta]: la música se calla antes de un cambio de tramo */

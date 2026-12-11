@@ -57,15 +57,18 @@ const FOV = 38;
 const K = 2 * Math.tan(((FOV / 2) * Math.PI) / 180); // alto visible = K · distancia
 type V3 = [number, number, number];
 const NEUTRO: V3 = [0, 0, 9.2];
+// Análisis 2 (10-dic-2026): en la referencia la cámara casi no se mueve (zoom mediano 0,7 % por plano,
+// 7 % en el 10 % más movido). Lo que da vida son los elementos que entran y la deriva lenta, no un
+// zoom grande: antes pushin iba de 9,6 a 7,1 (26 %) y se veía barato.
 const MOVS: Record<string, [V3, V3]> = {
-	pushin: [[0, 0, 9.6], [0, 0.05, 7.1]],
-	pullout: [[0, 0.05, 7.1], [0, 0, 9.6]],
-	'paneo-izq': [[0.9, 0, 8.9], [-0.9, 0, 8.9]],
-	'paneo-der': [[-0.9, 0, 8.9], [0.9, 0, 8.9]],
-	sube: [[0, -0.6, 8.9], [0, 0.6, 8.9]],
-	baja: [[0, 0.6, 8.9], [0, -0.6, 8.9]],
-	orbita: [[-1.3, 0.15, 9.1], [1.3, -0.05, 8.5]],
-	fijo: [[-0.12, 0, 9.25], [0.12, 0, 9.05]],
+	pushin: [[0, 0, 9.4], [0, 0.03, 8.85]],
+	pullout: [[0, 0.03, 8.85], [0, 0, 9.4]],
+	'paneo-izq': [[0.38, 0, 9.0], [-0.38, 0, 9.0]],
+	'paneo-der': [[-0.38, 0, 9.0], [0.38, 0, 9.0]],
+	sube: [[0, -0.26, 9.0], [0, 0.26, 9.0]],
+	baja: [[0, 0.26, 9.0], [0, -0.26, 9.0]],
+	orbita: [[-0.55, 0.08, 9.15], [0.55, -0.03, 8.95]],
+	fijo: [[-0.08, 0, 9.22], [0.08, 0, 9.12]],
 };
 const RAMPAS: Record<string, (t: number) => number> = {
 	suave: Easing.bezier(0.45, 0, 0.55, 1),
@@ -96,6 +99,9 @@ type Capa = {
 	fuente?: string;
 	icono?: string;
 	silueta?: string;
+	/** EP005: la capa se va en la palabra dicha. "cae" = se desploma girando hacia abajo y se apaga
+	 *  (la silueta que salta del avión); "borra" = parpadea, se desenfoca y desaparece (el que se esfuma). */
+	sale?: {modo?: 'cae' | 'borra'; enFrame?: number};
 };
 type Camara = {
 	mov?: string;
@@ -397,12 +403,39 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 	}
 	sombraMat.uniforms.uBias.value = 3.2;
 	sombraMat.uniforms.uOpac.value = entra * 0.55;
+	// salida (EP005): cae girando o se borra parpadeando
+	let caeY = 0;
+	let caeGiro = 0;
+	let caeEsc = 1;
+	if (c.sale) {
+		const ds = e.f - (c.sale.enFrame ?? 0);
+		if (ds > 0) {
+			if (c.sale.modo === 'borra') {
+				const t = Math.min(1, ds / 26);
+				const parpadeo = 0.55 + 0.45 * Math.sin(ds * 1.9) * Math.sin(ds * 0.7 + 1);
+				mat.uniforms.uOpac.value *= (1 - t) * (t > 0.05 ? parpadeo : 1);
+				mat.uniforms.uBias.value += t * 4;
+				if (haloMat) haloMat.uniforms.uOpac.value *= 1 - t;
+				sombraMat.uniforms.uOpac.value *= 1 - t;
+				caeEsc = 1 + t * 0.06;
+			} else {
+				const t = ds / e.fps;
+				caeY = alto * (0.9 * t * t + 0.15 * t);
+				caeGiro = -t * 1.1;
+				caeEsc = Math.max(0.3, 1 - t * 0.35);
+				const ap = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
+				mat.uniforms.uOpac.value *= ap;
+				if (haloMat) haloMat.uniforms.uOpac.value *= ap;
+				sombraMat.uniforms.uOpac.value *= ap;
+			}
+		}
+	}
 	const x = e.inicio[0] + (c.x ?? 0) * px;
-	const y = e.inicio[1] - (c.y ?? 0) * px - (1 - entra) * alto * 0.08;
-	const giro = ((c.giro ?? 0) * Math.PI) / 180;
+	const y = e.inicio[1] - (c.y ?? 0) * px - (1 - entra) * alto * 0.08 - caeY;
+	const giro = ((c.giro ?? 0) * Math.PI) / 180 + caeGiro;
 	const conSombra = c.sombra ?? !!c.papel;
 	return (
-		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[c.espejo ? -1 : 1, 1, 1]}>
+		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[(c.espejo ? -1 : 1) * caeEsc, caeEsc, 1]}>
 			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.025, 1.012, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
 			{conSombra && <mesh geometry={geo} material={sombraMat} position={[alto * 0.025, -alto * 0.035, -0.02]} renderOrder={1 + z * 10 - 0.5} />}
 			<mesh geometry={geo} material={mat} renderOrder={1 + z * 10} />
@@ -492,7 +525,7 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 		const d = f - (ev.enFrame ?? 0);
 		if (d > 0) zFoco += (zDe(ev.capa) - zFoco) * Easing.bezier(0.45, 0, 0.55, 1)(Math.min(1, d / 20));
 	}
-	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1};
+	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1};
 	// el fondo tiene que tapar todo el cuadro en cualquier punto del movimiento
 	const dMax = Math.max(A[2], B[2]) + 0.3;
 	const alto = K * dMax + 2 * Math.max(Math.abs(A[1]), Math.abs(B[1])) + 0.8;
@@ -537,9 +570,53 @@ export const Escena25D: React.FC<BloqueProps> = ({p, ep}) => {
 					}}
 				/>
 			)}
-			{p.params.polvo !== false && <Polvo ancho={1920} alto={1080} n={28} />}
-			<Vineta fuerza={0.72} />
+			{p.params.lluvia && <Lluvia ll={p.params.lluvia} f={f} />}
+			{p.params.polvo !== false && !p.params.lluvia && <Polvo ancho={1920} alto={1080} n={28} />}
+			<Vineta fuerza={0.5} />
 			{marcas.length > 0 && <Marcas marcas={marcas} proyecta={proyector(f, p)} />}
+		</AbsoluteFill>
+	);
+};
+
+/**
+ * LLUVIA (EP005, la tormenta del salto): tres capas de gotas a distinta distancia (las cercanas más
+ * largas, rápidas y desenfocadas: paralaje), un velo azul frío y relámpagos en la palabra dicha.
+ * params.lluvia: {fuerza?: 1, angulo?: 14 (grados), relampagos?: [{en}]}
+ */
+export type LluviaP = {fuerza?: number; angulo?: number; relampagos?: {enFrame?: number}[]};
+const CAPAS_LLUVIA = [
+	{n: 90, largo: 38, vel: 34, ancho: 1.2, op: 0.22, blur: 0},
+	{n: 55, largo: 70, vel: 58, ancho: 2, op: 0.3, blur: 0.6},
+	{n: 18, largo: 150, vel: 105, ancho: 4, op: 0.26, blur: 2.2},
+];
+export const Lluvia: React.FC<{ll: LluviaP; f: number}> = ({ll, f}) => {
+	const fu = ll.fuerza ?? 1;
+	const ang = ((ll.angulo ?? 14) * Math.PI) / 180;
+	const dx = Math.sin(ang);
+	const dy = Math.cos(ang);
+	let flash = 0;
+	for (const r of ll.relampagos ?? []) {
+		const d = f - (r.enFrame ?? 0);
+		if (d >= 0 && d < 16) flash = Math.max(flash, d < 2 ? 1 : d < 4 ? 0.25 : d < 6 ? 0.8 : Math.exp(-(d - 6) / 3) * 0.6);
+	}
+	return (
+		<AbsoluteFill style={{pointerEvents: 'none'}}>
+			<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,60,90,0.22), rgba(10,20,35,0.10))', mixBlendMode: 'multiply'}} />
+			<svg width={1920} height={1080} style={{position: 'absolute'}}>
+				{CAPAS_LLUVIA.map((cp, k) => (
+					<g key={k} stroke="#dfe8f5" strokeWidth={cp.ancho} strokeLinecap="round" opacity={cp.op * fu} style={{filter: cp.blur ? `blur(${cp.blur}px)` : undefined}}>
+						{Array.from({length: Math.round(cp.n * fu)}, (_, i) => {
+							const x0 = random(`ll${k}x${i}`) * 2300 - 190;
+							const y0 = random(`ll${k}y${i}`) * 1400;
+							const v = cp.vel * (0.85 + 0.3 * random(`ll${k}v${i}`));
+							const yy = ((y0 + f * v * dy) % 1400) - 160;
+							const xx = x0 - (yy + 160) * dx * 0.9;
+							return <line key={i} x1={xx} y1={yy} x2={xx - cp.largo * dx} y2={yy - cp.largo * dy} />;
+						})}
+					</g>
+				))}
+			</svg>
+			{flash > 0 && <AbsoluteFill style={{background: 'rgba(215,228,255,1)', mixBlendMode: 'screen', opacity: flash * 0.75}} />}
 		</AbsoluteFill>
 	);
 };

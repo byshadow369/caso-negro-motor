@@ -43,7 +43,7 @@ def _get(url, intentos=6):
 def _info_commons(nombre: str) -> dict:
     q = urllib.parse.urlencode({
         "action": "query", "format": "json", "titles": f"File:{nombre}", "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "iiurlwidth": 1920,
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 3840,
         "iiextmetadatafilter": "LicenseShortName|Artist|LicenseUrl",
     })
     pag = next(iter(json.loads(_get(f"{API}?{q}"))["query"]["pages"].values()))
@@ -117,7 +117,7 @@ def _video_commons(nombre: str) -> dict:
 
 
 def _recortar_video(url: str, salida, desde: float, dura: float) -> float:
-    """Baja solo el trozo pedido: mp4 de 1280 px, 30 fps, sin audio. Devuelve la duración real."""
+    """Baja solo el trozo pedido: mp4 de hasta 2560 px, 30 fps, sin audio. Devuelve la duración real."""
     import subprocess
     salida.parent.mkdir(parents=True, exist_ok=True)
     # Se baja el archivo entero con reintentos (Commons responde 429 a ffmpeg y no deja saltar
@@ -125,7 +125,7 @@ def _recortar_video(url: str, salida, desde: float, dura: float) -> float:
     bruto = salida.with_suffix(".src")
     bruto.write_bytes(_get(url))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(desde), "-i", str(bruto),
-                    "-t", str(dura), "-an", "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "21",
+                    "-t", str(dura), "-an", "-vf", "scale='min(2560,iw)':-2,fps=30", "-c:v", "libx264", "-crf", "17",
                     "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(salida)], check=True)
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
                          capture_output=True, text=True).stdout.strip()
@@ -233,7 +233,7 @@ def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
     salida.parent.mkdir(parents=True, exist_ok=True)
     bruto = salida.with_name(f"{clave}_yt.mp4")
     cmd = [sys.executable, "-m", "yt_dlp", "--no-warnings", "-q", "--no-playlist",
-           "-f", "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]",
+           "-f", "bv*[height<=1440][ext=mp4]/bv*[height<=1440]/b[height<=1440]",
            "--download-sections", f"*{desde}-{desde + dura}", "--force-keyframes-at-cuts",
            "--remux-video", "mp4", "-o", str(bruto), "--", url]
     if shutil.which("node"):
@@ -253,7 +253,7 @@ def _clip_youtube(clave: str, r: dict, salida) -> tuple[float, str]:
         print(f"  {clave}: copia de Drive")
     # en los dos casos «bruto» ya es solo el trozo pedido
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(bruto), "-t", str(dura), "-an",
-                    "-vf", "scale=1280:-2,fps=30", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
+                    "-vf", "scale='min(2560,iw)':-2,fps=30", "-c:v", "libx264", "-crf", "17", "-preset", "veryfast",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(salida)], check=True)
     bruto.unlink()
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
@@ -289,10 +289,10 @@ def descargar(ep_dir):
                 mp4.parent.mkdir(parents=True, exist_ok=True)
                 desde, dura = float(r.get("desde", 0)), float(r.get("dura", 8))
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(desde), "-i", str(local), "-t", str(dura), "-an",
-                                "-vf", "scale='min(1920,iw)':-2,fps=30", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                                "-vf", "scale='min(2560,iw)':-2,fps=30", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p",
                                 str(mp4)], check=True)
                 img = _primer_cuadro(mp4)
-                img.save(dest / f"{clave}.jpg", quality=90)
+                img.save(dest / f"{clave}.jpg", quality=95)
                 meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dura}
             else:
                 img = _caja(Image.open(local), r)
@@ -305,7 +305,7 @@ def descargar(ep_dir):
                     if caja:
                         img = img.crop(caja)
                 ext = "png" if alfa else "jpg"
-                img.save(dest / f"{clave}.{ext}", **({"optimize": True} if alfa else {"quality": 92}))
+                img.save(dest / f"{clave}.{ext}", **({"optimize": True} if alfa else {"quality": 95}))
                 meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
             creditos.append({"recurso": clave, "archivo": r["flow"], "autor": "Cuarto Oscuro (generada con Google Flow)",
                              "licencia": "Propia (imagen o clip generado con IA)", "fuente": "https://labs.google/flow"})
@@ -318,14 +318,14 @@ def descargar(ep_dir):
                 mp4 = PUBLIC_EP / "vid" / f"{clave}.mp4"
                 dur, fuente = _clip_youtube(clave, r, mp4)
                 img = _primer_cuadro(mp4)
-                img.save(dest / f"{clave}.jpg", quality=90)
+                img.save(dest / f"{clave}.jpg", quality=95)
                 meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dur}
                 archivo = f"{r.get('titulo', r['youtube'])} ({r.get('desde', 0)} s, {dur} s)"
             elif "web" in r:
                 png = dest / f"{clave}.png"
                 fuente = _captura_web(r, png)
                 img = Image.open(png).convert("RGB")
-                img.save(dest / f"{clave}.jpg", quality=92)
+                img.save(dest / f"{clave}.jpg", quality=95)
                 png.unlink()
                 meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg"}
                 archivo = r["web"]
@@ -341,7 +341,7 @@ def descargar(ep_dir):
                     img, alfa = _borrar(_quitar_fondo(img.convert("RGB")), r), True
                 img = img.convert("RGBA" if alfa else "RGB")
                 ext = "png" if alfa else "jpg"
-                img.save(dest / f"{clave}.{ext}", **({} if alfa else {"quality": 92}))
+                img.save(dest / f"{clave}.{ext}", **({} if alfa else {"quality": 95}))
                 meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
                 fuente = archivo = r["url"]
             creditos.append({"recurso": clave, "archivo": archivo, "autor": r.get("autor", "Sus dueños"),
@@ -366,7 +366,7 @@ def descargar(ep_dir):
             mp4 = PUBLIC_EP / "vid" / f"{clave}.mp4"
             dur = _recortar_video(info["url"], mp4, r.get("desde", 0), r.get("dura", 8))
             img = _primer_cuadro(mp4)
-            img.save(dest / f"{clave}.jpg", quality=90)
+            img.save(dest / f"{clave}.jpg", quality=95)
             meta[clave] = {"w": img.width, "h": img.height, "ext": "jpg", "video": True, "dur": dur}
             print(f"video {clave}: {img.width}x{img.height} · {dur} s · {info['licencia']}")
         else:
@@ -381,12 +381,12 @@ def descargar(ep_dir):
                 if caja:  # sin márgenes vacíos: el recorte se apoya bien en el piso
                     img = img.crop(caja)
             if max(img.size) > 2600:
-                img.thumbnail((2600, 2600))
+                img.thumbnail((3840, 3840))
             ext = "png" if alfa else "jpg"
             if alfa:
                 img.save(dest / f"{clave}.png", optimize=True)
             else:
-                img.save(dest / f"{clave}.jpg", quality=92)
+                img.save(dest / f"{clave}.jpg", quality=95)
             meta[clave] = {"w": img.width, "h": img.height, "ext": ext}
             if r.get("caras"):
                 meta[clave]["caras"] = r["caras"] if isinstance(r["caras"], list) else _caras(img.convert("RGB"))

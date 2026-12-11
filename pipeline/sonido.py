@@ -426,7 +426,7 @@ def musica_pista(segundos, pistas, ep_dir):
             filtro += f"{prev}[{k}:a]acrossfade=d=3[x{k}];"
             prev = f"[x{k}]"
         filtro += f"{prev}anull[m]"
-    filtro += f";[m]atrim=0:{segundos:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, segundos - 3):.2f}:d=3,loudnorm=I=-20:TP=-2[o]"
+    filtro += f";[m]atrim=0:{segundos:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, segundos - 3):.2f}:d=3,loudnorm=I=-20:TP=-2:LRA=5[o]"
     subprocess.run(["ffmpeg", "-v", "error", "-y", *entradas, "-filter_complex", filtro, "-map", "[o]",
                     "-ar", str(SR), "-ac", "2", str(dest / "musica.wav")], check=True)
     for k in range(n):

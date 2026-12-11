@@ -1,0 +1,872 @@
+{
+ "id": "EP005_dbcooper",
+ "caso": "D. B. Cooper",
+ "expediente": "006",
+ "formato": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30
+ },
+ "voz": {
+  "motor": "gemini",
+  "gemini": "Iapetus",
+  "estilo": "narrador de thriller documental en español latino neutro; voz grave, clara y calmada, con tensión contenida; frases cortas, en presente, con una pausa breve antes de cada revelación"
+ },
+ "musica": {
+  "pista": [
+   "Shadowlands 5 - Antechamber"
+  ]
+ },
+ "subtitulos": false,
+ "estudio": "niebla",
+ "grado": {
+  "saturacion": 0.82,
+  "contraste": 1.06
+ },
+ "sonidos": {
+  "cabina": {
+   "earshot": "airplane cabin interior hum",
+   "dura": 8
+  },
+  "lluvia": {
+   "earshot": "heavy rain thunderstorm",
+   "dura": 8
+  },
+  "viento": {
+   "earshot": "strong wind howling storm",
+   "dura": 8
+  },
+  "rio": {
+   "earshot": "river water flowing birds morning",
+   "dura": 8
+  }
+ },
+ "fuentes": [
+  "https://www.fbi.gov/history/famous-cases/db-cooper-hijacking",
+  "https://www.fbi.gov/news/stories/2006/november/dbcooper_112406",
+  "https://en.wikipedia.org/wiki/D._B._Cooper",
+  "https://www.britannica.com/biography/D-B-Cooper"
+ ],
+ "recursos": {
+  "f_cabina": {
+   "flow": "fondo_cabina.jpg",
+   "profundidad": true
+  },
+  "f_terminal": {
+   "flow": "fondo_terminal.jpg",
+   "profundidad": true
+  },
+  "f_escalera": {
+   "flow": "fondo_escalera.jpg",
+   "profundidad": true,
+   "caja": [
+    0,
+    0.02,
+    1,
+    0.975
+   ]
+  },
+  "f_bosque": {
+   "flow": "fondo_bosque.jpg",
+   "profundidad": true
+  },
+  "f_rio": {
+   "flow": "fondo_rio.jpg",
+   "profundidad": true
+  },
+  "f_oficina": {
+   "flow": "fondo_oficina.jpg"
+  },
+  "p_traje": {
+   "flow": "per_traje.jpg",
+   "recorte": true
+  },
+  "p_sentado": {
+   "flow": "per_sentado.jpg",
+   "recorte": true
+  },
+  "p_azafata": {
+   "flow": "per_azafata.jpg",
+   "recorte": true
+  },
+  "o_bourbon": {
+   "flow": "obj_bourbon.jpg",
+   "recorte": true
+  },
+  "o_nota": {
+   "flow": "obj_nota.jpg",
+   "recorte": true
+  },
+  "o_maletin": {
+   "flow": "obj_maletin.jpg",
+   "recorte": true
+  },
+  "o_paracaidas": {
+   "flow": "obj_paracaidas.jpg",
+   "recorte": true
+  },
+  "o_bolsa": {
+   "flow": "obj_bolsa.jpg",
+   "recorte": true
+  },
+  "r_boleto": {
+   "commons": "July 2016 D.B. Cooper Plane Ticket (28379315406).jpg"
+  },
+  "r_retratoB": {
+   "commons": "CompositeB-FBI-1973.jpg"
+  },
+  "r_retratoA": {
+   "commons": "D.B. Cooper FBI Composite A.jpg"
+  },
+  "r_dbcooper": {
+   "commons": "DBCooper.jpg"
+  },
+  "r_cartel": {
+   "commons": "DB Cooper Wanted Poster.jpg"
+  },
+  "r_billetes": {
+   "commons": "Money stolen by D. B. Cooper.jpg"
+  },
+  "r_tripulacion": {
+   "commons": "Crew of Northwest Airlines Flight 305 after D. B. Cooper hijacking.jpg",
+   "profundidad": true
+  },
+  "r_727": {
+   "commons": "Northwest Orient Airlines Boeing 727-251 N274US at Fort Lauderdale Int'l Airport, 31 January 1970.jpg",
+   "profundidad": true
+  }
+ },
+ "planos": [
+  {
+   "id": "g01",
+   "bloque": "PisoFecha",
+   "transicion": "destello",
+   "texto": "Veinticuatro de noviembre de mil novecientos setenta y uno.",
+   "params": {
+    "fecha": "24 DE NOVIEMBRE",
+    "anio": "1971",
+    "anioEn": {
+     "en": "mil"
+    }
+   }
+  },
+  {
+   "id": "g02",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "Portland, Oregón.",
+   "params": {
+    "fondo": "f_terminal",
+    "camara": {
+     "mov": "paneo-der",
+     "rampa": "suave",
+     "temblor": 0.15
+    },
+    "luz": {
+     "x": -300,
+     "y": -200,
+     "color": "rgba(255,190,120,0.22)",
+     "radio": 600
+    }
+   },
+   "claves": [
+    {
+     "texto": "PORTLAND, OREGÓN / AEROPUERTO INTERNACIONAL",
+     "en": "Portland",
+     "estilo": "espaciada",
+     "pos": "centro",
+     "tam": 92
+    }
+   ]
+  },
+  {
+   "id": "g03",
+   "bloque": "Escena25D",
+   "transicion": "desenfoque",
+   "ambiente": {
+    "s": "cabina",
+    "vol": 0.22
+   },
+   "texto": "Un hombre de traje oscuro",
+   "params": {
+    "fondo": "f_cabina",
+    "capas": [
+     {
+      "img": "p_traje",
+      "x": 40,
+      "y": 250,
+      "alto": 900,
+      "z": 2.4,
+      "pin": "balanceo"
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "rapida-lenta",
+     "temblor": 0.25
+    }
+   },
+   "claves": [
+    {
+     "texto": "VUELO 305",
+     "en": "hombre",
+     "estilo": "pegatina",
+     "pos": "arribaizq"
+    }
+   ]
+  },
+  {
+   "id": "g04",
+   "bloque": "Evidencia",
+   "transicion": "corte",
+   "texto": "compra un billete de veinte dólares para Seattle.",
+   "params": {
+    "img": "r_boleto",
+    "modo": "linterna",
+    "rotulo": "BOLETO · PORTLAND → SEATTLE",
+    "puntos": [
+     {
+      "x": 0.3,
+      "y": 0.45,
+      "en": "billete"
+     },
+     {
+      "x": 0.62,
+      "y": 0.5,
+      "en": "dólares"
+     },
+     {
+      "x": 0.78,
+      "y": 0.42,
+      "en": "Seattle"
+     }
+    ]
+   }
+  },
+  {
+   "id": "g05",
+   "bloque": "Recorte",
+   "transicion": "latigo",
+   "ambiente": {
+    "s": "cabina",
+    "vol": 0.18
+   },
+   "texto": "Se sienta al fondo, pide un bourbon…",
+   "params": {
+    "items": [
+     {
+      "img": "p_sentado",
+      "x": -300,
+      "y": 40,
+      "alto": 860,
+      "z": 1,
+      "en": "sienta"
+     },
+     {
+      "img": "o_bourbon",
+      "x": 420,
+      "y": 200,
+      "alto": 460,
+      "z": 3,
+      "en": "bourbon"
+     }
+    ]
+   }
+  },
+  {
+   "id": "g06",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "y le pasa una nota a la azafata.",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#15161a",
+    "capas": [
+     {
+      "img": "p_azafata",
+      "x": 380,
+      "y": 80,
+      "alto": 880,
+      "z": 1.4,
+      "pin": "persona"
+     },
+     {
+      "img": "o_nota",
+      "x": -470,
+      "y": 210,
+      "alto": 560,
+      "z": 4.6,
+      "en": "nota",
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "suave",
+     "temblor": 0.2,
+     "foco": [
+      {
+       "en": "azafata",
+       "capa": 0
+      }
+     ]
+    },
+    "luz": {
+     "x": 380,
+     "y": -300,
+     "color": "rgba(200,215,255,0.25)",
+     "radio": 520
+    }
+   }
+  },
+  {
+   "id": "g07",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "texto": "Nadie sabe que en menos de cinco horas ese hombre va a desaparecer para siempre.",
+   "params": {
+    "fondo": "f_bosque",
+    "brillo": 0.85,
+    "capas": [
+     {
+      "texto": "5 HORAS",
+      "x": 0,
+      "y": -120,
+      "z": 0.6,
+      "tam": 300,
+      "color": "rojo",
+      "fuente": "impacto",
+      "en": "cinco"
+     },
+     {
+      "img": "p_traje",
+      "silueta": "blanca",
+      "x": 0,
+      "y": 150,
+      "alto": 760,
+      "z": 2.2,
+      "en": "Nadie",
+      "sale": {
+       "modo": "borra",
+       "en": "desaparecer"
+      }
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "va a *desaparecer* para siempre",
+     "en": "desaparecer",
+     "estilo": "frase",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "n01",
+   "bloque": "NotaDoblada",
+   "transicion": "corte",
+   "texto": "La nota dice: «Señorita, tengo una bomba en mi maletín».",
+   "params": {
+    "abre": {
+     "en": "nota"
+    },
+    "subraya": "bomba",
+    "lineas": [
+     {
+      "t": "Señorita,",
+      "en": "Señorita"
+     },
+     {
+      "t": "tengo una bomba",
+      "en": "tengo"
+     },
+     {
+      "t": "en mi maletín.",
+      "en": "mi"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n02",
+   "bloque": "Escena25D",
+   "transicion": "destello",
+   "texto": "Ella mira dentro. Cables rojos. Cilindros. Una batería.",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#101012",
+    "capas": [
+     {
+      "img": "o_maletin",
+      "x": 0,
+      "y": 60,
+      "alto": 780,
+      "z": 2
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "suave",
+     "temblor": 0.2,
+     "sacudones": [
+      {
+       "en": "Cables"
+      }
+     ]
+    },
+    "luz": {
+     "x": 0,
+     "y": -100,
+     "color": "rgba(255,230,200,0.25)",
+     "radio": 600
+    },
+    "marcas": [
+     {
+      "tipo": "etiqueta",
+      "x": -160,
+      "y": 40,
+      "tx": -560,
+      "ty": -280,
+      "texto": "CABLES",
+      "en": "Cables",
+      "z": 2
+     },
+     {
+      "tipo": "circulo",
+      "x": 40,
+      "y": 80,
+      "r": 170,
+      "en": "Cilindros",
+      "z": 2
+     },
+     {
+      "tipo": "etiqueta",
+      "x": 240,
+      "y": 120,
+      "tx": 600,
+      "ty": 330,
+      "texto": "BATERÍA",
+      "en": "batería",
+      "z": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "n03",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "pausa": 1.6,
+   "texto": "Esta es la historia de D. B. Cooper.",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#0b0b0d",
+    "capas": [
+     {
+      "texto": "D. B. COOPER",
+      "x": 0,
+      "y": -40,
+      "z": 0.6,
+      "tam": 330,
+      "color": "blanco",
+      "fuente": "impacto",
+      "en": "historia"
+     },
+     {
+      "img": "r_retratoB",
+      "papel": true,
+      "x": 0,
+      "y": 60,
+      "alto": 760,
+      "z": 2.6,
+      "giro": -2,
+      "foco": true
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "rampa": "suave",
+     "temblor": 0.2
+    }
+   }
+  },
+  {
+   "id": "t01",
+   "bloque": "Rescate",
+   "transicion": "corte",
+   "texto": "Pide doscientos mil dólares y cuatro paracaídas.",
+   "params": {
+    "cifra": 200000,
+    "en": "doscientos",
+    "img": "o_bolsa",
+    "paracaidas": {
+     "n": 4,
+     "en": "cuatro"
+    },
+    "etiqueta": "Y 4 PARACAÍDAS"
+   }
+  },
+  {
+   "id": "t02",
+   "bloque": "Escena25D",
+   "transicion": "desenfoque",
+   "texto": "En Seattle le entregan todo.",
+   "params": {
+    "fondo": "r_727",
+    "capas": [
+     {
+      "img": "o_paracaidas",
+      "x": -600,
+      "y": 250,
+      "alto": 600,
+      "z": 4.6,
+      "en": "entregan"
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "rampa": "suave",
+     "temblor": 0.2,
+     "foco": [
+      {
+       "en": "entregan",
+       "capa": 0
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "SEATTLE · 17:40",
+     "en": "Seattle",
+     "estilo": "lugar"
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "bloque": "Desembarco",
+   "transicion": "corte",
+   "texto": "Él deja bajar a los treinta y seis pasajeros.",
+   "params": {
+    "n": 36,
+    "en": "bajar",
+    "queda": "ÉL SE QUEDA A BORDO"
+   }
+  },
+  {
+   "id": "t04",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "texto": "Y ordena despegar otra vez,",
+   "params": {
+    "fondo": "r_tripulacion",
+    "camara": {
+     "mov": "pushin",
+     "rampa": "suave",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "LA TRIPULACIÓN SIGUE A BORDO",
+     "en": "ordena",
+     "estilo": "resaltador",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "t05",
+   "bloque": "MapaNoroeste",
+   "transicion": "humo",
+   "texto": "rumbo a México, volando bajo y lento.",
+   "params": {
+    "caja": [
+     [
+      -126,
+      33.5
+     ],
+     [
+      -113,
+      49.3
+     ]
+    ],
+    "resaltar": [
+     "Washington",
+     "Oregon"
+    ],
+    "ciudades": [
+     {
+      "t": "SEATTLE",
+      "c": [
+       -122.33,
+       47.61
+      ],
+      "t0": 0
+     },
+     {
+      "t": "PORTLAND",
+      "c": [
+       -122.68,
+       45.52
+      ]
+     },
+     {
+      "t": "RENO",
+      "c": [
+       -119.81,
+       39.53
+      ],
+      "en": "volando"
+     }
+    ],
+    "tramos": [
+     {
+      "de": [
+       -122.31,
+       47.45
+      ],
+      "a": [
+       -119.77,
+       39.5
+      ],
+      "en": "rumbo",
+      "dura": 3.2
+     },
+     {
+      "de": [
+       -119.77,
+       39.5
+      ],
+      "a": [
+       -115.5,
+       33.0
+      ],
+      "en": "México",
+      "dura": 1.6,
+      "plan": true,
+      "t": "MÉXICO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "j01",
+   "bloque": "Reloj",
+   "transicion": "corte",
+   "ambiente": {
+    "s": "lluvia",
+    "vol": 0.3
+   },
+   "texto": "Pasadas las ocho de la noche, en plena tormenta,",
+   "params": {
+    "de": "19:42",
+    "a": "20:13",
+    "en": "Pasadas",
+    "rotulo": "24 DE NOVIEMBRE · SOBRE WASHINGTON",
+    "lluvia": {
+     "fuerza": 0.9,
+     "angulo": 18,
+     "relampagos": [
+      {
+       "en": "tormenta"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "j02",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "ambiente": {
+    "s": "viento",
+    "vol": 0.32
+   },
+   "pausa": 1.2,
+   "texto": "abre la escalera trasera… y salta. Nunca más se le vuelve a ver.",
+   "params": {
+    "fondo": "f_escalera",
+    "capas": [
+     {
+      "img": "p_traje",
+      "silueta": "blanca",
+      "x": 0,
+      "y": 40,
+      "alto": 420,
+      "z": 1.4,
+      "en": "abre",
+      "sale": {
+       "modo": "cae",
+       "en": "salta"
+      }
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida",
+     "temblor": 0.45,
+     "sacudones": [
+      {
+       "en": "salta"
+      }
+     ]
+    },
+    "lluvia": {
+     "fuerza": 0.7,
+     "angulo": 24
+    }
+   },
+   "claves": [
+    {
+     "texto": "Nunca más se le vuelve a *ver*",
+     "en": "Nunca",
+     "estilo": "frase",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "f01",
+   "bloque": "Escena25D",
+   "transicion": "luz",
+   "ambiente": {
+    "s": "rio",
+    "vol": 0.22
+   },
+   "texto": "En mil novecientos ochenta, un niño encuentra cinco mil ochocientos dólares enterrados junto a un río.",
+   "params": {
+    "fondo": "f_rio",
+    "camara": {
+     "mov": "pullout",
+     "rampa": "suave",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "*Febrero* DE 1980",
+     "en": "mil",
+     "estilo": "fecha",
+     "pos": "arriba",
+     "tam": 110
+    },
+    {
+     "texto": "$5.800",
+     "en": "cinco",
+     "estilo": "rojo",
+     "pos": "centro"
+    }
+   ]
+  },
+  {
+   "id": "f02",
+   "bloque": "Evidencia",
+   "transicion": "corte",
+   "texto": "Son billetes del rescate.",
+   "params": {
+    "img": "r_billetes",
+    "modo": "lupa",
+    "rotulo": "EVIDENCIA · FBI",
+    "puntos": [
+     {
+      "x": 0.3,
+      "y": 0.38,
+      "en": "billetes",
+      "t": "✓ COINCIDE"
+     },
+     {
+      "x": 0.68,
+      "y": 0.62,
+      "en": "rescate",
+      "t": "✓ COINCIDE"
+     }
+    ]
+   }
+  },
+  {
+   "id": "f03",
+   "bloque": "Colgados",
+   "transicion": "corte",
+   "texto": "El FBI investigó durante cuarenta y cinco años. En dos mil dieciséis, se rindió.",
+   "params": {
+    "fondo": "f_oficina",
+    "fotos": [
+     {
+      "img": "r_retratoA",
+      "t": "RETRATO A",
+      "en": "FBI"
+     },
+     {
+      "img": "r_cartel",
+      "t": "SE BUSCA",
+      "en": "investigó"
+     },
+     {
+      "img": "r_dbcooper",
+      "t": "RETRATO B",
+      "en": "durante"
+     }
+    ],
+    "anios": {
+     "de": 1971,
+     "a": 2016,
+     "en": "cuarenta",
+     "dura": 2.4
+    },
+    "sello": {
+     "t": "SIN RESOLVER",
+     "en": "rindió"
+    }
+   }
+  },
+  {
+   "id": "f04",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "pausa": 2.0,
+   "texto": "¿Sobrevivió al salto?",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#050506",
+    "capas": [
+     {
+      "texto": "¿SOBREVIVIÓ?",
+      "x": 0,
+      "y": -60,
+      "z": 0.6,
+      "tam": 300,
+      "color": "rojo",
+      "fuente": "impacto",
+      "en": "Sobrevivió"
+     },
+     {
+      "img": "p_traje",
+      "silueta": "blanca",
+      "x": 0,
+      "y": 170,
+      "alto": 820,
+      "z": 2.4,
+      "pin": "respira",
+      "sale": {
+       "modo": "borra",
+       "en": "salto"
+      }
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "suave",
+     "temblor": 0.2
+    }
+   }
+  }
+ ]
+}

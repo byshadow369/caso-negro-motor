@@ -8,11 +8,11 @@ on:
         required: true
         default: "EP001_youareanidiot"
       calidad:
-        description: "final = 1080p · borrador = 540p · fotos = solo cuadros sueltos para revisar"
+        description: "final = 4K (2160p, como la referencia) · final1080 = 1080p · borrador = 540p · fotos = solo cuadros sueltos para revisar"
         required: true
         default: "final"
         type: choice
-        options: [final, borrador, fotos]
+        options: [final, final1080, borrador, fotos]
       fotogramas:
         description: "Solo para 'fotos': cuadros separados por comas: 1234, c03 (medio del plano), c03+12, c03-6 (vacío = uno en medio de cada plano)"
         required: false
@@ -102,10 +102,11 @@ jobs:
           path: .cache/tts
           key: tts-${{ github.run_id }}
 
-      - name: En cuántas máquinas se reparte el video (≈80 s de video por máquina, de 2 a 16)
+      - name: En cuántas máquinas se reparte el video (4K ≈ 30 s por máquina, 1080p ≈ 80 s; de 2 a 20)
         id: partes
         run: |
-          N=$(python -c "import json,math;t=json.load(open('src/datos/episodio.json'))['total'];print(max(2,min(16,math.ceil(t/2400))))")
+          CADA=2400; [ "${{ inputs.calidad }}" = "final" ] && CADA=900
+          N=$(python -c "import json,math;t=json.load(open('src/datos/episodio.json'))['total'];print(max(2,min(20,math.ceil(t/$CADA))))")
           echo "n=$N" >> "$GITHUB_OUTPUT"
           echo "lista=$(python -c "print(list(range($N)))")" >> "$GITHUB_OUTPUT"
           echo "el video se reparte en $N máquinas"
@@ -178,13 +179,16 @@ jobs:
           path: .
       - name: Render de la parte ${{ matrix.parte }}
         run: |
+          # final = 4K: la referencia sube en 2160p y YouTube le da a eso el códec VP9 y mucha más
+          # tasa de bits, aunque se mire en 1080p. Se renderiza a escala 2 (texto y vectores nítidos).
           ESCALA=1; [ "${{ inputs.calidad }}" = "borrador" ] && ESCALA=0.5
+          [ "${{ inputs.calidad }}" = "final" ] && ESCALA=2
           TOTAL=$(node -e "console.log(require('./src/datos/episodio.json').total)")
           A=$(( TOTAL * ${{ matrix.parte }} / PARTES ))
           B=$(( TOTAL * (${{ matrix.parte }} + 1) / PARTES - 1 ))
           echo "cuadros $A-$B de $TOTAL"
           mkdir -p partes
-          npx remotion render Episodio partes/parte${{ matrix.parte }}.mp4 --frames=$A-$B --muted --gl=swangle --concurrency=3 --timeout=240000 --scale=$ESCALA
+          npx remotion render Episodio partes/parte${{ matrix.parte }}.mp4 --frames=$A-$B --muted --gl=swangle --concurrency=3 --timeout=240000 --scale=$ESCALA --crf=17
       - uses: actions/upload-artifact@v4
         with:
           name: parte${{ matrix.parte }}

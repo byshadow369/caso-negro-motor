@@ -5,11 +5,49 @@
 - Aquí también se decide qué sonido suena y cuándo (transiciones, golpes, clics, ventanas…).
 Con --estimar no hace falta la voz: calcula tiempos por número de palabras (para revisar en la PC)."""
 import json
+import math
 import re
+import subprocess
 import unicodedata
 
 from comun import DATOS_JSON, PUBLIC_EP, TRANSICIONES, escribir_json, leer_storyboard, palabras
 from validar import PALABRAS_POR_SEG
+
+
+# Música de la referencia (análisis 2, 10-dic-2026): suena ~11,5 dB bajo la voz en las pausas y casi no se
+# esconde cuando hablan (−2,5 dB). La pista llega normalizada a −20 LUFS (sonido.musica_pista).
+# bloques estrenados en EP005 (D. B. Cooper): sus params se anclan enteros ("en" / "t" a cualquier profundidad)
+NUEVOS_EP005 = {"PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj"}
+MUSICA_BAJO_VOZ_DB = 11.5
+MUSICA_LUFS = -20.0
+
+
+def _lufs(archivos):
+    """Sonoridad integrada (LUFS) de varios wav juntos, promediando la energía por duración."""
+    e, t = 0.0, 0.0
+    for a in archivos:
+        try:
+            r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(a), "-af", "ebur128", "-f", "null", "-"],
+                               capture_output=True, text=True, errors="ignore")
+            i = float(re.findall(r"I:\s*(-?[\d.]+) LUFS", r.stderr)[-1])
+            d = 1.0
+            m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
+            if m:
+                d = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])
+            if i > -70:
+                e += d * 10 ** (i / 10)
+                t += d
+        except (IndexError, OSError, ValueError):
+            continue
+    return 10 * math.log10(e / t) if t else None
+
+
+def volumen_musica(voces):
+    """Ganancia lineal de la música en las pausas para quedar MUSICA_BAJO_VOZ_DB bajo la voz."""
+    lv = _lufs([PUBLIC_EP.parent / v["src"] for v in voces])
+    if lv is None:
+        return 0.28
+    return round(10 ** ((lv - MUSICA_BAJO_VOZ_DB - MUSICA_LUFS) / 20), 3)
 
 ADELANTO = 0.12     # segundos de imagen antes de la voz
 PAUSA = 0.18        # aire después de cada plano (ritmo ágil)
@@ -280,7 +318,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             c_ = prm["parpadeo"]
             S("estatica", inicio + c_.get("enFrame", 0), 0.1, hasta=inicio + c_.get("enFrame", 0) + s2f(c_.get("dura", 2)))
         # bloques nuevos del catálogo: todas sus anclas se resuelven solas
-        if b in ("Foro", "Estego", "Globo", "Runas"):
+        if b in ("Foro", "Estego", "Globo", "Runas") or b in NUEVOS_EP005:
             prm = anclar(prm)
             if b == "Foro" and isinstance(prm.get("clave"), dict):
                 fc_ = prm["clave"].get("enFrame", int(dur * 0.35))
@@ -294,6 +332,17 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                         S("pop", inicio + c_["enFrame"], 0.16)
             if b == "Runas":
                 S("rotulador", inicio + prm.get("enFrame", int(dur * 0.5)), 0.2)
+        if b in NUEVOS_EP005:
+            for x in [prm] + [v for k_ in ("fotos", "tramos", "lupas", "pasos") for v in prm.get(k_, []) if isinstance(v, dict)]:
+                if "enFrame" in x and x is not prm:
+                    S("pop", inicio + x["enFrame"], 0.14)
+            if b == "Colgados" and prm.get("sello"):
+                S("golpe_suave", inicio + prm["sello"].get("enFrame", int(dur * 0.7)), 0.5)
+            if b == "Reloj" and isinstance(prm.get("lluvia"), dict):
+                for r_ in prm["lluvia"].get("relampagos", []):
+                    S("golpe_suave", inicio + r_.get("enFrame", 0) + 3, 0.3)
+            if b == "Rescate":
+                S("tecla", inicio + s2f(0.2), 0.10, hasta=inicio + prm.get("enFrame", s2f(1.4)))
         if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
             prm = anclar(prm)
             fr = lambda x, d=0: inicio + (x.get("enFrame", d) if isinstance(x, dict) else d)  # noqa: E731
@@ -501,10 +550,16 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             capas = []
             for k, c in enumerate(prm.get("capas", [])):
                 fr = ancla(c["en"]) if c.get("en") else 0
-                capas.append(dict(c, enFrame=fr))
+                capas.append(dict(anclar(c), enFrame=fr))
+                if isinstance(c.get("sale"), dict):
+                    S("aire", inicio + capas[-1]["sale"].get("enFrame", 0), 0.2)
                 if c.get("en"):
                     S("aire", inicio + fr - 4, 0.16)
             prm["capas"] = capas
+            if isinstance(prm.get("lluvia"), dict):
+                prm["lluvia"] = anclar(prm["lluvia"])
+                for r_ in prm["lluvia"].get("relampagos", []):
+                    S("golpe_suave", inicio + r_.get("enFrame", 0) + 3, 0.3)
             cam = dict(prm.get("camara", {}))
             cam["foco"] = [dict(e, enFrame=ancla(e["en"]) if e.get("en") else s2f(e.get("t", 0))) for e in cam.get("foco", [])]
             cam["sacudones"] = [dict(e, enFrame=ancla(e["en"]) if e.get("en") else s2f(e.get("t", 0))) for e in cam.get("sacudones", [])]
@@ -563,22 +618,24 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             # (nombre, volumen, cuadros antes del corte). El corte está a mitad de la transición para las
             # que cambian en el medio, y al principio para las que se montan encima.
             m = tr // 2
-            sonido_tr = {"empuje": [("boom", 0.5, -1), ("aire", 0.28, 6)], "empujelado": [("boom", 0.45, -1), ("aire", 0.28, 6)],
-                         "desliza": [("aire", 0.32, 5)], "golpe": [("boom", 0.6, 0)], "zoomradial": [("aire", 0.3, 6), ("boom", 0.4, -4)],
-                         "luz": [("aire", 0.2, 8)], "quemado": [("flash", 0.22, 3)], "gira": [("whoosh", 0.25, 4)],
-                         "tapa": [("aire", 0.28, 2)], "lente": [("whoosh", 0.22, 6)], "pared": [("whoosh", 0.3, 12)], "cruza": [("whoosh", 0.3, 4)], "persiana": [("ventana", 0.3, 2), ("golpe_suave", 0.3, -int(tr * 0.85))], "disuelve": [], "disolvencia": [], "fundido": [],
-                         # paneos: solo un aire suave, bajo (nada de golpes en cada cambio)
-                         "sube": [("aire", 0.2, 10)], "baja": [("aire", 0.2, 10)],
-                         "izquierda": [("aire", 0.2, 10)], "derecha": [("aire", 0.2, 10)],
-                         # catálogo de la misión 20
-                         "desenfoque": [("aire", 0.22, 4)], "adentro": [("aire", 0.25, 6)], "negro": [],
-                         "volteo": [("aire", 0.26, 2)], "cae": [("aire", 0.2, 2), ("papel", 0.35, -int(tr * 0.8))],
-                         "zoom": [("whoosh", 0.25, 12)], "atraviesa": [("whoosh", 0.3, 6), ("boom", 0.35, -m)],
+            # Análisis 2 (10-dic-2026), 45 tramos de la referencia: ~65 % de los cortes llevan un whoosh que
+            # sube antes del corte, ~35 % un golpe y solo ~20 % un golpe grave (sub). El grave queda para
+            # las revelaciones y los cambios de tramo; las transiciones llevan aire o whoosh.
+            W, A, G = "whoosh", "aire", "golpe_suave"
+            sonido_tr = {"empuje": [(W, 0.32, 6), (G, 0.25, -1)], "empujelado": [(W, 0.32, 6)],
+                         "desliza": [(A, 0.3, 5)], "golpe": [(G, 0.4, 0)], "zoomradial": [(W, 0.3, 6)],
+                         "luz": [(A, 0.24, 8), ("flash", 0.15, 0)], "quemado": [("flash", 0.22, 3)], "gira": [(W, 0.28, 4)],
+                         "tapa": [(A, 0.28, 2)], "lente": [(W, 0.24, 6)], "pared": [(W, 0.3, 12)], "cruza": [(W, 0.3, 4)],
+                         "persiana": [("ventana", 0.3, 2), (G, 0.3, -int(tr * 0.85))], "disuelve": [(A, 0.16, 4)], "disolvencia": [(A, 0.16, 4)], "fundido": [],
+                         "sube": [(A, 0.22, 10)], "baja": [(A, 0.22, 10)], "izquierda": [(A, 0.22, 10)], "derecha": [(A, 0.22, 10)],
+                         "desenfoque": [(W, 0.26, 4)], "adentro": [(W, 0.28, 6)], "negro": [],
+                         "volteo": [(A, 0.26, 2)], "cae": [(A, 0.2, 2), ("papel", 0.35, -int(tr * 0.8))],
+                         "zoom": [(W, 0.28, 12)], "atraviesa": [(W, 0.32, 6), (G, 0.28, -m)],
                          "barrido": [("whoosh2", 0.3, 2)], "latigo": [("latigo", 0.4, -m + 3)],
-                         "humo": [("humo", 0.35, 8)], "tinta": [("tinta", 0.4, 4)], "tunel": [("tunel", 0.4, 10), ("boom", 0.35, -m)],
-                         "destello": [("golpe", 0.45, -m)], "iris": [("aire", 0.25, 2)], "cubo": [("whoosh2", 0.32, 0)],
+                         "humo": [("humo", 0.35, 8)], "tinta": [("tinta", 0.4, 4)], "tunel": [("tunel", 0.38, 10)],
+                         "destello": [(W, 0.26, 6), (G, 0.4, -m)], "iris": [(A, 0.25, 2)], "cubo": [("whoosh2", 0.32, 0)],
                          "glitch": [("glitch", 0.35, 1)],
-                         "corte": [("golpe_suave", 0.3, 0)] if p.get("golpeCorte") else []}.get(tr_nombre, [("aire", 0.25, 6)])
+                         "corte": [(G, 0.3, 0)] if p.get("golpeCorte") else [(A, 0.2, 5)] if i % 3 != 2 else []}.get(tr_nombre, [(W, 0.26, 6)])
             for nombre, vol, antes in sonido_tr:
                 S(nombre, corte - antes, vol)
             # CAMBIO DE TRAMO (el plano siguiente lleva "tramo": true): riser de 0,8 s que muere justo en el
@@ -609,11 +666,13 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         "estimado": estimar, "texturas": texturas, "planos": planos, "recursos": recursos,
         **({"paleta": sb["paleta"]} if sb.get("paleta") else {}),
         **({"estudio": sb["estudio"]} if sb.get("estudio") else {}),
+        **({"grado": sb["grado"]} if sb.get("grado") else {}),
         "subs": subs,
         "audio": {
             "voces": voces if not estimar else [],
             "musica": "ep/sonido/musica.wav" if sonido else None,
             "musicaDesde": musica_desde,
+            "musicaVol": volumen_musica(voces) if sonido and voces else 0.28,
             "sfx": [s for s in sfx if 0 <= s["desde"] < total] if sonido else [],
             "ducking": ducking,
             "tramos": tramos,

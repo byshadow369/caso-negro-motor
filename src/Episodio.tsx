@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {linearTiming, TransitionSeries} from '@remotion/transitions';
 import {Archivo} from './bloques/Archivo';
 import {Barco3D} from './bloques/Barco3D';
@@ -41,6 +41,14 @@ import {Foro} from './bloques/Foro';
 import {Estego} from './bloques/Estego';
 import {Globo} from './bloques/Globo';
 import {Runas} from './bloques/Runas';
+import {PisoFecha} from './bloques/PisoFecha';
+import {NotaDoblada} from './bloques/NotaDoblada';
+import {Rescate} from './bloques/Rescate';
+import {Desembarco} from './bloques/Desembarco';
+import {MapaNoroeste} from './bloques/MapaNoroeste';
+import {Evidencia} from './bloques/Evidencia';
+import {Colgados} from './bloques/Colgados';
+import {Reloj} from './bloques/Reloj';
 import {Encima} from './comun/Encima';
 import {Grano} from './comun/Escena';
 import {CL} from './comun/util';
@@ -85,6 +93,15 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Estego,
 	Globo,
 	Runas,
+	// EP005 (D. B. Cooper)
+	PisoFecha,
+	NotaDoblada,
+	Rescate,
+	Desembarco,
+	MapaNoroeste,
+	Evidencia,
+	Colgados,
+	Reloj,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -93,22 +110,19 @@ const Falta: React.FC<BloqueProps> = ({p}) => (
 	</AbsoluteFill>
 );
 
-/** Cámara viva encima de cada bloque, como en la referencia: deriva lenta y continua (alterna
- *  acercar/alejar) y, en cada palabra clave, un empujón suave de zoom SIN sacudidas.
- *  Un bloque la apaga con params.rig = false. */
+/** Cámara viva encima de cada bloque. Análisis 2: en la referencia la cámara apenas se mueve (zoom
+ *  mediano 0,7 % por plano): un push lento con ease-in-out de ~2 % y una deriva de pocos píxeles.
+ *  Nada de golpes de zoom en cada palabra (sumaban +10 % y se veía barato). Un bloque la apaga con
+ *  params.rig = false. */
 const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
 	const f = useCurrentFrame();
-	const {fps} = useVideoConfig();
 	if (p.params.rig === false) return <>{children}</>;
 	const largo = p.duracion + p.trans;
-	const deriva = i % 2 === 0 ? interpolate(f, [0, largo], [1.0, 1.045], CL) : interpolate(f, [0, largo], [1.045, 1.0], CL);
-	let golpe = 0;
-	for (const c of p.claves) {
-		if (f >= c.frame) golpe += 0.025 * spring({frame: f - c.frame, fps, config: {damping: 30, stiffness: 60}});
-	}
-	const dx = Math.sin(f / 70 + i) * 8;
-	const dy = Math.cos(f / 85 + i) * 5;
-	return <AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva + golpe})`}}>{children}</AbsoluteFill>;
+	const t = Easing.bezier(0.45, 0, 0.55, 1)(Math.min(1, Math.max(0, f / largo)));
+	const deriva = i % 2 === 0 ? 1 + 0.022 * t : 1.022 - 0.022 * t;
+	const dx = Math.sin(f / 90 + i) * 5;
+	const dy = Math.cos(f / 110 + i) * 3;
+	return <AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva})`}}>{children}</AbsoluteFill>;
 };
 
 /** Bloques que se dibujan sobre el estudio gris común (sin fondo propio): así, al cambiar de plano,
@@ -173,7 +187,9 @@ const Plano: React.FC<BloqueProps & {i: number}> = ({p, ep, i}) => {
 const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 	const {voces, musica, sfx, ducking} = ep.audio;
 	const desde = ep.audio.musicaDesde ?? 0;
-	// La música baja sola mientras habla el narrador (la voz siempre encima, como en la referencia)
+	// Música como en la referencia (análisis 2): ~11,5 dB bajo la voz en las pausas y solo −2,5 dB
+	// más cuando habla el narrador. musicaVol la calcula pipeline/datos.py midiendo la voz.
+	const vol = ep.audio.musicaVol ?? 0.28;
 	const volumenMusica = (f: number) => {
 		const fa = f + desde;
 		const d = Math.min(...ducking.map(([a, b]) => (fa < a ? a - fa : fa > b ? fa - b : 0)), 999);
@@ -181,9 +197,9 @@ const Sonido: React.FC<{ep: Ep}> = ({ep}) => {
 		// (en la referencia la música «cambia de sección» justo en el corte)
 		let tramo = 1;
 		for (const [a, b] of ep.audio.tramos ?? []) {
-			if (fa >= a - 8 && fa < b) tramo = Math.min(tramo, interpolate(fa, [a - 8, a + 10], [1, 0.12], CL));
+			if (fa >= a - 8 && fa < b) tramo = Math.min(tramo, interpolate(fa, [a - 8, a + 10], [1, 0.35], CL));
 		}
-		return interpolate(d, [0, 12], [0.13, 0.28], CL) * interpolate(f, [0, 20], [0, 1], CL) * tramo;
+		return interpolate(d, [0, 12], [vol * 0.75, vol], CL) * interpolate(f, [0, 20], [0, 1], CL) * tramo;
 	};
 	return (
 		<>
@@ -221,6 +237,9 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000'}}>
 			<Fondo tipo={ep.estudio} />
+			{/* Gradación común (análisis 2): la referencia es poco saturada (mediana 26 de 255) con acentos
+			    rojos y un contraste firme. Se aplica a todo el episodio para que fotos, IA y video parezcan uno. */}
+			<AbsoluteFill style={{filter: `saturate(${ep.grado?.saturacion ?? 0.8}) contrast(${ep.grado?.contraste ?? 1.06})`}}>
 			<TransitionSeries>
 				{ep.planos.flatMap((p, i) => {
 					const ultimo = i === n - 1;
@@ -241,6 +260,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 					return items;
 				})}
 			</TransitionSeries>
+			</AbsoluteFill>
 			<Paleta paleta={ep.paleta} />
 			<Grano ep={ep} />
 			<AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />

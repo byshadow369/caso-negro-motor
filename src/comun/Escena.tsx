@@ -122,7 +122,7 @@ export const Polvo: React.FC<{ancho: number; alto: number; n?: number}> = ({anch
 export const Vineta: React.FC<{fuerza?: number}> = ({fuerza = 0.7}) => (
 	<AbsoluteFill
 		style={{
-			background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,${fuerza}) 100%)`,
+			background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,${fuerza}) 100%)`,
 			pointerEvents: 'none',
 		}}
 	/>

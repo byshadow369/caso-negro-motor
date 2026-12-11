@@ -2,13 +2,13 @@
 
 Estas reglas salen de comparar cuadro por cuadro un documental de referencia con cinco versiones de un clon de estudio, y de las correcciones del dueño del canal. **Léelas antes de escribir o cambiar un storyboard, un bloque o una transición.** `pipeline/validar.py` revisa todas las que puede.
 
-## 0. El arranque: una recreación, nunca una fecha
-Decisión del dueño del canal: **los videos NO empiezan con una fecha** («4 de enero de 2012…»). Empiezan **recreando lo más impactante o interesante del caso**, como una escena de película sin voz, y el guion arranca cuando esa escena termina.
-- **HACER:** que los primeros 8-15 s sean la escena misma, contada solo con imagen y sonido, y que termine en un corte fuerte (pantalla que se apaga, golpe a negro, puerta que se cierra). **Recién ahí entra la voz**, con la primera frase del guion.
-- **Ejemplo (EP001, You Are an Idiot):** una persona real de espaldas frente al ordenador. Quiere cerrar la página, le salen miniventanas y cada vez más, hasta que se traba y aparece la pantalla azul mientras la cámara se acerca. El tubo se apaga y, ya en negro, la voz dice «Solo tenías que abrir un enlace.». En EP001 se hizo con `Ordenador3D`, que hoy está retirado porque es 3D modelado. Ahora se hace en 2.5D con `Escena25D`: un fondo con la persona de espaldas, la pantalla como capa y las ventanitas encima.
-- **Personas en la recreación:** una persona REAL recortada (Commons u Openverse con `"recorte": true` y, si la foto tiene más gente, `"caja": [x0, y0, x1, y1]` para quedarse con una sola; si igual queda un pedazo de otra persona pegado, `"borrar": [[x0, y0, x1, y1], …]` lo vuelve transparente, en fracciones de la foto original), **de espaldas o en silueta**. Nada de muñecos dibujados.
-- **Escenas de películas y series:** se pueden usar como en la referencia (el Zodiaco usa «Zodiac» y Chernóbil la serie de HBO), siempre como recurso `"youtube"` con `"usoJusto": true` (ver §9 y §11.8): se bajan en la nube al renderizar y nunca se suben al repo.
-- **EVITAR:** abrir con `FechaGrande`, `Anios` o una frase que empiece con una fecha (`validar.py` lo marca). La fecha va después, cuando empieza la historia.
+## 0. El arranque: la voz desde el segundo 0, con lugar y fecha sobre una animación
+**Cambió el 10-dic-2026 (análisis 2 de los 20 videos).** La regla vieja («nunca una fecha; 8-15 s de escena muda») era errada: en la referencia **la voz arranca en el segundo 0** y casi todos los ganchos dicen primero el lugar o la fecha («Londres, 4 de julio de 2011.», «Jueves 24 de abril de 1986.»). Lo que nunca hacen es ponerla sobre una tarjeta quieta: va **sobre una animación** (piso de cuadrícula con la fecha que vuela en 3D, palabras que entran una por una, mapa que se dibuja). El usuario eligió este molde para EP005 (gancho «La nota»).
+- **El molde del gancho (0-20 s):** lugar o fecha → una escena concreta en presente → una anticipación («Nadie sabe que en menos de cinco horas…») → negaciones en serie o «lo que parecía X era Y» → el nombre del caso («Esta es la historia de…») con una pausa.
+- **Ritmo del gancho:** la imagen cambia cada ~0,7-2 s y entra algo nuevo cada ~1,5 s. La cámara casi no se mueve (zoom mediano 0,9 %); lo que se mueve son los elementos.
+- **Personas en la recreación:** recortes de Flow o personas REALES recortadas (Commons u Openverse con `"recorte": true`; `"caja"` y `"borrar"` para quedarse con una sola), de espaldas, en sombra o en silueta.
+- **Escenas de películas y series:** como en la referencia, solo como recurso `"youtube"` con `"usoJusto": true` (§9): se bajan en la nube y nunca se suben al repo.
+- **EVITAR:** que el primer plano no tenga voz (`validar.py` lo marca) y que la fecha salga en una tarjeta quieta.
 
 ## 1. El escenario: tarjeta o pantalla completa
 - **HACER:** usar un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
@@ -121,231 +121,46 @@ Decisión del dueño del canal (9-dic-2026): **nada de una sola imagen plana con
 
 - **Efectos de ElevenLabs:** boom, aire, pop, clic, error, golpe, subida… se generan una vez con ElevenLabs y quedan en caché (`EFECTOS` en `pipeline/elevenlabs.py`). Para volver a los sintetizados: `"efectos": "sintetizados"`.
 
-## 11. Catálogo audiovisual completo (todo lo medido en los 20 videos de la referencia)
-Pedido del dueño (9-dic-2026): **que el motor tenga todo lo que usa la referencia**, para que los videos salgan parecidos, con calidad y fluidez. Las medidas están en `analisis_detrasdelenigma/6_MISION20.md`. Para cada pieza va qué es, cómo se pide en el storyboard y cuándo se usa. La prueba con una pieza por plano es `episodios/EP902_catalogo`.
+## 11. Catálogo audiovisual (análisis 2, 10-dic-2026)
 
-**Ritmo de la referencia (para elegir bien):**
-- un plano mediano dura **1,6 s**;
-- hay **20-28 cambios por minuto** en el cuerpo y **unos 27 en el primer minuto**;
-- **la mitad de los cambios son cortes secos**;
-- **nada queda quieto**: la cámara deriva un 1 % del ancho por segundo, casi siempre hacia arriba o hacia abajo, o empujando hacia adentro.
+Medido de nuevo en los 20 videos de la referencia (gancho de 3 min y 4 tramos de 1 min de cada uno). Las mediciones y las notas por video están en el lab privado (`analisis_detrasdelenigma/analisis2/`), no en este repo.
 
-### 11.1 Transiciones (`"transicion"` del plano: es la que lleva al plano siguiente)
-| Nombre | Cuadros | Cómo se ve | Cuándo | Sonido |
-|---|---|---|---|---|
-| `corte` | 0 | corte seco | **la mitad de los cambios**; ráfagas de 0,4-0,8 s en las enumeraciones | ninguno (`"golpeCorte": true` suma un golpe suave) |
-| `desenfoque` | 11 | sale desenfocándose y empujando hacia adentro; la nueva llega borrosa y se enfoca | la «suave» del canal, entre escenas del mismo tramo | aire suave |
-| `disolvencia` | 4 | fundido muy corto | cambio tranquilo dentro de una idea | ninguno |
-| `adentro` | 8 | la cámara entra en la imagen y corta en el punto más cercano | ir al detalle, «miremos más de cerca» | aire |
-| `negro` | 8 | baja a negro y sube la siguiente | **antes de una fecha** o de una frase sobre negro | ninguno |
-| `desliza` | 10 | la nueva entra de lado, inclinada, encima de la anterior | sumar una pieza más (otra prueba, otra captura) | aire |
-| `cae` | 14 | la tarjeta nueva cae desde arriba y se apila | armar un collage de documentos de a uno | aire + papel |
-| `volteo` | 8 | la tarjeta gira de canto y del otro lado está la siguiente | «la otra cara»: apariencia contra realidad | aire |
-| `empuje` / `empujelado` | 10 | lo que sale sube (o se va de lado) y lo nuevo frena | cambio con energía | boom + aire |
-| `golpe` | 6 | lo nuevo aparece grande y desenfocado y se asienta | un golpe de impacto (pantalla azul, la revelación) | boom |
-| `zoomradial` | 10 | zoom con colores corridos | salto brusco de lugar o de época | aire + boom |
-| `zoom` | 12 | la cámara atraviesa la imagen y se acerca a la siguiente | pasar «a través» a otro lugar | whoosh |
-| `atraviesa` | 24 | la cámara atraviesa un **texto gigante** (`params.atraviesa`: `"4 DE ENERO"`) | salto a una fecha clave | whoosh + boom |
-| `barrido` | 12 | una cortina de borde suave cruza la pantalla | cambio de tema dentro del tramo | whoosh corto |
-| `latigo` | 10 | paneo rapidísimo con mucho desenfoque | «mientras tanto, en otro lado…» | látigo |
-| `humo` | 20 | una nube de humo llena la pantalla y deja la escena nueva | transición «de material»: fuego, niebla, misterio | soplo largo |
-| `luz` | 14 | quemado de película cálido: bandas ámbar que cruzan y un resto de luz en el borde (§11.10) | **cambio de sección** (Kryptos, Satoshi, Jonathan James, Pirate Bay, Marcus) | aire |
-| `quemado` · `gira` · `tapa` · `persiana` · `lente` · `pared` · `cruza` | 8-24 | ver §11.10 | | |
-| `tinta` | 18 | una mancha de tinta con gotas crece y revela la nueva | pasar a una ilustración o a un recuerdo | «shhh» húmedo |
-| `tunel` | 16 | la cámara cruza anillos rojos | entrar al «mundo oscuro» (red, virus, internet profundo) | zumbido + boom |
-| `destello` | 6 | se sobreexpone a blanco y la nueva entra quemada | **un solo golpe** fuerte (la foto, el disparo, el flash) | golpe |
-| `iris` | 16 | un círculo se abre desde el centro | revelar algo escondido (estética retro o VHS) | aire |
-| `cubo` | 18 | las dos imágenes giran como caras de un cubo | pasar de un sistema a otro, comparar | whoosh corto |
-| `glitch` | 10 | franjas que se corren y colores separados | hackeo, error, señal que se corta | glitch |
-| `sube` / `baja` / `izquierda` / `derecha` | 36 | el paneo del estudio (§3) | la base entre tarjetas del estudio | aire suave |
+### 11.1 Calidad de imagen
+- La referencia sube en **4K**. El final se renderiza a 3840×2160 (`calidad: final`, escala 2, CRF 17); `final1080` queda para pruebas.
+- Las fotos se piden grandes: Commons a 3840 px de ancho, Flow en «upscaled» (~2750 px), JPEG al 95 %.
+- Imagen clara y contrastada (brillo mediano 56 de 255), **poco saturada** (saturación mediana 26) con acentos rojos: `"grado": {"saturacion": 0.82, "contraste": 1.06}` en el storyboard.
 
-**Proporción recomendada en un episodio:**
-- un 50 % de cortes;
-- un 20 % de `desenfoque`;
-- un 15 % entre `disolvencia` y `adentro`;
-- `negro` antes de cada fecha;
-- el resto, paneos y una de impacto por tramo (`destello`, `glitch`, `tunel`, `humo`, `tinta`, `iris` o `cubo`).
+### 11.2 Música y sonido
+- **Música:** un fondo oscuro y grave (drone o pad), **sin pulso** (fuerza 0,02-0,07), con 70 % de la energía bajo 150 Hz, casi siempre en tono menor. La más parecida de Incompetech: **«Shadowlands 5 - Antechamber»** (después «Ossuary 5» y «SCP-x2x»). «Investigations» (la de EP004) tiene pulso 0,35 y no pega.
+- **Volumen:** la música va **~11,5 dB bajo la voz**. `pipeline/datos.py` mide la voz (LUFS) y calcula `musicaVol` solo; la música se normaliza a −20 LUFS con poco rango.
+- **Cortes:** whoosh en ~65 % de los cortes, golpe suave en ~35 %, golpe grave en ~20 %. La tabla `sonido_tr` de `datos.py` ya reparte así (sobre todo whoosh y aire; el boom queda para los tramos y las revelaciones).
 
-Nunca dos de impacto seguidas.
+### 11.3 Cámara y movimiento
+- **La cámara casi no se mueve:** zoom mediano de 0,7-0,9 % por plano (7 % en los más movidos). `CamaraViva` hace un push lento de ~2 % con ease-in-out, y `Escena25D` tiene movimientos chicos (`MOVS`).
+- **Lo que se mueve son los elementos:** de 20 a 120 animaciones por minuto. Cada elemento tarda ~14 cuadros en entrar, frenando.
+- **Rango de tiempo de cada plano:** en el gancho, la mediana va de 0,7 a 2,7 s; en el resto, de 1 a 4 s. `validar.py` pide en todo plano de más de 4 s un elemento nuevo cada 2,5 s (claves, marcas, encima o ítems con `"en"`).
 
-### 11.2 Cambios de tramo y revelaciones (sonido medido en los espectrogramas)
-- **`"tramo": true`** en el plano que **empieza** un tramo nuevo: un **riser de 0,8 s muere justo en el corte**, y la música se calla 1,2 s antes y vuelve con el plano nuevo (en la referencia la música «cambia de sección» en el corte).
-- **`"revela": true`** en el plano de una revelación: **golpe grave** en el corte, y la voz entra un instante después.
-- **El resto de los cortes no lleva efecto:** la voz sigue y la imagen cambia sola.
+### 11.4 Vocabulario visual (qué hay en pantalla)
+- **Estudio gris oscuro** con tarjetas que flotan en 3D, texto blanco con **una palabra en rojo** y brillo.
+- **Pantalla completa:** imágenes de IA o archivo con gradación, aberración cromática y grano; la mitad del video es **video real en movimiento** (noticieros, archivo, stock).
+- **2.5D:** texto entre capas (el nombre detrás de la persona), capas delanteras desenfocadas, rack focus, siluetas blancas que brillan, la cámara que atraviesa una pantalla o un muro.
+- **Motion graphics:** íconos de línea con brillo unidos por líneas que se dibujan, elipses rojas a mano, etiquetas tipo sticker, fotos colgando de hilos, fondos de semitono, UI de contorno neón, globos de diálogo, líneas de tiempo, dibujos isométricos sobre cuadrícula blanca y mapas satelitales con una ruta roja.
+- **Transiciones:** sobre todo cortes (45-60 %) y mezclas cortas (4-10 cuadros), más destellos con desenfoque, light leaks naranjas, humo y tinta, whip y empuje de muro (el catálogo completo está en `src/transiciones.tsx` y `TRANSICIONES` de `pipeline/comun.py`).
+- **Texto:** mayúsculas espaciadas (`espaciada`), palabra por palabra, máquina de escribir; el rojo solo para 1-3 palabras.
 
-### 11.3 Texto en pantalla (`"claves"` del plano: `{"texto", "en", "estilo", …}`)
-| Estilo | Cómo se ve | Ejemplo y cuándo |
+### 11.5 Bloques estrenados en EP005 (D. B. Cooper)
+| Bloque | Qué hace | Visto en |
 |---|---|---|
-| `frase` | blanco con brillo, palabra por palabra con la voz; la palabra clave va en `"rojo": [...]` | la frase de la voz en pantalla. `"ultimaGris": true` = la última palabra entra gris y se aclara |
-| `pila` | líneas separadas con ` / ` que se apilan cuando la voz dice la primera palabra de cada una; las de arriba suben | **la triple negación**: `"NO SIGUE NORMAS / NO EXIGE REGISTRO / NO GUARDA MEMORIA"`. `"color": "blanco"` o `"fuente": "pixel"` |
-| `rojo` | frase corta grande en rojo con brillo | preguntas y cifras: «¿Quién lo creó?» |
-| `titulo` | letras blancas con relieve | «Esta es la historia de…» |
-| `fecha` | negrita cursiva enorme, letra por letra; lo que va entre `*` sale en cursiva fina | `"30 DE *Junio* DE 1999"` |
-| `descifra` | letras al azar que se ordenan | `"LONDRES 4 DE JULIO 2011"`, códigos, contraseñas |
-| `teclea` | máquina de escribir con cursor | `"NADA TE SIGUE"` (`"color": "rojo"`, `"fuente": "pixel"`) |
-| `lugar` | rótulo de noticiero arriba a la izquierda | `"NUEVA YORK, 2008"` sobre material de archivo |
-| `pegatina` | etiqueta blanca con letra a mano que se escribe sola | `"Once de la mañana, Francia"` sobre un mapa o una foto |
-| `resaltador` | tira de papel a máquina con resaltador amarillo (`"color": "azul"`) | la frase clave de un documento |
-| `cita` | serif cursiva fina sobre un velo oscuro, palabra por palabra | **citas reales** de cartas, correos o mensajes |
-| `traduce` | el original (`"de"`) se convierte en español letra por letra mientras la voz lo lee | mensajes en inglés: nunca dejar un texto en inglés sin traducir |
+| `PisoFecha` | piso de cuadrícula en perspectiva que avanza y la fecha que entra volando en 3D; la última cifra del año se enciende en rojo | Redoine 0-3 s |
+| `NotaDoblada` | papel doblado que cae, se abre en 3D y se escribe solo a mano; subrayado rojo en la palabra clave | cartas del Zodiaco, Habitación 1046 |
+| `Rescate` | cifra en odómetro (cada dígito gira y frena) junto a un recorte que flota; paracaídas que caen y se balancean | contadores de Satoshi y Mustafa |
+| `Desembarco` | plano del avión en línea neón desde arriba; los pasajeros salen uno por uno y un contador baja; el que se queda late en rojo | íconos de Mustafa y Bonzi |
+| `MapaNoroeste` | estados de EE. UU. (us-atlas) con la ruta roja que se dibuja, el avión que la recorre, ciudades que caen y la ruta «plan» punteada | Chernóbil 25-32 s, Redoine 4-9 s |
+| `Evidencia` | foto real sobre la mesa, inclinada en 3D: modo `linterna` (un haz la revela) o `lupa` (lupas ×2,3 con sello «✓ COINCIDE») | Kryptos, Zodiaco |
+| `Colgados` | fotos reales colgando de hilos que se balancean, contador de años y un sello rojo que cae y sacude todo | Kryptos 41-44 s |
+| `Reloj` | reloj de línea con las agujas que corren hasta la hora exacta, arco rojo del tiempo y lluvia con relámpago | Habitación 1046 (la hora) |
 
-Posiciones (`"pos"`): `abajo`, `centro`, `arriba`, `izquierda`, `derecha`, `arribaizq` y `abajoizq`.
-
-### 11.4 Marcas sobre la imagen (`params.marcas` en cualquier bloque)
-Coordenadas en px desde el centro de la pantalla. En `Escena25D` llevan además `"z"` (la capa sobre la que están) y **siguen a la cámara**. Cada una puede llevar `"en"`.
-
-| Tipo | Para qué (en la referencia) |
-|---|---|
-| `recuadro` `{x, y, w, h, texto?}` | recuadros rojos sobre capturas: «esto es lo importante» (A858, Silk Road) |
-| `circulo` `{x, y, r}` | círculo rojo a mano alrededor de alguien o de algo |
-| `anillo` `{x, y, r, texto?}` | anillo rojo punteado que gira, con una palabra en cursiva («por Estocolmo») |
-| `etiqueta` `{x, y, tx, ty, texto, color?}` | punto + línea roja hasta una etiqueta negra (Chernóbil); `"amarilla"` (Kryptos) o `"blanca"` = pegatina a mano |
-| `mide` `{x1, y1, x2, y2, texto?}` | línea roja que mide un objeto («3 metros») |
-| `contorno` `{puntos: [[x, y], …]}` | línea blanca punteada que dibuja el contorno de un edificio en la foto satelital: «aquí» |
-| `hilo` `{desde, hasta}` | hilo rojo con chinchetas entre dos pruebas (tablero de investigación) |
-| `flecha` `{x1, y1, x2, y2}` | flecha roja que se dibuja |
-| `contador` `{x, y, de, a, sufijo?}` | **contador dentro de un objeto** (la pantalla del cajero que cuenta) |
-| `foco` `{x, y, r}` | reflector: todo se oscurece menos un círculo (siluetas bajo un foco) |
-
-### 11.5 Escena 2.5D: lo nuevo de `Escena25D` (además de §10)
-- **Texto 3D dentro de la escena:** una capa `{"texto": "MUSTAFA", "z": 0.8, "tam": 300, "fuente": "impacto"}`.
-  - Con **z menor que la persona** queda **detrás de ella**: el nombre gigante detrás del personaje.
-  - Con **z mayor** queda delante y desenfocado: «tres hombres encapuchados».
-  - Tiene paralaje y rack focus como cualquier capa.
-- **Ícono metido en la escena:** `{"icono": "carpeta", "color": "amarillo", "z": 3}`, por ejemplo la carpeta en las manos del hacker.
-- **Siluetas:** en una capa de persona, `"silueta": "blanca"` (brilla), `"roja"` o `"negra"`. Sirven para **recrear sin caras** dentro de fotos reales (Ricky McCormick) o una silueta bajo un foco (Zodiaco).
-- **`"sinFondo": true`** con `"fondoColor": "#000"`: siluetas o textos sobre negro con estrellas o polvo.
-
-### 11.6 Color y textura del plano (cualquier bloque, en `params`)
-- **`"color"`:**
-  - `"rojo"`: monocromo rojo, el **mundo oscuro** de Silk Road;
-  - `"verde"`: visión nocturna y vigilancia;
-  - `"sepia"`: época;
-  - `"bn"`: archivo;
-  - `"frio"`: verde azulado de hacker;
-  - `"calido"`;
-  - `"vhs"`: líneas, colores corridos y una banda que pasa.
-- **`"colorEn": "palabra"`:** el color entra en esa palabra (antes se ve natural). Por ejemplo, Redoine: «la imagen se tiñe de rojo».
-- **Regla de los dos mundos:** lo normal va a color natural y lo oscuro en `"color": "rojo"`.
-- **`"aberracion": 4`:** colores corridos en los bordes (Habitación 1046).
-- **`"congelar": {"en": "traba", "dura": 4.5, "cada": 6}`:** la imagen se traba (el sistema que se cuelga).
-- **`"parpadeo": {"en": "…", "dura": 2}`:** parpadeo a pantalla completa, nunca más de 3 por segundo.
-- **`"encuadre": "arriba"`** (bloque `Medio`): qué parte de la foto se ve cuando no entra entera. Los retratos en tarjeta 16:9 van con `"arriba"`, para no cortar la cabeza.
-- **Paleta del episodio:** `"paleta": {"tinte": "#1d3a48", "fuerza": 0.2, "vineta": 0.3}` en el storyboard. Es un tinte y una viñeta comunes, para que material de fuentes distintas parezca uno solo.
-
-### 11.7 Bloques nuevos
-- **`Iconos`:** motion graphics 2D de íconos de línea blancos con brillo sobre negro. Los íconos están en `src/comun/Iconos.tsx`: usuario, hacker, monitor, laptop, calavera, candado, globo, sobre, documento, carpeta, teléfono, pistola, dinero, bitcoin, servidor, wifi, bicho, escudo, alerta, reloj, ojo, llave, red, edificio, cárcel y más. Modos:
-  - `diagrama`: nodos y enlaces con flechas;
-  - `transforma`: un sobre que se abre en 9 documentos;
-  - `fila`: uno se pone rojo y lo rodea un círculo a mano;
-  - `multiplica`: uno que se vuelve muchos;
-  - `red`: una silueta con líneas a muchos usuarios y un contador que sube;
-  - `circulos`: íconos dentro de círculos rojos;
-  - `choque`: dos íconos que chocan.
-- **`Comparar`:** «Apariencia» contra «Realidad» lado a lado, con foto y líneas. El lado derecho va en rojo.
-- **`Chat`:** comentarios reales como burbujas que se apilan. `final` los desenfoca bajo una palabra roja («INDIGNACIÓN»).
-- **`Objeto3D`** (objetos planos con efecto 3D; la moneda, la laptop, la maqueta y la bóveda se retiraron porque eran 3D modelado):
-  - `sello`: péndulo con línea punteada;
-  - `muro`: pared de fotos flotando;
-  - `chapa`: chapa perforada con datos en etiquetas amarillas;
-  - `reproductor`: reproductor de líneas con comentarios en código;
-  - `reloj`: digital, «08:00»;
-  - `calendario`: en la pared, con la luz de la persiana. **La fecha va dentro de la escena**, no en una tarjeta sola, como en los videos más nuevos.
-
-### 11.8 Material: películas y series
-Como en la referencia (Zodiaco, Chernóbil), se pueden usar escenas de películas o series para recrear lo que no tiene foto.
-- Van siempre como recurso `"youtube"` con `"usoJusto": true` y `"titulo"` (§9). Se bajan en la nube al renderizar y **nunca se suben al repo** (es público).
-- **Ojo:** traen riesgo de **Content ID**, porque la ganancia del video se le puede ir al dueño. Cuanto más cortas (3-8 s), con la voz encima y comentadas, menos riesgo.
-- La alternativa sin riesgo es la recreación en capas con Flow (§10).
-
-### 11.9 Voz y mezcla (lo medido)
-- **Voz:**
-  - unas 170 palabras por minuto, con frases de 10-16 palabras;
-  - el énfasis lo hace el guion (frase corta + palabra final fuerte), no el volumen;
-  - una **pausa de unos 1,9 s después de «Esta es la historia de…»**: en el storyboard, `"pausa": 1.9` en ese plano.
-- **Mezcla:**
-  - a −16 LUFS, con la voz comprimida y la música unos 15 dB por debajo;
-  - efectos graves y pocos: nada de sonidos de caricatura.
-
-### 11.10 Lo nuevo del re-análisis cuadro a cuadro (10-dic-2026)
-El dueño pidió copiar **todas** las transiciones, efectos y animaciones de los 20 videos. Se volvieron a mirar los ganchos (0-40 s) a 30 cuadros por segundo; las notas están en `analisis_detrasdelenigma/mision20/notas_reanalisis.md`. La prueba con una pieza por plano es `episodios/EP903_reanalisis`.
-
-**Transiciones nuevas o corregidas** (`"transicion"`):
-| Nombre | Cuadros | Cómo se ve (medido) | Dónde |
-|---|---|---|---|
-| `luz` | 14 | **corregida**: quemado de película cálido. Bandas verticales ámbar y crema entran por la izquierda con el canto oscuro de la película, todo queda ámbar 2-3 cuadros y queda un resto de luz en el borde derecho | Kryptos, Jonathan James, Satoshi, Pirate Bay, Marcus (la más usada del canal entre secciones) |
-| `quemado` | 8 | quemado frío: banda crema con bordes rojo y cian sobre negro; la nueva aparece en un óvalo con viñeta | Silk Road (de la fecha a la primera escena) |
-| `gira` | 12 | la nueva llega grande, girada 40° y desenfocada, y frena derecha | Kryptos (después de una `luz`) |
-| `tapa` | 18 | la nueva sube desde abajo con desenfoque vertical; la anterior queda atrás, chica y oscura | Kryptos, Satoshi (Wikipedia → titular) |
-| `persiana` | 18 | la nueva baja como una persiana de garaje, con listones | Kryptos |
-| `lente` | 14 | un círculo chico aparece a un costado, viaja al centro y crece hasta llenar la pantalla (lupa) | Pirate Bay, Marcus, Chernóbil |
-| `pared` | 24 | la cámara pasa por detrás de una pared de piedra en primer plano que cambia la escena | Mustafa |
-| `cruza` | 16 | la cámara atraviesa: la escena vieja crece y se va a la derecha con borde rojo y cian; la nueva aparece oscura por la izquierda | Habitación 1046 |
-
-**Fotos, capturas e íconos que aparecen ENCIMA** (`params.encima`, en cualquier bloque; lo de atrás sigue):
-`[{"img" | "icono", "x", "y", "w", "h", "aparece", "marco", "giro", "pie", "dato", "silueta", "recorre", "desplaza", "atras", "en"}]`
-- `aparece`:
-  - `linea`: **el marco a mano que se abre desde una línea**. Es lo más repetido del canal (Jonathan James 2 veces, Satoshi, Pirate Bay, Pirámides): una línea blanca crece del centro y se abre en alto;
-  - `sube`: el documento que sube y tapa;
-  - `gira`;
-  - `persiana`: la bandera que baja;
-  - `rueda`: la moneda que entra rodando;
-  - `vuela`: las miniaturas en fila;
-  - `cae`: el banco rojo;
-  - `brota`: los árboles del paisaje de siluetas;
-  - `sello`: la mano roja;
-  - `aterriza`: la página de 4chan que cae encima, enorme y transparente, como doble exposición, y se asienta en 8 cuadros (Cicada 3301);
-  - `funde`.
-- `marco`: `mano`, `blanco`, `redondo`, `perfil` (perfil anónimo de 4chan), `vidrio` (baldosa de vidrio de BonziBuddy) o `ninguno`.
-- `pie`: el nombre debajo del retrato («BETTY LOU JENSEN»). `dato`: el texto al costado («16 años»).
-- `silueta`: `"blanca"`, `"roja"` o `"negra"` sobre un recorte. **Las siluetas sí pueden repetirse.**
-- `recorre`: px que se mueve mientras está (el auto que cruza).
-- `desplaza`: px que la captura se desliza hacia arriba adentro del marco (se lee).
-- `atras`: `"desenfoca"` u `"oscurece"`, para que lo que ya estaba se aparte.
-
-**Marcas nuevas** (`params.marcas`):
-- `resalta` `{x, y, w, h, color}`: el resaltador que pasa sobre la frase de la imagen. Rojo en Satoshi (Wikipedia, el titular) y amarillo en las cartas.
-- `cinta` `{texto?, dura?}`: dos cintas de «escena del crimen» cruzadas en primer plano y la escena desenfocada; a los `dura` segundos hacen rack focus y se van (Ricky McCormick).
-- `etiqueta` con `"color": "linea"` y `tx, ty`: línea blanca recta que sale del borde y un número blanco que entra desenfocado, sin caja («64», «128», «256» al lado de los posts de A858).
-- `lapso` `{fechas, texto, y?, x1?, x2?}`: la regla de tiempo de Habitación 1046. Una línea blanca cruza, crece la etiqueta roja («TRES DÍAS DESPUÉS»), salen dos topes y las fechas encima. Va bien antes de `cruza`.
-- `flecha` con `curva` (la flecha roja curva de BonziBuddy).
-- `contorno` con `"cerrado": false, "solido": true`: ruta gruesa que brilla (el río de Chernóbil, la ruta del ejército en Pirámides).
-
-**Textos nuevos** (`"claves"`):
-- `marcador`: líneas con « / ». Las palabras suben con desenfoque. Las líneas sin barra van amarillas con brillo; con `"barras": ["", "azul"]` llevan un resaltador que crece detrás.
-  - `"fuente": "serif"`: la fecha negra sobre la tira amarilla de Marcus.
-  - `"entra": "derecha"`: «Inaugurada en 1990» entra de costado.
-  - Kryptos y Marcus.
-- `caligrafia`: «Es viernes.» en caligrafía enorme. Con `"color": "rojo"` y chica, es el «St. Charles» de Ricky.
-- `rasgado`: tiras de papel rasgado con letra de marcador que se apilan («Pero no hay violencia / No hay resistencia», Mustafa).
-
-**Efectos de plano** (`params`):
-- `"cine": true`: franjas negras de cine sobre material de época (Pirámides).
-- `"ondea": true` (o 0,4): la imagen flamea como una tela (la bandera de Francia, Redoine).
-
-### 11.11 Fondos propios (10-dic-2026)
-El estudio gris con foco al centro es el de la referencia. Para que el canal tenga cara propia hay 7 fondos más de la misma familia (neutros y oscuros, para que el texto blanco y las tarjetas resalten), todos con movimiento lento:
-
-| Fondo | Qué es |
-|---|---|
-| `estudio` | el gris con foco al centro (por defecto) |
-| `grafito` | gris carbón con textura de concreto y una luz que barre de costado |
-| `cuadricula` | piso de cuadrícula en perspectiva (2.5D) que avanza y se pierde en la niebla |
-| `baldosas` | pared de cuadrados de tonos distintos; algunos se encienden y apagan |
-| `puntos` | trama de puntos en dos capas con paralaje (2.5D) |
-| `niebla` | casi negro con bancos de niebla que pasan |
-| `rayas` | rayas diagonales finas que se deslizan |
-| `foco` | negro con un cono de luz desde arriba que se balancea y polvo en el aire |
-
-- Para todo el episodio: `"estudio": "grafito"` en el storyboard.
-- Para un plano: `"estudio": "foco"` en `params`. Solo se ve en los planos con tarjeta.
-- Elige uno por episodio como base y cambia solo en los momentos fuertes (el `foco` para una revelación, la `niebla` para lo que no se sabe).
-
-### 11.12 Animaciones estrenadas en EP004 (Cicada 3301)
-- `Foro`: hilo de un foro anónimo con diseño propio, inclinado en 2.5D. La cámara baja y el mensaje clave (texto blanco sobre negro) se escribe solo. `params.posts`, `params.clave {lineas, firma, en}`.
-- `Estego`: la imagen (o un `mensaje` de texto sobre negro) se parte en una grilla de píxeles que se levantan y se dan vuelta (ceros y unos). En el medio queda el texto escondido, que se descifra.
-- `Globo`: la Tierra como esfera (mapa proyectado, no modelado) que gira hacia cada ciudad cuando la voz la nombra, con pulso rojo, línea entre ciudades y contador (`contador`, `total`).
-- `Runas`: página de un libro en runas que se entinta. Una franja de luz la lee y un grupo de runas se pone rojo con su traducción encima (`texto`).
+Y en `Escena25D`: `"lluvia": {fuerza, angulo, relampagos: [{en}]}` (tres capas de gotas con paralaje y relámpagos) y, en cada capa, `"sale": {"modo": "cae" | "borra", "en"}` (la silueta que se desploma girando o se esfuma parpadeando). Estilo de texto nuevo: `espaciada` (mayúsculas que se separan, con una línea fina debajo; segunda línea después de « / »).
 
 ## 12. Reglas del usuario: nada se repite en un video (9-dic-2026)
 El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja renderizar si no se cumplen.

@@ -1,10 +1,10 @@
 # Motor de Cuarto Oscuro: instrucciones para Claude
 
-- **Los episodios no empiezan con una fecha:** empiezan recreando el momento más fuerte del caso, sin voz, y la voz entra cuando la escena termina (ESTILO.md §0).
+- **El arranque (cambió el 10-dic-2026, análisis 2):** la voz entra en el segundo 0 y casi siempre dice primero el lugar o la fecha, sobre una animación (nunca una tarjeta quieta); después, escena en presente, anticipación y el nombre del caso (ESTILO.md §0). El primer plano sin voz es un error del validador.
 - **Antes de escribir un storyboard o tocar un bloque, lee `ESTILO.md`.** Ahí está qué hacer y qué evitar: transiciones de paneo que no se tocan, mezcla de tarjetas y pantalla completa (tarjeta solo cuando hace falta), todo flotando, texto 2.5D, material real con licencia libre y variedad de 2D y 2.5D (sin 3D modelado).
 - Este repo es **público**:
   - nunca subas claves (GEMINI_API_KEY, ELEVENLABS_API_KEY, RCLONE_CONF y kaggle.json van solo como secretos de GitHub; el hook de pre-commit corre `pipeline/revisar_secretos.py`);
-  - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas y series se pueden usar como en la referencia, pero solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9 y §11.8);
+  - no subas material con derechos de otros (videos, escenas de películas, voces de otros creadores). Las escenas de películas y series se pueden usar como en la referencia, pero solo como recurso `"youtube"` con `"usoJusto": true`, que se baja en la nube al renderizar (ESTILO.md §9);
   - no pongas correos personales.
 - Todo el render corre en GitHub Actions (`.github/workflows/render.yml`). En la PC solo se edita texto, se valida y se revisan tipos.
 - **Los episodios se hacen con la skill `/cuarto-oscuro`**, en 6 pasos: idea → gancho → guion → voz e imágenes → video → publicar.
@@ -29,14 +29,12 @@
   - cada imagen (persona, objeto, fondo, foto o video) se usa una sola vez; las siluetas son la excepción, y `"repetir": "por qué"` en el recurso solo si no hay otra imagen;
   - **solo 2D y 2.5D** (10-dic-2026): sin objetos modelados en 3D (`RETIRADOS` en `pipeline/comun.py`, y la moneda, la laptop, la maqueta y la bóveda de `Objeto3D`). El efecto 3D sobre algo plano sí vale: tarjetas que se inclinan, recortes con paralaje, texto 2.5D;
   - cada episodio estrena sus animaciones 2D y 2.5D (cada bloque, o modo de `Iconos`/`Objeto3D`): las de episodios anteriores no se usan, se crea una nueva en el motor. Dentro del episodio cada una va una vez, salvo `"repetirAnimacion": "por qué"` en el plano, cambiando lo que muestra. Los bloques BASE (`Escena25D`, `Medio`, `Recorte`…) no cuentan.
-- **Catálogo audiovisual completo (9-dic-2026):** todo lo medido en los 20 videos de la referencia está en el motor y explicado en ESTILO.md §11:
-  - 33 transiciones, sin prohibidas (las del re-análisis cuadro a cuadro del 10-dic-2026, como `luz`, `tapa`, `lente`, `pared` y `cruza`, están en ESTILO.md §11.10);
-  - estilos de texto (pila, descifra, teclea, fecha, cita, traduce…);
-  - marcas sobre la imagen;
-  - siluetas y texto 2.5D en Escena25D;
-  - color por plano;
-  - bloques `Iconos`, `Comparar`, `Chat` y `Objeto3D` (objetos planos con efecto 3D);
-  - sonidos de tramo y de revelación;
-  - fondos propios además del estudio gris: `grafito`, `cuadricula`, `baldosas`, `puntos`, `niebla`, `rayas` y `foco` (ESTILO.md §11.11).
+- **Catálogo audiovisual (análisis 2, 10-dic-2026):** ESTILO.md §11 resume lo medido de nuevo en los 20 videos:
+  - calidad 4K;
+  - música sin pulso, ~11,5 dB bajo la voz (`musicaVol` automático), con «Shadowlands 5 - Antechamber» como la más parecida;
+  - whoosh en ~65 % de los cortes;
+  - cámara casi quieta y elementos que entran cada ~1,5 s;
+  - gradación poco saturada (`"grado"`);
+  - los bloques estrenados en EP005 (`PisoFecha`, `NotaDoblada`, `Rescate`, `Desembarco`, `MapaNoroeste`, `Evidencia`, `Colgados`, `Reloj`), lluvia y capas que caen o se borran en `Escena25D`, y el estilo de texto `espaciada`.
 
-  Úsalo para que el video se parezca a la referencia. Las pruebas son `EP902_catalogo` y `EP903_reanalisis`.
+  Las 33 transiciones, los estilos de texto, las marcas y los fondos de antes siguen en el motor (`src/transiciones.tsx`, `src/comun/`).

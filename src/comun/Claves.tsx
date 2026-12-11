@@ -4,6 +4,7 @@ import type {Clave} from '../tipos';
 import {GRIS, TextoEstudio, TituloEstudio} from './Estudio';
 import {ESTILOS_TEXTO} from './Textos';
 import {iv} from './util';
+import {F} from '../marca';
 
 /**
  * Texto en los momentos importantes (no hay subtítulos), como en Detrás del Enigma:
@@ -67,7 +68,7 @@ const Frase: React.FC<{c: Clave}> = ({c}) => {
 					opacity: iv(f, [0, 6], [0, 1]),
 				}}
 			/>
-			<TextoEstudio palabras={palabrasDe(c)} tam={c.tam ?? 58} style={{maxWidth: c.pos === 'derecha' ? 760 : 1500, position: 'relative'}} alinear={c.pos === 'izquierda' ? 'left' : 'center'} />
+			<TextoEstudio palabras={palabrasDe(c)} fuente={F.redonda} tam={c.tam ?? 58} style={{maxWidth: c.pos === 'derecha' ? 760 : 1500, position: 'relative'}} alinear={c.pos === 'izquierda' ? 'left' : 'center'} />
 		</AbsoluteFill>
 	);
 };

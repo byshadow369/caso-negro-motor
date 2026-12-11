@@ -33,18 +33,14 @@ def validar(sb: dict) -> list[str]:
         if any(x in r for x in ("web", "agente", "url", "youtube")) and not r.get("usoJusto"):
             err.append(f"recurso {k}: material con derechos; pon \"usoJusto\": true (solo comentario, corto)")
 
-    # ARRANQUE: no se abre con una fecha; se abre recreando el momento más fuerte del caso (ESTILO.md §0)
+    # ARRANQUE (análisis 2, 10-dic-2026): en 7 de 9 ganchos de la referencia la voz arranca en el segundo 0
+    # con lugar y fecha («Londres, 4 de julio de 2011.») DICHOS SOBRE UNA ANIMACIÓN. La regla vieja de
+    # «nunca una fecha» y «abrir sin voz» era errada.
     if not sb.get("legado"):
         p0 = planos[0]
-        primeras = " ".join([p0.get("texto", "")] + [c.get("texto", "") for c in p0.get("claves", [])])[:60].lower()
-        if p0.get("bloque") in ("FechaGrande", "Anios", "LineaTiempo"):
-            err.append(f"{p0.get('id')}: el arranque no es una fecha. Abre recreando el momento más fuerte del caso"
-                       " (ver ESTILO.md §0)")
-        elif re.match(r"\s*(en |el |es )?(\d|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|veinte|treinta)"
-                      r"\w* de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)"
-                      r"|\s*(en )?(el año )?(mil|dos mil)\b", primeras):
-            err.append(f"{p0.get('id')}: el arranque empieza con una fecha. La fecha va después, cuando empieza la"
-                       " historia; primero la recreación (ESTILO.md §0)")
+        if not p0.get("texto"):
+            err.append(f"{p0.get('id')}: el primer plano no tiene voz. En la referencia el narrador habla desde el"
+                       " segundo 0 (lugar y fecha, o una frase que engancha) sobre una animación (ESTILO.md §0)")
 
     t = 0.0
     ultimo_3d = 0.0
@@ -70,6 +66,9 @@ def validar(sb: dict) -> list[str]:
         for c in p.get("claves", []):
             if buscar_ancla(texto, c.get("en", "")) < 0:
                 err.append(f"{pid}: la clave '{c.get('texto')}' usa en='{c.get('en')}', que no está en el texto")
+            if c.get("estilo") in ("rojo", "glitch") and len(str(c.get("texto", "")).split()) > 3:
+                err.append(f"{pid}: la clave roja '{c.get('texto')}' es muy larga. En la referencia el rojo es una palabra"
+                           " o tres como mucho; para una frase usa el estilo frase con la palabra clave en rojo")
         prm = p.get("params", {})
         refs = ([prm.get("img"), prm.get("video"), (prm["fondo"].get("img") if isinstance(prm.get("fondo"), dict) else None)] + list(prm.get("imgs", []))
                 + [f.get("img") for f in prm.get("fotos", [])] + [g.get("img") for g in prm.get("personas", [])]
@@ -136,8 +135,9 @@ def validar(sb: dict) -> list[str]:
             if r and r not in recursos:
                 err.append(f"{pid}: usa el recurso '{r}', que no está en 'recursos'")
         for lista in ("fotos", "personas", "hitos", "etiquetas", "items", "notas", "acciones", "anios", "capas"):
-            for f in prm.get(lista, []):
-                if f.get("en") and buscar_ancla(texto, f["en"]) < 0:
+            val = prm.get(lista, [])
+            for f in (val if isinstance(val, list) else [val]):
+                if isinstance(f, dict) and f.get("en") and buscar_ancla(texto, f["en"]) < 0:
                     err.append(f"{pid}: {lista} con en='{f['en']}', que no está en el texto")
         for e in p.get("sfx", []):
             if e.get("en") and buscar_ancla(texto, e["en"]) < 0:
@@ -151,6 +151,16 @@ def validar(sb: dict) -> list[str]:
                   palabras(texto) / PALABRAS_POR_SEG + p.get("pausa", 0.2)) + p.get("extra", 0)
         if dur > 9 and b not in BLOQUES_LARGOS:
             err.append(f"{pid}: dura ~{dur:.0f} s; divídelo (máx. 9 s salvo {', '.join(sorted(BLOQUES_LARGOS))})")
+        # Ritmo (análisis 2): en la referencia la imagen cambia cada ~2 s y entra algo nuevo cada 0,5-1 s
+        # (mediana de 14 cuadros por animación). Un plano de más de 4 s necesita cosas que entren:
+        # textos, marcas, fotos encima o capas con "en". Si no, se ve quieto (el encapuchado de 10 s del EP004).
+        if dur > 4 and b not in BLOQUES_LARGOS:
+            cosas = (len(p.get("claves", [])) + len(prm.get("encima", [])) + len(prm.get("marcas", []))
+                     + sum(1 for lista in ("capas", "fotos", "personas", "hitos", "etiquetas", "items", "notas", "acciones", "anios")
+                           for x in prm.get(lista, []) if isinstance(x, dict) and x.get("en")))
+            if cosas < int(dur / 2.5):
+                err.append(f"{pid}: {dur:.0f} s con solo {cosas} cosas que entran; la referencia mete algo nuevo cada ~2 s "
+                           f"(pon {int(dur / 2.5)} o más: claves, encima, marcas o capas con 'en'), o divídelo")
         t += dur
         if b in BLOQUES_3D:
             ultimo_3d = t
@@ -275,7 +285,7 @@ def _nuevas_por_episodio(sb: dict, planos: list) -> list:
 # ---------------------------------------------------------------------------------------------------
 # Catálogo de la misión 20 (ESTILO.md §11): estilos de texto, marcas, efectos de plano e íconos
 ESTILOS_TEXTO = {"frase", "titulo", "rojo", "glitch", "caja", "descifra", "teclea", "fecha", "pila", "pegatina",
-                 "resaltador", "lugar", "cita", "traduce", "marcador", "caligrafia", "rasgado"}
+                 "resaltador", "lugar", "cita", "traduce", "marcador", "caligrafia", "rasgado", "espaciada"}
 TIPOS_MARCA = {"recuadro", "circulo", "anillo", "etiqueta", "mide", "contorno", "hilo", "flecha", "contador", "foco", "resalta", "cinta", "lapso"}
 APARECE_ENCIMA = {"linea", "sube", "gira", "persiana", "rueda", "vuela", "cae", "funde", "brota", "sello", "aterriza"}
 MARCOS_ENCIMA = {"mano", "blanco", "redondo", "perfil", "vidrio", "ninguno"}
