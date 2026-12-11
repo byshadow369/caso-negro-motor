@@ -17,7 +17,8 @@ from validar import PALABRAS_POR_SEG
 # Música de la referencia (análisis 2, 10-dic-2026): suena ~11,5 dB bajo la voz en las pausas y casi no se
 # esconde cuando hablan (−2,5 dB). La pista llega normalizada a −20 LUFS (sonido.musica_pista).
 # bloques estrenados en EP005 (D. B. Cooper): sus params se anclan enteros ("en" / "t" a cualquier profundidad)
-NUEVOS_EP005 = {"PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj"}
+NUEVOS_EP005 = {"PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj",
+                "Grabacion"}  # Grabacion: pedido del 10-dic-2026
 MUSICA_BAJO_VOZ_DB = 11.5
 MUSICA_LUFS = -20.0
 
@@ -293,7 +294,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             return x
 
         # efectos de plano y marcas (cualquier bloque): ESTILO.md §11
-        for clave_ in ("marcas", "congelar", "parpadeo", "encima"):
+        for clave_ in ("marcas", "congelar", "parpadeo", "encima", "reflejo"):
             if clave_ in prm:
                 prm[clave_] = anclar(prm[clave_])
         if prm.get("colorEn"):
@@ -302,7 +303,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             fm = inicio + m_.get("enFrame", 0)
             son = {"recuadro": ("tic", 0.28), "circulo": ("rotulador", 0.22), "etiqueta": ("tic", 0.25), "flecha": ("aire", 0.18),
                    "mide": ("tic", 0.22), "hilo": ("chincheta", 0.3), "contador": ("datos", 0.15), "contorno": ("aire", 0.14),
-                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16), "resalta": ("rotulador", 0.2), "cinta": ("aire", 0.2), "lapso": ("whoosh", 0.18)}.get(m_.get("tipo"))
+                   "foco": ("golpe_suave", 0.25), "anillo": ("aire", 0.16), "resalta": ("rotulador", 0.2), "cinta": ("aire", 0.2), "lapso": ("whoosh", 0.18),
+                   "censura": ("rotulador", 0.3), "subraya": ("rotulador", 0.22)}.get(m_.get("tipo"))
             if son:
                 S(son[0], fm, son[1])
         for e_ in prm.get("encima", []):
@@ -343,6 +345,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                     S("golpe_suave", inicio + r_.get("enFrame", 0) + 3, 0.3)
             if b == "Rescate":
                 S("tecla", inicio + s2f(0.2), 0.10, hasta=inicio + prm.get("enFrame", s2f(1.4)))
+            if b == "Grabacion":
+                S("clic", inicio + prm.get("enFrame", 6), 0.35)
         if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
             prm = anclar(prm)
             fr = lambda x, d=0: inicio + (x.get("enFrame", d) if isinstance(x, dict) else d)  # noqa: E731
@@ -635,6 +639,11 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                          "humo": [("humo", 0.35, 8)], "tinta": [("tinta", 0.4, 4)], "tunel": [("tunel", 0.38, 10)],
                          "destello": [(W, 0.26, 6), (G, 0.4, -m)], "iris": [(A, 0.25, 2)], "cubo": [("whoosh2", 0.32, 0)],
                          "glitch": [("glitch", 0.35, 1)],
+                         # pedido del 10-dic-2026
+                         "pagina": [("papel", 0.42, 6), (A, 0.18, 8)], "proyector": [("clic", 0.4, -int(tr * 0.5)), ("clic", 0.3, 4)],
+                         "crt": [("apagado", 0.4, m)], "flash": [("obturador", 0.4, 1), ("flash", 0.25, -1)],
+                         "linterna": [("flash", 0.2, m), (A, 0.2, m)], "listones": [("ventana", 0.25, 4), (A, 0.18, 6)],
+                         "pupila": [(W, 0.3, m), (G, 0.3, -m)], "cortina": [(W, 0.34, m)],
                          "corte": [(G, 0.3, 0)] if p.get("golpeCorte") else [(A, 0.2, 5)] if i % 3 != 2 else []}.get(tr_nombre, [(W, 0.26, 6)])
             for nombre, vol, antes in sonido_tr:
                 S(nombre, corte - antes, vol)
@@ -667,6 +676,7 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         **({"paleta": sb["paleta"]} if sb.get("paleta") else {}),
         **({"estudio": sb["estudio"]} if sb.get("estudio") else {}),
         **({"grado": sb["grado"]} if sb.get("grado") else {}),
+        **({"atmosfera": sb["atmosfera"]} if "atmosfera" in sb else {}),
         "subs": subs,
         "audio": {
             "voces": voces if not estimar else [],

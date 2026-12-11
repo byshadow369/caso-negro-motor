@@ -1,5 +1,5 @@
 import React, {useId} from 'react';
-import {AbsoluteFill, Easing, interpolate, random} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, random} from 'remotion';
 import type {TransitionPresentation, TransitionPresentationComponentProps} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {CL} from './comun/util';
@@ -712,6 +712,240 @@ const AtraviesaTexto: React.FC<Props> = ({children, presentationDirection, prese
 	);
 };
 
+// ---------- Pedido del 10-dic-2026 (lista «Implementa esto al cerebro/motor») ----------
+
+/** Extras que algunas transiciones reciben del plano (params): texto gigante, punto del match cut,
+ *  forma del agujero e imagen del objeto que cruza en primer plano. */
+type Extra = {texto?: string; punto?: number[]; punto2?: number[]; forma?: string; img?: string};
+type PropsX = TransitionPresentationComponentProps<Extra>;
+
+/** PÁGINA (18 cuadros; page turn): la imagen vieja es una hoja que gira sobre su borde izquierdo y se
+ *  aleja; se oscurece al doblarse y proyecta una sombra sobre la nueva, que queda debajo. */
+const Pagina: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const th = interpolate(p, [0, 1], [0, Math.PI / 2], {...CL, easing: Easing.bezier(0.55, 0, 0.35, 1)});
+	const P = 2600;
+	const borde = (1920 * Math.cos(th) * P) / (P + 1920 * Math.sin(th));
+	if (presentationDirection === 'exiting') {
+		return (
+			<AbsoluteFill style={{perspective: P, perspectiveOrigin: '0% 50%'}}>
+				<AbsoluteFill style={{transformOrigin: '0% 50%', transform: `rotateY(${(-th * 180) / Math.PI}deg)`, opacity: p < 0.98 ? 1 : 0}}>
+					{children}
+					{/* la hoja se oscurece al doblarse y le pega un brillo en el lomo */}
+					<AbsoluteFill style={{background: `linear-gradient(90deg, rgba(255,255,255,${0.12 * Math.sin(th * 2)}) 0%, rgba(0,0,0,${0.15 + 0.55 * (th / (Math.PI / 2))}) 100%)`}} />
+				</AbsoluteFill>
+			</AbsoluteFill>
+		);
+	}
+	const sombra = Math.sin(th) * (1 - p * 0.6);
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `inset(0 0 0 ${Math.max(0, borde)}px)`}}>
+				<AbsoluteFill style={{transform: `scale(${1.03 - 0.03 * p})`, filter: `brightness(${0.75 + 0.25 * p})`}}>{children}</AbsoluteFill>
+				<div style={{position: 'absolute', top: 0, bottom: 0, left: borde, width: 260, background: `linear-gradient(90deg, rgba(0,0,0,${0.7 * sombra}), rgba(0,0,0,0))`}} />
+			</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** PROYECTOR (12 cuadros; slide projector): la diapositiva vieja salta de lado con desenfoque, la
+ *  lámpara queda sola un instante (luz cálida con polvo y el círculo caliente del centro) y la nueva
+ *  entra de golpe por el otro lado, tiembla y se enfoca. */
+const Proyector: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const id = useIdLimpio();
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.38], [0, 1], {...CL, easing: acelera});
+		return (
+			<AbsoluteFill style={{background: '#000'}}>
+				<AbsoluteFill style={{transform: `translateX(${-k * 2100}px)`, filter: k > 0.02 ? `url(#${id})` : undefined, opacity: p < 0.4 ? 1 : 0}}>
+					<Desenfoque id={id} x={k * 70} y={0} />
+					{children}
+				</AbsoluteFill>
+			</AbsoluteFill>
+		);
+	}
+	const k = interpolate(p, [0.55, 0.78], [0, 1], {...CL, easing: frena});
+	const lampara = interpolate(p, [0.3, 0.42, 0.6, 0.8], [0, 1, 1, 0], CL);
+	const tiembla = p > 0.75 ? Math.sin(p * 120) * interpolate(p, [0.75, 1], [7, 0], CL) : 0;
+	const foco = interpolate(p, [0.72, 1], [7, 0], CL);
+	return (
+		<AbsoluteFill>
+			{lampara > 0 && (
+				<AbsoluteFill style={{opacity: lampara, background: 'radial-gradient(ellipse 60% 70% at 50% 50%, #fff6df 0%, #f2d9a6 35%, #b98a4e 70%, #3a2812 100%)'}}>
+					<AbsoluteFill style={{backgroundImage: 'radial-gradient(circle, rgba(60,40,20,0.35) 1px, rgba(0,0,0,0) 2px)', backgroundSize: '37px 41px', opacity: 0.5}} />
+				</AbsoluteFill>
+			)}
+			<AbsoluteFill style={{opacity: p >= 0.55 ? 1 : 0, transform: `translate(${(1 - k) * 2100}px, ${tiembla}px)`, filter: `blur(${foco + (1 - k) * 10}px) brightness(${1 + lampara * 0.5})`}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** CRT (16 cuadros; CRT turn off): el televisor viejo se apaga: la imagen se aplasta en una línea
+ *  blanca, la línea se encoge a un punto y se apaga; después la nueva se enciende al revés. */
+const Crt: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') {
+		const sy = interpolate(p, [0, 0.28], [1, 0.004], {...CL, easing: Easing.in(Easing.cubic)});
+		const sx = interpolate(p, [0.28, 0.5], [1, 0.004], {...CL, easing: Easing.in(Easing.cubic)});
+		const luz = interpolate(p, [0, 0.28], [1, 6], CL);
+		const op = interpolate(p, [0.48, 0.58], [1, 0], CL);
+		return (
+			<AbsoluteFill style={{background: '#000'}}>
+				<AbsoluteFill style={{transform: `scale(${sx}, ${sy})`, filter: `brightness(${luz})`, opacity: op}}>{children}</AbsoluteFill>
+				{p > 0.26 && p < 0.6 && <div style={{position: 'absolute', left: 960 - 960 * sx, top: 538, width: 1920 * sx, height: 4, background: '#fff', boxShadow: '0 0 30px 8px rgba(200,230,255,0.8)', opacity: op}} />}
+			</AbsoluteFill>
+		);
+	}
+	const sy = interpolate(p, [0.66, 0.9], [0.004, 1], {...CL, easing: frena});
+	const luz = interpolate(p, [0.66, 1], [4, 1], CL);
+	return (
+		<AbsoluteFill style={{opacity: p >= 0.66 ? 1 : 0}}>
+			<AbsoluteFill style={{transform: `scaleY(${sy})`, filter: `brightness(${luz})`}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.3) 0px, rgba(0,0,0,0.3) 2px, rgba(0,0,0,0) 4px)', opacity: interpolate(p, [0.66, 1], [0.8, 0], CL)}} />
+		</AbsoluteFill>
+	);
+};
+
+/** FLASH DE CÁMARA ANTIGUA (8 cuadros): un fogonazo blanco frío de golpe (sin rampa, distinto del
+ *  destello), la imagen nueva sale sobreexpuesta y queda la mancha de luz del flash en el ojo. */
+const Flash: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{opacity: p < 0.15 ? 1 : 0}}>{children}</AbsoluteFill>;
+	const k = interpolate(p, [0.15, 1], [1, 0], {...CL, easing: Easing.out(Easing.cubic)});
+	const blanco = p < 0.15 ? 0 : p < 0.35 ? 1 : interpolate(p, [0.35, 0.7], [1, 0], CL);
+	return (
+		<AbsoluteFill style={{opacity: p >= 0.15 ? 1 : 0}}>
+			<AbsoluteFill style={{filter: `brightness(${1 + k * 3}) contrast(${1 - k * 0.35}) saturate(${1 - k * 0.6})`}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{background: '#eef4ff', opacity: blanco}} />
+			<AbsoluteFill style={{background: 'radial-gradient(circle at 54% 44%, rgba(255,120,220,0.5) 0%, rgba(120,255,200,0.25) 7%, rgba(0,0,0,0) 16%)', mixBlendMode: 'screen', opacity: k}} />
+		</AbsoluteFill>
+	);
+};
+
+/** LINTERNA (16 cuadros; barrido de luz / bengala): una franja de luz cálida y quemada cruza la
+ *  pantalla inclinada, con un destello horizontal; detrás de la luz ya está la escena nueva. */
+const LinternaT: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{filter: `brightness(${1 + p * 0.4})`}}>{children}</AbsoluteFill>;
+	const b = interpolate(p, [0, 1], [-420, 2340], {...CL, easing: Easing.bezier(0.45, 0, 0.55, 1)});
+	const t = 180; // inclinación (px de diferencia entre arriba y abajo)
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `polygon(0 0, ${b + t}px 0, ${b - t}px 100%, 0 100%)`}}>
+				<AbsoluteFill style={{transform: `scale(${1.04 - 0.04 * p})`}}>{children}</AbsoluteFill>
+			</AbsoluteFill>
+			<div
+				style={{
+					position: 'absolute',
+					top: -200,
+					height: 1480,
+					left: b - 330,
+					width: 660,
+					transform: `skewX(${(-Math.atan2(2 * t, 1080) * 180) / Math.PI}deg)`,
+					background: 'linear-gradient(90deg, rgba(255,170,80,0) 0%, rgba(255,190,110,0.55) 30%, rgba(255,248,225,0.95) 50%, rgba(255,190,110,0.55) 70%, rgba(255,170,80,0) 100%)',
+					mixBlendMode: 'screen',
+					filter: 'blur(18px)',
+				}}
+			/>
+			<div style={{position: 'absolute', left: b - 900, width: 1800, top: 520, height: 40, background: 'radial-gradient(ellipse at 50% 50%, rgba(255,240,210,0.9), rgba(255,200,140,0) 70%)', mixBlendMode: 'screen', filter: 'blur(6px)'}} />
+		</AbsoluteFill>
+	);
+};
+
+/** LISTONES (18 cuadros; venetian blinds): la nueva aparece por 12 listones horizontales que giran
+ *  y se abren desde su centro, de arriba hacia abajo; cada listón brilla en el borde al girar. */
+const Listones: React.FC<Props> = ({children, presentationDirection, presentationProgress: p}) => {
+	const n = 12;
+	const alto = 1080 / n;
+	const abre = (i: number) => interpolate(p, [i * 0.035, i * 0.035 + 0.55], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+	if (presentationDirection === 'exiting') {
+		return (
+			<AbsoluteFill>
+				{children}
+				{Array.from({length: n}, (_, i) => {
+					const k = abre(i);
+					return <div key={i} style={{position: 'absolute', left: 0, right: 0, top: i * alto, height: alto, background: `linear-gradient(180deg, rgba(0,0,0,${0.55 * Math.sin(k * Math.PI)}), rgba(255,255,255,${0.12 * Math.sin(k * Math.PI)}) 50%, rgba(0,0,0,${0.55 * Math.sin(k * Math.PI)}))`}} />;
+				})}
+			</AbsoluteFill>
+		);
+	}
+	// un solo clip-path con todos los listones (sin copiar la escena: los lienzos 3D no se duplican)
+	const pts: string[] = [];
+	for (let i = 0; i < n; i++) {
+		const h = (abre(i) * alto) / 2;
+		const c = i * alto + alto / 2;
+		pts.push(`0 ${c - h}px`, `1920px ${c - h}px`, `1920px ${c + h}px`, `0 ${c + h}px`);
+	}
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `polygon(${pts.join(', ')})`}}>{children}</AbsoluteFill>
+			{Array.from({length: n}, (_, i) => {
+				const k = abre(i);
+				if (k <= 0 || k >= 1) return null;
+				const c = i * alto + alto / 2;
+				const h = (k * alto) / 2;
+				return (
+					<React.Fragment key={i}>
+						<div style={{position: 'absolute', left: 0, right: 0, top: c - h - 1, height: 2, background: 'rgba(255,255,255,0.55)', boxShadow: '0 0 8px rgba(255,255,255,0.6)'}} />
+						<div style={{position: 'absolute', left: 0, right: 0, top: c + h - 1, height: 2, background: 'rgba(0,0,0,0.6)'}} />
+					</React.Fragment>
+				);
+			})}
+		</AbsoluteFill>
+	);
+};
+
+/** Contorno de una cerradura centrada en (cx, cy) de tamaño s (para clip-path: path()). */
+const cerradura = (cx: number, cy: number, s: number) => {
+	const r = s;
+	const y0 = cy - s * 0.45;
+	return `M ${cx - r} ${y0} A ${r} ${r} 0 1 1 ${cx + r} ${y0} A ${r} ${r} 0 1 1 ${cx - r} ${y0} Z M ${cx - s * 0.42} ${cy} L ${cx - s * 0.78} ${cy + s * 1.7} L ${cx + s * 0.78} ${cy + s * 1.7} L ${cx + s * 0.42} ${cy} Z`;
+};
+
+/** PUPILA / MATCH CUT (16 cuadros): la cámara se mete en un punto de la imagen (la pupila, la lente,
+ *  el ojo de la cerradura: params.punto = [x, y] de 0 a 1), todo se vuelve negro y la escena nueva
+ *  sale de ese mismo agujero (redondo o "forma": "cerradura") desde params.punto2 (o el centro). */
+const Pupila: React.FC<PropsX> = ({children, presentationDirection, presentationProgress: p, passedProps}) => {
+	const {punto, punto2, forma} = (passedProps ?? {}) as Extra;
+	const [px, py] = punto ?? [0.5, 0.5];
+	if (presentationDirection === 'exiting') {
+		const k = interpolate(p, [0, 0.5], [0, 1], {...CL, easing: Easing.in(Easing.cubic)});
+		return (
+			<AbsoluteFill style={{background: '#000'}}>
+				<AbsoluteFill style={{transformOrigin: `${px * 100}% ${py * 100}%`, transform: `scale(${1 + k * 16})`, filter: `blur(${k * 6}px) brightness(${1 - k * 0.85})`, opacity: p < 0.5 ? 1 : 0}}>{children}</AbsoluteFill>
+			</AbsoluteFill>
+		);
+	}
+	const [qx, qy] = punto2 ?? [0.5, 0.5];
+	const k = interpolate(p, [0.5, 1], [0, 1], {...CL, easing: frena});
+	const cx = qx * 1920;
+	const cy = qy * 1080;
+	const radio = 8 + k * 2300;
+	const clip = forma === 'cerradura' ? `path('${cerradura(cx, cy, radio * 0.55)}')` : `circle(${radio}px at ${cx}px ${cy}px)`;
+	return (
+		<AbsoluteFill style={{opacity: p >= 0.5 ? 1 : 0, clipPath: clip}}>
+			<AbsoluteFill style={{transformOrigin: `${qx * 100}% ${qy * 100}%`, transform: `scale(${1 + (1 - k) * 2.5})`, filter: `blur(${(1 - k) * 5}px)`}}>{children}</AbsoluteFill>
+		</AbsoluteFill>
+	);
+};
+
+/** CORTINA (16 cuadros; parallax wipe): un objeto oscuro y desenfocado en PRIMER PLANO (una columna,
+ *  un marco de puerta o params.cortina = un recorte del episodio) cruza rápido de derecha a izquierda;
+ *  a su izquierda sigue la vieja y a su derecha ya está la nueva, cada una con su paralaje. */
+const Cortina: React.FC<PropsX> = ({children, presentationDirection, presentationProgress: p, passedProps}) => {
+	const {img} = (passedProps ?? {}) as Extra;
+	const c = interpolate(p, [0, 1], [2500, -600], {...CL, easing: Easing.bezier(0.5, 0, 0.5, 1)});
+	if (presentationDirection === 'exiting') return <AbsoluteFill style={{transform: `translateX(${-p * 140}px)`}}>{children}</AbsoluteFill>;
+	return (
+		<AbsoluteFill>
+			<AbsoluteFill style={{clipPath: `inset(0 0 0 ${Math.max(0, c)}px)`}}>
+				<AbsoluteFill style={{transform: `translateX(${(1 - p) * 220}px) scale(1.04)`}}>{children}</AbsoluteFill>
+			</AbsoluteFill>
+			{img ? (
+				<Img src={img} style={{position: 'absolute', height: 1500, top: -210, left: c - 450, filter: 'brightness(0.08) blur(14px)'}} />
+			) : (
+				<div style={{position: 'absolute', top: -60, bottom: -60, left: c - 380, width: 760, background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, #050505 22%, #121212 48%, #050505 78%, rgba(0,0,0,0) 100%)', filter: 'blur(10px)'}} />
+			)}
+		</AbsoluteFill>
+	);
+};
+
 // Componentes estables (definidos una vez): si se crearan en cada cuadro, React volvería a montar
 // la escena entera en cada cuadro (y los lienzos 3D se reiniciarían).
 const EmpujeArriba: React.FC<Props> = (props) => <Empuje {...props} dir="arriba" />;
@@ -754,6 +988,12 @@ const TABLA: Record<string, React.FC<Props>> = {
 	glitch: Glitch,
 	zoom: Zoom,
 	cae: Cae,
+	pagina: Pagina,
+	proyector: Proyector,
+	crt: Crt,
+	flash: Flash,
+	linterna: LinternaT,
+	listones: Listones,
 };
 const PRESENTACIONES: Record<string, TransitionPresentation<Sin>> = Object.fromEntries(
 	Object.entries(TABLA).map(([k, component]) => [k, {component, props: {}}]),
@@ -761,6 +1001,9 @@ const PRESENTACIONES: Record<string, TransitionPresentation<Sin>> = Object.fromE
 const FUNDIDO = fade();
 const ATRAVIESA = AtraviesaTexto as unknown as React.FC<TransitionPresentationComponentProps<{texto: string}>>;
 
+/** Transiciones que necesitan datos del plano (texto, punto, imagen). */
+const CON_EXTRA: Record<string, React.FC<PropsX>> = {atraviesa: ATRAVIESA as unknown as React.FC<PropsX>, pupila: Pupila, cortina: Cortina};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const presentacion = (nombre: string, _ancho: number, _alto: number, texto?: string): TransitionPresentation<any> =>
-	nombre === 'atraviesa' ? {component: ATRAVIESA, props: {texto: texto ?? ''}} : PRESENTACIONES[nombre] ?? FUNDIDO;
+export const presentacion = (nombre: string, _ancho: number, _alto: number, extra: Extra = {}): TransitionPresentation<any> =>
+	CON_EXTRA[nombre] ? {component: CON_EXTRA[nombre], props: extra} : PRESENTACIONES[nombre] ?? FUNDIDO;

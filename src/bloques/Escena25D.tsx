@@ -51,6 +51,17 @@ import type {BloqueProps, PlanoData, Recurso} from '../tipos';
  * Siluetas: capa.silueta = "blanca" | "roja" | "negra" convierte a la persona en una silueta (la blanca
  *   y la roja brillan), para recrear sin caras dentro de fotos reales (Ricky McCormick, Zodiaco).
  * Marcas: params.marcas (ver src/comun/Marcas.tsx) con "z" = la capa sobre la que van; siguen a la cámara.
+ *
+ * Pedido del 10-dic-2026:
+ *   capa.pixelar: true (las caras marcadas del recurso) o [[x, y, w, h], …] (0-1 sobre la foto): mosaico
+ *     de píxeles grandes en la cara; va pegado a la textura, así que sigue a la cara con el puppet pin y
+ *     la cámara.
+ *   capa.sombra: "proyectada" = sombra proyectada sobre la pared del fondo: está a otra distancia, así
+ *     que cambia de lugar con el movimiento de la cámara (paralaje de verdad). params.luzSombra =
+ *     {x?: 0.16, y?: -0.1, mueve?: false}: hacia dónde cae (por unidad de distancia); "mueve" hace que
+ *     la luz se balancee (lámpara colgada) y las sombras se muevan solas.
+ *   capa.reflejo: true | {en, cada?: 4}: un brillo de luz cruza en diagonal SOLO esa capa (el vidrio del
+ *     cuadro, la foto, la lupa, el metal), respetando su silueta.
  */
 
 const FOV = 38;
@@ -90,7 +101,7 @@ type Capa = {
 	espejo?: boolean;
 	papel?: boolean;
 	giro?: number;
-	sombra?: boolean;
+	sombra?: boolean | 'proyectada';
 	brillo?: number;
 	foco?: boolean;
 	texto?: string;
@@ -102,6 +113,8 @@ type Capa = {
 	/** EP005: la capa se va en la palabra dicha. "cae" = se desploma girando hacia abajo y se apaga
 	 *  (la silueta que salta del avión); "borra" = parpadea, se desenfoca y desaparece (el que se esfuma). */
 	sale?: {modo?: 'cae' | 'borra'; enFrame?: number};
+	pixelar?: boolean | number[][];
+	reflejo?: boolean | {enFrame?: number; cada?: number};
 };
 type Camara = {
 	mov?: string;
@@ -142,13 +155,16 @@ void main() {
 }`;
 const FRAG = /* glsl */ `
 uniform sampler2D uMapa;
-uniform float uBias, uBrillo, uOpac, uSilK;
+uniform float uBias, uBrillo, uOpac, uSilK, uRefl, uReflK;
 uniform vec3 uTinte, uSil;
 varying vec2 vUv;
 void main() {
 	vec4 c = texture2D(uMapa, vUv, uBias);
 	if (c.a * uOpac < 0.004) discard;
 	vec3 rgb = mix(c.rgb * uBrillo, uSil, uSilK);
+	// reflejo: banda de luz diagonal que cruza solo esta capa
+	float b = vUv.x * 0.8 - vUv.y * 0.6;
+	rgb += vec3(1.0, 0.97, 0.9) * uReflK * (smoothstep(0.11, 0.0, abs(b - uRefl)) * 0.55 + smoothstep(0.025, 0.0, abs(b - uRefl - 0.06)) * 0.35);
 	gl_FragColor = vec4(rgb * uTinte, c.a * uOpac);
 }`;
 
@@ -169,6 +185,8 @@ const material = (mapa: THREE.Texture, prof: THREE.Texture | null, w: number, h:
 			uTinte: {value: new THREE.Color(1, 1, 1)},
 			uSil: {value: new THREE.Color(1, 1, 1)},
 			uSilK: {value: 0},
+			uRefl: {value: -1},
+			uReflK: {value: 0},
 			uT: {value: 0},
 			uResp: {value: 0},
 			uBal: {value: 0},
@@ -179,7 +197,7 @@ const material = (mapa: THREE.Texture, prof: THREE.Texture | null, w: number, h:
 	});
 
 /** Prepara la imagen de una capa: tapa caras marcadas y, si es papel, le pone borde rasgado. */
-const lienzoCapa = (img: HTMLImageElement, r: Recurso, papel: boolean, semilla: string) => {
+const lienzoCapa = (img: HTMLImageElement, r: Recurso, papel: boolean, semilla: string, pixelar?: boolean | number[][]) => {
 	const lado = Math.max(img.width, img.height);
 	const esc = Math.min(1, 2048 / lado);
 	const iw = Math.round(img.width * esc);
@@ -227,10 +245,28 @@ const lienzoCapa = (img: HTMLImageElement, r: Recurso, papel: boolean, semilla: 
 	} else {
 		g.drawImage(img, 0, 0, iw, ih);
 	}
-	// personas reales: franja negra sobre los ojos (caras marcadas por recursos.py)
+	// mosaico de píxeles (pedido del 10-dic-2026): la zona se achica y se vuelve a agrandar sin suavizado
+	const zonas = pixelar === true ? r.caras ?? [] : Array.isArray(pixelar) ? pixelar : [];
+	for (const k of zonas) {
+		const rx = Math.round(m + k[0] * iw);
+		const ry = Math.round(m + k[1] * ih);
+		const rw = Math.max(1, Math.round(k[2] * iw));
+		const rh = Math.max(1, Math.round(k[3] * ih));
+		const bloque = Math.max(8, rw / 9);
+		const tmp = document.createElement('canvas');
+		tmp.width = Math.max(1, Math.round(rw / bloque));
+		tmp.height = Math.max(1, Math.round(rh / bloque));
+		tmp.getContext('2d')!.drawImage(c, rx, ry, rw, rh, 0, 0, tmp.width, tmp.height);
+		g.imageSmoothingEnabled = false;
+		g.drawImage(tmp, 0, 0, tmp.width, tmp.height, rx, ry, rw, rh);
+		g.imageSmoothingEnabled = true;
+	}
+	// personas reales: franja negra sobre los ojos (caras marcadas por recursos.py), salvo que se pixelen
 	g.fillStyle = '#000';
-	for (const k of r.caras ?? []) {
-		g.fillRect(m + k[0] * iw, m + (k[1] + k[3] * 0.28) * ih, k[2] * iw, k[3] * 0.3 * ih);
+	if (pixelar !== true) {
+		for (const k of r.caras ?? []) {
+			g.fillRect(m + k[0] * iw, m + (k[1] + k[3] * 0.28) * ih, k[2] * iw, k[3] * 0.3 * ih);
+		}
 	}
 	const t = new THREE.CanvasTexture(c);
 	t.colorSpace = THREE.NoColorSpace;
@@ -240,7 +276,7 @@ const lienzoCapa = (img: HTMLImageElement, r: Recurso, papel: boolean, semilla: 
 	return {t, w: c.width, h: c.height, hFoto: ih};
 };
 
-type Estado = {f: number; fps: number; inicio: V3; zFoco: number; apertura: number; brillo: number};
+type Estado = {f: number; fps: number; inicio: V3; zFoco: number; apertura: number; brillo: number; luzS: [number, number]};
 
 const desenfoque = (z: number, e: Estado) => Math.min(4.5, Math.abs(z - e.zFoco) * 0.85 * e.apertura);
 
@@ -401,8 +437,15 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 		haloMat.uniforms.uBias.value = 3.5;
 		haloMat.uniforms.uOpac.value = entra * 0.28 * (0.9 + 0.1 * Math.sin(e.f * 0.11 + k));
 	}
-	sombraMat.uniforms.uBias.value = 3.2;
-	sombraMat.uniforms.uOpac.value = entra * 0.55;
+	sombraMat.uniforms.uBias.value = c.sombra === 'proyectada' ? 4 : 3.2;
+	sombraMat.uniforms.uOpac.value = entra * (c.sombra === 'proyectada' ? 0.62 : 0.55);
+	if (c.reflejo) {
+		const rf = c.reflejo === true ? {} : c.reflejo;
+		const cada = Math.round((rf.cada ?? 4) * e.fps);
+		const dr = rf.enFrame !== undefined ? e.f - rf.enFrame : (e.f + k * 37) % cada - 10;
+		mat.uniforms.uRefl.value = dr >= 0 && dr <= 24 ? -0.75 + (dr / 24) * 1.7 : -2;
+		mat.uniforms.uReflK.value = 1;
+	}
 	// salida (EP005): cae girando o se borra parpadeando
 	let caeY = 0;
 	let caeGiro = 0;
@@ -433,9 +476,17 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 	const x = e.inicio[0] + (c.x ?? 0) * px;
 	const y = e.inicio[1] - (c.y ?? 0) * px - (1 - entra) * alto * 0.08 - caeY;
 	const giro = ((c.giro ?? 0) * Math.PI) / 180 + caeGiro;
-	const conSombra = c.sombra ?? !!c.papel;
+	const conSombra = (c.sombra ?? !!c.papel) && c.sombra !== 'proyectada';
+	// sombra proyectada: vive pegada a la pared del fondo (z ≈ 0,05), corrida según la luz y la distancia;
+	// como está a otra profundidad que la capa, la cámara la mueve distinto (cambia con el movimiento)
+	const sx = (c.espejo ? -1 : 1) * caeEsc;
+	const dz = Math.max(0, z - 0.05);
+	const agranda = (e.inicio[2] - 0.05) / Math.max(0.5, e.inicio[2] - z);
 	return (
-		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[(c.espejo ? -1 : 1) * caeEsc, caeEsc, 1]}>
+		<group position={[x, y, z]} rotation={[0, 0, giro]} scale={[sx, caeEsc, 1]}>
+			{c.sombra === 'proyectada' && (
+				<mesh geometry={geo} material={sombraMat} position={[(e.luzS[0] * dz) / sx, (e.luzS[1] * dz) / caeEsc, -dz]} scale={[agranda * 1.04, agranda * 1.04, 1]} renderOrder={0.5} />
+			)}
 			{haloMat && <mesh geometry={geo} material={haloMat} scale={[1.025, 1.012, 1]} position={[0, 0, -0.01]} renderOrder={1 + z * 10 - 0.6} />}
 			{conSombra && <mesh geometry={geo} material={sombraMat} position={[alto * 0.025, -alto * 0.035, -0.02]} renderOrder={1 + z * 10 - 0.5} />}
 			<mesh geometry={geo} material={mat} renderOrder={1 + z * 10} />
@@ -445,7 +496,7 @@ const CapaDibujo: React.FC<{c: Capa; prep: Prep | null; e: Estado; k: number; al
 
 const CapaMalla: React.FC<{c: Capa; r: Recurso; e: Estado; k: number}> = ({c, r, e, k}) => {
 	const base = useTextura(staticFile(r.src!), false);
-	const prep = useMemo(() => (base ? lienzoCapa(base.image as HTMLImageElement, r, !!c.papel, `${c.img}${k}`) : null), [base, r, c.papel, c.img, k]);
+	const prep = useMemo(() => (base ? lienzoCapa(base.image as HTMLImageElement, r, !!c.papel, `${c.img}${k}`, c.pixelar) : null), [base, r, c.papel, c.img, k, c.pixelar]);
 	return <CapaDibujo c={c} prep={prep} e={e} k={k} altoBase={760} />;
 };
 
@@ -525,7 +576,9 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 		const d = f - (ev.enFrame ?? 0);
 		if (d > 0) zFoco += (zDe(ev.capa) - zFoco) * Easing.bezier(0.45, 0, 0.55, 1)(Math.min(1, d / 20));
 	}
-	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1};
+	const ls = (p.params.luzSombra ?? {}) as {x?: number; y?: number; mueve?: boolean};
+	const luzS: [number, number] = [(ls.x ?? 0.16) + (ls.mueve ? Math.sin(f / 70) * 0.12 : 0), (ls.y ?? -0.1) + (ls.mueve ? Math.cos(f / 90) * 0.04 : 0)];
+	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1, luzS};
 	// el fondo tiene que tapar todo el cuadro en cualquier punto del movimiento
 	const dMax = Math.max(A[2], B[2]) + 0.3;
 	const alto = K * dMax + 2 * Math.max(Math.abs(A[1]), Math.abs(B[1])) + 0.8;
@@ -571,7 +624,8 @@ export const Escena25D: React.FC<BloqueProps> = ({p, ep}) => {
 				/>
 			)}
 			{p.params.lluvia && <Lluvia ll={p.params.lluvia} f={f} />}
-			{p.params.polvo !== false && !p.params.lluvia && <Polvo ancho={1920} alto={1080} n={28} />}
+			{/* el polvo 3D de la atmósfera global reemplaza al polvo plano de la escena */}
+			{p.params.polvo !== false && !p.params.lluvia && (ep.atmosfera === false || (ep.atmosfera && !ep.atmosfera.polvo)) && <Polvo ancho={1920} alto={1080} n={28} />}
 			<Vineta fuerza={0.5} />
 			{marcas.length > 0 && <Marcas marcas={marcas} proyecta={proyector(f, p)} />}
 		</AbsoluteFill>

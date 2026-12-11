@@ -25,7 +25,9 @@ BLOQUES = {
     "Foro", "Estego", "Globo", "Runas",
     # EP005 (D. B. Cooper, análisis 2): piso con fecha 3D, nota que se despliega, rescate, desembarco,
     # mapa del noroeste, evidencia con linterna o lupa y fotos colgadas con sello
-    "PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj"
+    "PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj",
+    # pedido del 10-dic-2026: grabadora de carretes o casete con espectro de la voz real
+    "Grabacion",
 }
 # Sin animaciones 3D modeladas (decisión del usuario, 10-dic-2026, ESTILO.md §12): solo 2D y 2.5D. Estos
 # bloques quedan solo para los episodios viejos ("legado": true); un episodio nuevo no los puede usar.
@@ -53,6 +55,9 @@ TRANSICIONES = {
     "zoomradial": 10, "zoom": 12, "atraviesa": 24, "barrido": 12, "latigo": 10,
     # de material y de impacto
     "luz": 14, "quemado": 8, "gira": 12, "tapa": 18, "persiana": 18, "lente": 14, "pared": 24, "cruza": 16, "humo": 20, "tinta": 18, "tunel": 16, "destello": 6, "iris": 16, "cubo": 18, "glitch": 10,
+    # pedido del 10-dic-2026: page turn, slide projector, CRT, flash antiguo, barrido de linterna,
+    # venetian blinds, match cut por la pupila/cerradura y parallax wipe con objeto en primer plano
+    "pagina": 18, "proyector": 12, "crt": 16, "flash": 8, "linterna": 16, "listones": 18, "pupila": 16, "cortina": 16,
     "fundido": 16}
 # Antes había transiciones prohibidas; el 9-dic-2026 el dueño pidió el catálogo entero de la referencia.
 TRANSICIONES_PROHIBIDAS: set = set()

@@ -36,6 +36,7 @@ import {Losa, medida, useFlota} from './comun/Losa';
 import {Fondo} from './comun/Fondos';
 import {Claves} from './comun/Claves';
 import {EfectosPlano, Paleta} from './comun/Efectos';
+import {Atmosfera} from './comun/Atmosfera';
 import {Marcas} from './comun/Marcas';
 import {Foro} from './bloques/Foro';
 import {Estego} from './bloques/Estego';
@@ -49,9 +50,10 @@ import {MapaNoroeste} from './bloques/MapaNoroeste';
 import {Evidencia} from './bloques/Evidencia';
 import {Colgados} from './bloques/Colgados';
 import {Reloj} from './bloques/Reloj';
+import {Grabacion} from './bloques/Grabacion';
 import {Encima} from './comun/Encima';
 import {Grano} from './comun/Escena';
-import {CL} from './comun/util';
+import {CL, rec} from './comun/util';
 import {C, F} from './marca';
 import {presentacion} from './transiciones';
 import type {BloqueProps, Episodio as Ep} from './tipos';
@@ -102,6 +104,7 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Evidencia,
 	Colgados,
 	Reloj,
+	Grabacion,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -239,7 +242,8 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 			<Fondo tipo={ep.estudio} />
 			{/* Gradación común (análisis 2): la referencia es poco saturada (mediana 26 de 255) con acentos
 			    rojos y un contraste firme. Se aplica a todo el episodio para que fotos, IA y video parezcan uno. */}
-			<AbsoluteFill style={{filter: `saturate(${ep.grado?.saturacion ?? 0.8}) contrast(${ep.grado?.contraste ?? 1.06})`}}>
+			{/* atmósfera global (src/comun/Atmosfera.tsx): polvo 3D, niebla, viñeta viva, parpadeo, aberración de lente */}
+			<Atmosfera a={ep.atmosfera} filtroBase={`saturate(${ep.grado?.saturacion ?? 0.8}) contrast(${ep.grado?.contraste ?? 1.06})`}>
 			<TransitionSeries>
 				{ep.planos.flatMap((p, i) => {
 					const ultimo = i === n - 1;
@@ -252,7 +256,13 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 						items.push(
 							<TransitionSeries.Transition
 								key={`${p.id}-t`}
-								presentation={presentacion(p.transicion, ep.ancho, ep.alto, p.params.atraviesa)}
+								presentation={presentacion(p.transicion, ep.ancho, ep.alto, {
+									texto: p.params.atraviesa,
+									punto: p.params.punto,
+									punto2: p.params.punto2,
+									forma: p.params.forma,
+									img: p.params.cortina && rec(ep, p.params.cortina)?.src ? staticFile(rec(ep, p.params.cortina)!.src!) : undefined,
+								})}
 								timing={linearTiming({durationInFrames: p.trans})}
 							/>,
 						);
@@ -260,7 +270,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 					return items;
 				})}
 			</TransitionSeries>
-			</AbsoluteFill>
+			</Atmosfera>
 			<Paleta paleta={ep.paleta} />
 			<Grano ep={ep} />
 			<AbsoluteFill style={{backgroundColor: '#000', opacity: negro}} />

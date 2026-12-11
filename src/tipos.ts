@@ -1,3 +1,4 @@
+import type {AtmosferaP} from './comun/Atmosfera';
 export type Clave = {
 	texto: string;
 	frame: number;
@@ -72,6 +73,8 @@ export type Episodio = {
 	estudio?: string;
 	/** gradación común: saturación y contraste de todo el episodio */
 	grado?: {saturacion?: number; contraste?: number};
+	/** atmósfera global (src/comun/Atmosfera.tsx); false = apagada, sin dato = ATMOSFERA_BASE */
+	atmosfera?: AtmosferaP | false;
 	subs?: Subtitulo[];
 	audio: {
 		voces: {src: string; desde: number}[];

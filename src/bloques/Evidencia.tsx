@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useId} from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {CL, rec} from '../comun/util';
 import {F} from '../marca';
@@ -17,12 +17,41 @@ import type {BloqueProps} from '../tipos';
  *   modo: "linterna" | "lupa"
  *   puntos: [{x: 0-1, y: 0-1 (sobre la foto), en?, t?: "✓ COINCIDE"}]
  *   rotulo?: "BILLETE DEL VUELO 305"   etiqueta de evidencia atada con hilo (arriba a la izquierda)
+ *
+ * Lupa (pedido del 10-dic-2026): el vidrio deforma como una lente de verdad (bulge: el centro se
+ * agranda más que los bordes), tiene aro de metal pulido con mango y un brillo que cruza el vidrio.
  */
+const mapas: Record<number, string> = {};
+/** Mapa de desplazamiento del bulge: cada punto toma la imagen de más cerca del centro. */
+const mapaBulge = () => {
+	if (mapas[0]) return mapas[0];
+	const n = 256;
+	const c = document.createElement('canvas');
+	c.width = c.height = n;
+	const g = c.getContext('2d')!;
+	const im = g.createImageData(n, n);
+	for (let y = 0; y < n; y++) {
+		for (let x = 0; x < n; x++) {
+			const u = (x / (n - 1)) * 2 - 1;
+			const v = (y / (n - 1)) * 2 - 1;
+			const k = Math.max(0, 1 - (u * u + v * v));
+			const i = (y * n + x) * 4;
+			im.data[i] = 128 - 127 * u * k;
+			im.data[i + 1] = 128 - 127 * v * k;
+			im.data[i + 2] = 128;
+			im.data[i + 3] = 255;
+		}
+	}
+	g.putImageData(im, 0, 0);
+	mapas[0] = c.toDataURL('image/png');
+	return mapas[0];
+};
 type Punto = {x: number; y: number; enFrame?: number; t?: string};
 const frena = Easing.bezier(0.16, 1, 0.3, 1);
 
 export const Evidencia: React.FC<BloqueProps> = ({p, ep}) => {
 	const f = useCurrentFrame();
+	const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 	const r = rec(ep, p.params.img);
 	const modo = p.params.modo ?? 'lupa';
 	const puntos: Punto[] = p.params.puntos ?? [];
@@ -83,10 +112,33 @@ export const Evidencia: React.FC<BloqueProps> = ({p, ep}) => {
 							const Z = 2.3;
 							return (
 								<div key={i} style={{position: 'absolute', left: q.x * W - R, top: q.y * H - R, width: R * 2, height: R * 2, transform: `scale(${kk}) translateZ(30px)`, opacity: kk}}>
-									<div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 0 0 12px #1b1b1d, 0 0 0 15px #6a6a70, 0 30px 40px rgba(0,0,0,0.7)'}}>
-										<div style={{position: 'absolute', width: W * Z, height: H * Z, left: R - q.x * W * Z, top: R - q.y * H * Z}}>{foto}</div>
-										<div style={{position: 'absolute', inset: 0, background: 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.25), rgba(255,255,255,0) 45%)'}} />
+									<svg width={0} height={0} style={{position: 'absolute'}}>
+										<filter id={`${uid}b${i}`} filterUnits="userSpaceOnUse" x={0} y={0} width={R * 2} height={R * 2} colorInterpolationFilters="sRGB">
+											<feImage href={mapaBulge()} x={0} y={0} width={R * 2} height={R * 2} preserveAspectRatio="none" result="m" />
+											<feDisplacementMap in="SourceGraphic" in2="m" scale={R * 0.9} xChannelSelector="R" yChannelSelector="G" />
+										</filter>
+									</svg>
+									{/* mango: sale abajo a la derecha, con su anillo de metal */}
+									<div style={{position: 'absolute', left: R * 1.62, top: R * 1.62, width: R * 0.36, height: R * 1.25, borderRadius: R * 0.08, transformOrigin: '50% 0', transform: 'rotate(-45deg)', background: 'linear-gradient(90deg, #120d0a, #3a2a20 45%, #0d0907)', boxShadow: '0 20px 30px rgba(0,0,0,0.7)'}}>
+										<div style={{position: 'absolute', left: -4, right: -4, top: 0, height: R * 0.22, borderRadius: 6, background: 'linear-gradient(90deg, #6d6f76, #f4f5f8 40%, #8a8c93 60%, #3e4046)'}} />
 									</div>
+									<div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 30px 40px rgba(0,0,0,0.7)'}}>
+										<div style={{position: 'absolute', inset: 0, filter: `url(#${uid}b${i})`}}>
+											<div style={{position: 'absolute', width: W * Z, height: H * Z, left: R - q.x * W * Z, top: R - q.y * H * Z}}>{foto}</div>
+										</div>
+										{/* borde del vidrio más oscuro y un poco de color corrido, como una lente barata */}
+										<div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,0,0,0) 68%, rgba(40,20,0,0.25) 88%, rgba(0,0,0,0.55) 100%)', boxShadow: 'inset 3px 0 6px rgba(255,40,40,0.25), inset -3px 0 6px rgba(40,220,255,0.25)'}} />
+										<div style={{position: 'absolute', inset: 0, background: 'radial-gradient(circle at 33% 28%, rgba(255,255,255,0.32), rgba(255,255,255,0) 32%)'}} />
+										{/* brillo que cruza el vidrio al aparecer y después cada 3 s */}
+										{(() => {
+											const dr = (d % 90) - 4;
+											if (dr < 0 || dr > 18) return null;
+											const x = -50 + (dr / 18) * 200;
+											return <div style={{position: 'absolute', inset: 0, mixBlendMode: 'screen', background: `linear-gradient(120deg, rgba(255,255,255,0) ${x - 14}%, rgba(255,255,255,0.5) ${x}%, rgba(255,255,255,0) ${x + 14}%)`}} />;
+										})()}
+									</div>
+									{/* aro de metal pulido (conic-gradient recortado en anillo) */}
+									<div style={{position: 'absolute', inset: -15, borderRadius: '50%', background: `conic-gradient(from ${f * 0.6}deg, #f2f3f6, #7b7e86 12%, #e6e8ec 25%, #4c4f56 38%, #c9ccd2 52%, #63666d 66%, #fafbfc 80%, #8e9198 92%, #f2f3f6)`, WebkitMaskImage: 'radial-gradient(farthest-side, rgba(0,0,0,0) calc(100% - 16px), #000 calc(100% - 15px))', maskImage: 'radial-gradient(farthest-side, rgba(0,0,0,0) calc(100% - 16px), #000 calc(100% - 15px))', boxShadow: '0 0 0 1px rgba(0,0,0,0.6)'}} />
 									{q.t && (
 										<div
 											style={{

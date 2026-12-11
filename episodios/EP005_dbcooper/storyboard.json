@@ -23,6 +23,12 @@
   "saturacion": 0.82,
   "contraste": 1.06
  },
+ "atmosfera": {
+  "polvo": 1,
+  "vineta": 0.45,
+  "flicker": 0.025,
+  "aberracion": 4
+ },
  "sonidos": {
   "cabina": {
    "earshot": "airplane cabin interior hum",
@@ -140,7 +146,7 @@
   {
    "id": "g01",
    "bloque": "PisoFecha",
-   "transicion": "destello",
+   "transicion": "flash",
    "texto": "Veinticuatro de noviembre de mil novecientos setenta y uno.",
    "params": {
     "fecha": "24 DE NOVIEMBRE",
@@ -197,9 +203,15 @@
       "y": 250,
       "alto": 900,
       "z": 2.4,
-      "pin": "balanceo"
+      "pin": "balanceo",
+      "sombra": "proyectada"
      }
     ],
+    "luzSombra": {
+     "x": -0.2,
+     "y": -0.05,
+     "mueve": true
+    },
     "camara": {
      "mov": "pushin",
      "rampa": "rapida-lenta",
@@ -276,7 +288,7 @@
   {
    "id": "g06",
    "bloque": "Escena25D",
-   "transicion": "corte",
+   "transicion": "pupila",
    "texto": "y le pasa una nota a la azafata.",
    "params": {
     "sinFondo": true,
@@ -316,7 +328,11 @@
      "y": -300,
      "color": "rgba(200,215,255,0.25)",
      "radio": 520
-    }
+    },
+    "punto": [
+     0.26,
+     0.69
+    ]
    }
   },
   {
@@ -327,6 +343,7 @@
    "params": {
     "fondo": "f_bosque",
     "brillo": 0.85,
+    "niebla": 1,
     "capas": [
      {
       "texto": "5 HORAS",
@@ -373,13 +390,15 @@
   {
    "id": "n01",
    "bloque": "NotaDoblada",
-   "transicion": "corte",
+   "transicion": "pagina",
    "texto": "La nota dice: «Señorita, tengo una bomba en mi maletín».",
    "params": {
     "abre": {
      "en": "nota"
     },
     "subraya": "bomba",
+    "posterizar": 12,
+    "archivo": 0.8,
     "lineas": [
      {
       "t": "Señorita,",
@@ -446,7 +465,8 @@
       "y": 80,
       "r": 170,
       "en": "Cilindros",
-      "z": 2
+      "z": 2,
+      "hierve": true
      },
      {
       "tipo": "etiqueta",
@@ -489,7 +509,10 @@
       "alto": 760,
       "z": 2.6,
       "giro": -2,
-      "foco": true
+      "foco": true,
+      "reflejo": {
+       "en": "Cooper"
+      }
      }
     ],
     "camara": {
@@ -502,7 +525,7 @@
   {
    "id": "t01",
    "bloque": "Rescate",
-   "transicion": "corte",
+   "transicion": "proyector",
    "texto": "Pide doscientos mil dólares y cuatro paracaídas.",
    "params": {
     "cifra": 200000,
@@ -518,7 +541,7 @@
   {
    "id": "t02",
    "bloque": "Escena25D",
-   "transicion": "desenfoque",
+   "transicion": "cortina",
    "texto": "En Seattle le entregan todo.",
    "params": {
     "fondo": "r_727",
@@ -574,14 +597,42 @@
      "mov": "pushin",
      "rampa": "suave",
      "temblor": 0.15
-    }
+    },
+    "trama": 0.45,
+    "marcas": [
+     {
+      "tipo": "censura",
+      "barras": [
+       [
+        -560,
+        300,
+        430,
+        42
+       ],
+       [
+        40,
+        300,
+        520,
+        42
+       ],
+       [
+        -300,
+        360,
+        600,
+        42
+       ]
+      ],
+      "en": "despegar",
+      "texto": "CLASIFICADO"
+     }
+    ]
    },
    "claves": [
     {
      "texto": "LA TRIPULACIÓN SIGUE A BORDO",
      "en": "ordena",
      "estilo": "resaltador",
-     "pos": "abajo"
+     "pos": "arriba"
     }
    ]
   },
@@ -663,7 +714,7 @@
   {
    "id": "j01",
    "bloque": "Reloj",
-   "transicion": "corte",
+   "transicion": "linterna",
    "ambiente": {
     "s": "lluvia",
     "vol": 0.3
@@ -775,7 +826,7 @@
   {
    "id": "f02",
    "bloque": "Evidencia",
-   "transicion": "corte",
+   "transicion": "listones",
    "texto": "Son billetes del rescate.",
    "params": {
     "img": "r_billetes",
@@ -800,7 +851,7 @@
   {
    "id": "f03",
    "bloque": "Colgados",
-   "transicion": "corte",
+   "transicion": "crt",
    "pausa": 1.2,
    "texto": "El FBI investigó durante cuarenta y cinco años. En dos mil dieciséis, se rindió.",
    "params": {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useId} from 'react';
 import {AbsoluteFill, Easing, interpolate, random, useCurrentFrame} from 'remotion';
 import {F} from '../marca';
 import {GRIS} from './Estudio';
@@ -30,6 +30,16 @@ import {CL} from './util';
  *                                         imagen: "rojo" (Satoshi: la frase clave de Wikipedia o del titular),
  *                                         "amarillo" (cartas del Zodiaco) o "azul". En fondo oscuro el rojo queda
  *                                         DETRÁS de la letra clara; en papel, el amarillo tiñe el papel y no la tinta.
+ *
+ *
+ * Pedido del 10-dic-2026:
+ *  censura   {x, y, w, h, texto?, barras?: [[x, y, w, h], …]}  barras negras de documento clasificado
+ *                                         (redact bars) que se pasan de izquierda a derecha una tras otra, con
+ *                                         borde áspero; "texto" pone un sello rojo chico («CLASIFICADO»).
+ *  subraya   {x, y, w, color?, grosor?}   subrayado de rotulador hecho a mano: la línea ondula, tiene borde
+ *                                         áspero (roughen edges) y se dibuja con la velocidad de una mano.
+ *  En cualquier marca: "organico": true le pone borde áspero (el resaltador queda como tinta de verdad) y
+ *  "hierve": true hace la «boiling line» de animación a mano: el trazo tiembla y cambia 10 veces por segundo.
  *
  * Coordenadas en px de pantalla desde el CENTRO (1920×1080), como las capas de Escena25D. Cada marca
  * puede llevar "en" (palabra de la voz en que aparece). En Escena25D además lleva "z" (la distancia de
@@ -68,6 +78,10 @@ export type Marca = {
 	curva?: number;
 	solido?: boolean;
 	fechas?: string[];
+	barras?: number[][];
+	grosor?: number;
+	organico?: boolean;
+	hierve?: boolean;
 };
 
 /** De coordenadas de la marca (desde el centro, en su capa z) a px de pantalla. */
@@ -426,6 +440,65 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 				</AbsoluteFill>
 			);
 		}
+		case 'censura': {
+			const barras = m.barras?.length ? m.barras : [[m.x ?? 0, m.y ?? 0, m.w ?? 520, m.h ?? 46]];
+			const fin = (barras.length - 1) * 5 + 8;
+			return (
+				<>
+					{barras.map(([bx, by, bw, bh], j) => {
+						const [x0, y0] = P(bx - bw / 2, by - bh / 2, z);
+						const [x1, y1] = P(bx + bw / 2, by + bh / 2, z);
+						const kb = interpolate(d, [j * 5, j * 5 + 7], [0, 1], {...CL, easing: Easing.out(Easing.quad)});
+						if (kb <= 0) return null;
+						return (
+							<div
+								key={j}
+								style={{
+									position: 'absolute',
+									left: x0 - 6,
+									top: y0,
+									width: (x1 - x0 + 12) * kb,
+									height: y1 - y0,
+									background: 'linear-gradient(180deg, #0b0b0b, #020202 55%, #0d0d0d)',
+									transform: `rotate(${(random(`cz${i}${j}`) - 0.5) * 1.2}deg)`,
+									transformOrigin: '0 50%',
+									boxShadow: '0 2px 3px rgba(0,0,0,0.45)',
+								}}
+							/>
+						);
+					})}
+					{m.texto && (() => {
+						const [b0x, b0y, b0w] = barras[0];
+						const [x, y] = P(b0x + b0w / 2 - 40, b0y - 60, z);
+						const ks = interpolate(d, [fin, fin + 6], [0, 1], CL);
+						return (
+							<div style={{position: 'absolute', left: x, top: y, transform: `translate(-100%, -50%) rotate(-7deg) scale(${1 + (1 - ks) * 1.6})`, opacity: ks, padding: '4px 16px', border: `4px solid ${ROJO}`, color: ROJO, fontFamily: F.impacto, fontSize: 40, letterSpacing: 5, whiteSpace: 'nowrap', background: 'rgba(0,0,0,0.25)'}}>
+								{m.texto}
+							</div>
+						);
+					})()}
+				</>
+			);
+		}
+		case 'subraya': {
+			const w = m.w ?? 420;
+			const [ax, ay] = P((m.x ?? 0) - w / 2, m.y ?? 0, z);
+			const [bx, by] = P((m.x ?? 0) + w / 2, m.y ?? 0, z);
+			const n = 24;
+			let dd = '';
+			for (let q = 0; q <= n; q++) {
+				const t = q / n;
+				const onda = Math.sin(t * Math.PI * 2.3 + random(`sb${i}`) * 6) * 4 + (t - 0.5) * 6;
+				dd += `${q ? 'L' : 'M'}${(ax + (bx - ax) * t).toFixed(1)} ${(ay + (by - ay) * t + onda).toFixed(1)}`;
+			}
+			const pasa = interpolate(d, [0, 12], [0, 1], {...CL, easing: Easing.inOut(Easing.quad)});
+			const col = m.color === 'amarillo' ? 'rgb(255,214,40)' : m.color === 'blanco' ? '#f4f1ea' : ROJO;
+			return (
+				<svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+					<path d={dd} fill="none" stroke={col} strokeWidth={m.grosor ?? 9} strokeLinecap="round" opacity={0.92} {...trazo(pasa, Math.hypot(bx - ax, by - ay) * 1.15 + 20)} />
+				</svg>
+			);
+		}
 		case 'foco': {
 			const [x, y] = P(m.x ?? 0, m.y ?? 0, z);
 			const r = m.r ?? 320;
@@ -446,11 +519,36 @@ const Una: React.FC<{m: Marca; f: number; P: Proyecta; i: number}> = ({m, f, P, 
 /** Dibuja todas las marcas de un plano. P proyecta las coordenadas (en Escena25D sigue a la cámara). */
 export const Marcas: React.FC<{marcas: Marca[]; proyecta?: Proyecta}> = ({marcas, proyecta = SIN_PROYECCION}) => {
 	const f = useCurrentFrame();
+	const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+	const aspero = marcas.some((m) => m.organico || m.tipo === 'censura' || m.tipo === 'subraya');
+	const hierve = marcas.some((m) => m.hierve);
 	return (
 		<AbsoluteFill style={{pointerEvents: 'none'}}>
-			{marcas.map((m, i) => (
-				<Una key={i} m={m} f={f} P={proyecta} i={i} />
-			))}
+			{(aspero || hierve) && (
+				<svg width={0} height={0} style={{position: 'absolute'}}>
+					{/* roughen edges: el borde se come un poco, como tinta sobre papel */}
+					<filter id={`${id}r`} x="-5%" y="-20%" width="110%" height="140%">
+						<feTurbulence type="fractalNoise" baseFrequency={0.06} numOctaves={3} seed={3} />
+						<feDisplacementMap in="SourceGraphic" scale={5} xChannelSelector="R" yChannelSelector="G" />
+					</filter>
+					{/* boiling line (turbulent displace): el ruido cambia cada 3 cuadros, como dibujado a mano cuadro a cuadro */}
+					<filter id={`${id}h`} x="-5%" y="-20%" width="110%" height="140%">
+						<feTurbulence type="fractalNoise" baseFrequency={0.035} numOctaves={2} seed={1 + (Math.floor(f / 3) % 6)} />
+						<feDisplacementMap in="SourceGraphic" scale={4.5} xChannelSelector="R" yChannelSelector="G" />
+					</filter>
+				</svg>
+			)}
+			{marcas.map((m, i) => {
+				const filtros = [m.organico || m.tipo === 'censura' || m.tipo === 'subraya' ? `url(#${id}r)` : '', m.hierve ? `url(#${id}h)` : ''].filter(Boolean).join(' ');
+				const una = <Una key={i} m={m} f={f} P={proyecta} i={i} />;
+				return filtros ? (
+					<AbsoluteFill key={i} style={{filter: filtros}}>
+						{una}
+					</AbsoluteFill>
+				) : (
+					una
+				);
+			})}
 		</AbsoluteFill>
 	);
 };
