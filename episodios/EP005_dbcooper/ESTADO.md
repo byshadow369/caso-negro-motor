@@ -1,14 +1,14 @@
 # EP005 · Saltó de un avión con 200.000 dólares y desapareció | D. B. Cooper
 
-**Vamos en:** paso 4 · Voz e imágenes. Video de demostración del motor reescrito tras el análisis 2 de los 20 videos de la referencia (10-dic-2026). Duración: ~1:20.
+**Vamos en:** paso 5 · Video (final en 4K lanzado). Video de demostración del motor reescrito tras el análisis 2 de los 20 videos de la referencia (10-dic-2026). Duración: ~1:20.
 
 | Paso | Estado | Decisión |
 |---|---|---|
 | 1 · Idea | ✅ hecho | D. B. Cooper (elegido el 10-dic entre 4 casos) |
 | 2 · Gancho | ✅ hecho | «La nota»: «Veinticuatro de noviembre de 1971. Portland, Oregón. Un hombre de traje oscuro…» y «Nadie sabe que en menos de cinco horas ese hombre va a desaparecer para siempre» (10-dic) |
 | 3 · Guion | ✅ hecho (aprobado el 10-dic) | [guion.md](guion.md): tono **thriller**, 172 palabras (~1:22) |
-| 4 · Voz e imágenes | 🟡 en curso | Música: «Shadowlands 5 - Antechamber» (elegida el 10-dic, la más parecida a la referencia). Voz: Gemini Iapetus. [storyboard.json](storyboard.json): 21 planos, valida sin errores. Imágenes: 14 de Flow (Nano Banana 2.1, gratis, «upscaled») + 8 fotos reales del FBI y de archivo (Commons) |
-| 5 · Video | ⬜ pendiente | Final en 4K |
+| 4 · Voz e imágenes | ✅ hecho (imágenes aprobadas el 10-dic) | Música: «Shadowlands 5 - Antechamber» (elegida el 10-dic, la más parecida a la referencia). Voz: Gemini Iapetus. [storyboard.json](storyboard.json): 21 planos, valida sin errores. Imágenes: 14 de Flow (Nano Banana 2.1, gratis, «upscaled») + 8 fotos reales del FBI y de archivo (Commons) |
+| 5 · Video | 🟡 en curso | Borrador de cuadros aprobado el 10-dic (1:30, 21 planos); final en 4K lanzado |
 | 6 · Publicar | ⬜ pendiente | |
 
 ## Pedidos del usuario para este video (10-dic)

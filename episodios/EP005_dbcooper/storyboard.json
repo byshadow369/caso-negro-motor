@@ -522,9 +522,9 @@
     "capas": [
      {
       "img": "o_paracaidas",
-      "x": -600,
-      "y": 250,
-      "alto": 600,
+      "x": -470,
+      "y": 230,
+      "alto": 540,
       "z": 4.6,
       "en": "entregan"
      }

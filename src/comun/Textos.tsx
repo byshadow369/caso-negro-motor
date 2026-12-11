@@ -501,6 +501,8 @@ export const Espaciada: React.FC<P> = ({c}) => {
 	const [linea1, linea2] = c.texto.split(' / ');
 	return (
 		<AbsoluteFill style={{...POS[c.pos ?? 'centro'], ...estilo}}>
+			{/* velo oscuro detrás, para que se lea sobre una foto clara */}
+			<AbsoluteFill style={{background: 'radial-gradient(ellipse 60% 32% at 50% 50%, rgba(0,0,0,0.55), rgba(0,0,0,0) 100%)', opacity: k}} />
 			<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
 				<div
 					style={{
