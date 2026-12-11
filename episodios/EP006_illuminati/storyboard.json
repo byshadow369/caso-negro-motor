@@ -1,0 +1,539 @@
+{
+ "id": "EP006_illuminati",
+ "caso": "Illuminati",
+ "expediente": "007",
+ "estilo": "referencia",
+ "formato": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30
+ },
+ "voz": {
+  "motor": "gemini",
+  "gemini": "Iapetus",
+  "estilo": "narrador de thriller documental en español latino neutro; voz grave, clara y calmada, con tensión contenida; frases cortas, en presente, con una pausa breve antes de cada revelación"
+ },
+ "musica": {
+  "pista": [
+   "Shadowlands 5 - Antechamber"
+  ]
+ },
+ "subtitulos": false,
+ "estudio": "grafito",
+ "sonidos": {
+  "viento": {
+   "earshot": "cold wind over an old town at night",
+   "dura": 8
+  },
+  "velas": {
+   "earshot": "quiet room candle flame crackle",
+   "dura": 8
+  },
+  "ciudad": {
+   "earshot": "distant city night ambience traffic",
+   "dura": 8
+  }
+ },
+ "fuentes": [
+  "https://www.britannica.com/topic/Illuminati",
+  "https://en.wikipedia.org/wiki/Illuminati",
+  "https://en.wikipedia.org/wiki/Adam_Weishaupt",
+  "https://en.wikipedia.org/wiki/Eye_of_Providence",
+  "https://en.wikipedia.org/wiki/Great_Seal_of_the_United_States"
+ ],
+ "recursos": {
+  "r_ingolstadt": {
+   "commons": "Kupferstich - Ingolstadt - Bäck - um 1730.jpg",
+   "profundidad": true,
+   "caja": [
+    0.17,
+    0.03,
+    0.62,
+    0.78
+   ]
+  },
+  "r_weishaupt": {
+   "commons": "Johann Adam Weishaupt.jpg"
+  },
+  "r_sistema": {
+   "commons": "Minerval insignia.png"
+  },
+  "r_dolar": {
+   "commons": "United States one dollar bill, reverse.jpg"
+  },
+  "r_sello": {
+   "commons": "Great Seal of the United States (reverse).svg"
+  },
+  "f_estudio": {
+   "flow": "fondo_estudio.jpg",
+   "profundidad": true
+  },
+  "f_logia": {
+   "flow": "fondo_logia.jpg",
+   "profundidad": true
+  },
+  "f_ciudad": {
+   "flow": "fondo_ciudad.jpg",
+   "profundidad": true
+  },
+  "p_profesor": {
+   "flow": "per_profesor.jpg",
+   "recorte": true
+  },
+  "p_encapuchado": {
+   "flow": "per_encapuchado.jpg",
+   "recorte": true
+  },
+  "o_vela": {
+   "flow": "obj_vela.jpg",
+   "recorte": true
+  },
+  "o_carta": {
+   "flow": "obj_carta.jpg",
+   "recorte": true
+  }
+ },
+ "planos": [
+  {
+   "id": "g01",
+   "bloque": "Escena25D",
+   "transicion": "luz",
+   "ambiente": {
+    "s": "viento",
+    "vol": 0.18
+   },
+   "texto": "Baviera, primero de mayo de mil setecientos setenta y seis.",
+   "params": {
+    "fondo": "r_ingolstadt",
+    "niebla": 0.6,
+    "archivo": 0.6,
+    "camara": {
+     "mov": "paneo-der",
+     "rampa": "suave",
+     "temblor": 0.12
+    }
+   },
+   "claves": [
+    {
+     "texto": "INGOLSTADT · BAVIERA",
+     "en": "Baviera",
+     "estilo": "lugar"
+    },
+    {
+     "texto": "*1 de mayo* DE 1776",
+     "en": "mil",
+     "estilo": "fecha",
+     "pos": "abajo",
+     "tam": 110
+    }
+   ]
+  },
+  {
+   "id": "g02",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "ambiente": {
+    "s": "velas",
+    "vol": 0.22
+   },
+   "texto": "Un profesor de veintiocho años funda en secreto una orden:",
+   "params": {
+    "fondo": "f_estudio",
+    "capas": [
+     {
+      "img": "p_profesor",
+      "x": 400,
+      "y": 190,
+      "alto": 920,
+      "z": 2.3,
+      "pin": "persona",
+      "sombra": "proyectada",
+      "en": "profesor"
+     },
+     {
+      "img": "o_vela",
+      "x": -600,
+      "y": 250,
+      "alto": 560,
+      "z": 4.8,
+      "foco": true
+     }
+    ],
+    "luzSombra": {
+     "x": 0.7,
+     "y": -0.1,
+     "mueve": true
+    },
+    "luz": {
+     "x": -500,
+     "y": -120,
+     "color": "rgba(255,170,90,0.28)",
+     "radio": 620
+    },
+    "camara": {
+     "mov": "pushin",
+     "rampa": "rapida-lenta",
+     "temblor": 0.2,
+     "foco": [
+      {
+       "en": "profesor",
+       "capa": 0
+      }
+     ]
+    }
+   },
+   "claves": [
+    {
+     "texto": "28 AÑOS",
+     "en": "veintiocho",
+     "estilo": "pegatina",
+     "pos": "arribaizq"
+    },
+    {
+     "texto": "en secreto",
+     "rojo": [
+      "secreto"
+     ],
+     "en": "secreto",
+     "estilo": "frase",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "g03",
+   "bloque": "Medio",
+   "transicion": "corte",
+   "revela": true,
+   "pausa": 0.6,
+   "texto": "los Illuminati.",
+   "params": {
+    "img": "r_sistema",
+    "tarjeta": true,
+    "lado": "izquierda",
+    "formato": "3:4",
+    "encuadre": "arriba",
+    "reflejo": {
+     "en": "Illuminati"
+    }
+   },
+   "claves": [
+    {
+     "texto": "ILLUMINATI",
+     "en": "Illuminati",
+     "estilo": "rojo",
+     "pos": "derecha"
+    }
+   ]
+  },
+  {
+   "id": "c01",
+   "bloque": "NombresClave",
+   "transicion": "corte",
+   "texto": "Usan nombres en clave. Él es Espartaco.",
+   "params": {
+    "rotulo": "ORDEN DE LOS ILLUMINATI · NOMBRES EN CLAVE",
+    "filas": [
+     {
+      "nombre": "Adam Weishaupt",
+      "en": "nombres",
+      "img": "r_weishaupt",
+      "clave": {
+       "texto": "SPARTACUS",
+       "en": "Espartaco"
+      }
+     },
+     {
+      "nombre": "Adolph von Knigge",
+      "en": "clave",
+      "clave": {
+       "texto": "PHILO"
+      }
+     },
+     {
+      "nombre": "J. W. von Goethe",
+      "en": "Él",
+      "clave": {
+       "texto": "ABARIS"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "c02",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "ambiente": {
+    "s": "velas",
+    "vol": 0.2
+   },
+   "texto": "En ocho años ya son dos mil.",
+   "params": {
+    "fondo": "f_logia",
+    "niebla": 0.5,
+    "capas": [
+     {
+      "img": "p_encapuchado",
+      "x": 0,
+      "y": 230,
+      "alto": 900,
+      "z": 2.6,
+      "pin": "respira",
+      "en": "ocho"
+     },
+     {
+      "img": "p_encapuchado",
+      "silueta": "negra",
+      "x": -520,
+      "y": 180,
+      "alto": 720,
+      "z": 1.7,
+      "en": "años"
+     },
+     {
+      "img": "p_encapuchado",
+      "silueta": "negra",
+      "x": 560,
+      "y": 170,
+      "alto": 700,
+      "z": 1.6,
+      "en": "son"
+     }
+    ],
+    "camara": {
+     "mov": "orbita",
+     "rampa": "suave",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "2.000 MIEMBROS",
+     "en": "dos",
+     "estilo": "rojo",
+     "pos": "arriba"
+    }
+   ]
+  },
+  {
+   "id": "p01",
+   "bloque": "Recorte",
+   "transicion": "corte",
+   "texto": "En mil setecientos ochenta y cinco, Baviera los prohíbe.",
+   "params": {
+    "items": [
+     {
+      "img": "o_carta",
+      "x": 0,
+      "y": 80,
+      "alto": 640,
+      "z": 2,
+      "en": "ochenta"
+     }
+    ],
+    "marcas": [
+     {
+      "tipo": "censura",
+      "barras": [
+       [
+        -300,
+        40,
+        600,
+        64
+       ]
+      ],
+      "en": "prohíbe",
+      "texto": "PROHIBIDO"
+     }
+    ]
+   },
+   "claves": [
+    {
+     "texto": "*2 de marzo* DE 1785",
+     "en": "mil",
+     "estilo": "fecha",
+     "pos": "arriba",
+     "tam": 100
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "bloque": "Escena25D",
+   "transicion": "corte",
+   "pausa": 0.5,
+   "texto": "La orden desaparece. Oficialmente.",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#050506",
+    "capas": [
+     {
+      "img": "p_profesor",
+      "silueta": "blanca",
+      "x": 0,
+      "y": 160,
+      "alto": 820,
+      "z": 2.2,
+      "sale": {
+       "modo": "borra",
+       "en": "desaparece"
+      }
+     },
+     {
+      "texto": "OFICIALMENTE",
+      "x": 0,
+      "y": -40,
+      "z": 0.7,
+      "tam": 230,
+      "color": "rojo",
+      "fuente": "impacto",
+      "en": "Oficialmente"
+     }
+    ],
+    "camara": {
+     "mov": "pushin",
+     "rampa": "lenta-rapida",
+     "temblor": 0.2
+    }
+   }
+  },
+  {
+   "id": "d01",
+   "bloque": "Medio",
+   "transicion": "corte",
+   "tramo": true,
+   "texto": "Siglo y medio después, una pirámide con un ojo llega al dólar.",
+   "params": {
+    "img": "r_dolar",
+    "tarjeta": false,
+    "kb": [
+     1.0,
+     1.06
+    ],
+    "reencuadre": false,
+    "marcas": [
+     {
+      "tipo": "circulo",
+      "x": -500,
+      "y": 0,
+      "r": 300,
+      "en": "pirámide",
+      "hierve": true
+     }
+    ]
+   },
+   "claves": [
+    {
+     "texto": "1935",
+     "en": "Siglo",
+     "estilo": "fecha",
+     "pos": "arriba",
+     "tam": 120
+    },
+    {
+     "texto": "un ojo",
+     "rojo": [
+      "ojo"
+     ],
+     "en": "ojo",
+     "estilo": "frase",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "bloque": "PiramideOjo",
+   "transicion": "crt",
+   "texto": "En su base, un año: mil setecientos setenta y seis.",
+   "params": {
+    "ojo": {
+     "en": "año"
+    },
+    "anio": {
+     "texto": "MDCCLXXVI",
+     "cifra": "1776",
+     "en": "mil"
+    },
+    "rotulo": "REVERSO DEL GRAN SELLO DE ESTADOS UNIDOS"
+   }
+  },
+  {
+   "id": "f01",
+   "bloque": "Escena25D",
+   "transicion": "desenfoque",
+   "texto": "No tiene nada que ver con ellos.",
+   "params": {
+    "sinFondo": true,
+    "fondoColor": "#0d0f0e",
+    "capas": [
+     {
+      "img": "r_sello",
+      "papel": true,
+      "x": 0,
+      "y": 30,
+      "alto": 820,
+      "z": 2,
+      "giro": -3
+     }
+    ],
+    "camara": {
+     "mov": "paneo-izq",
+     "rampa": "suave",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "DISEÑADO EN 1782 POR EL CONGRESO",
+     "en": "nada",
+     "estilo": "resaltador",
+     "pos": "abajo"
+    }
+   ]
+  },
+  {
+   "id": "f02",
+   "bloque": "Escena25D",
+   "transicion": "negro",
+   "ambiente": {
+    "s": "ciudad",
+    "vol": 0.22
+   },
+   "pausa": 1.8,
+   "texto": "Pero para millones, la orden nunca se fue.",
+   "params": {
+    "fondo": "f_ciudad",
+    "niebla": 0.8,
+    "capas": [
+     {
+      "img": "p_encapuchado",
+      "silueta": "negra",
+      "x": 0,
+      "y": 280,
+      "alto": 760,
+      "z": 3,
+      "en": "orden"
+     }
+    ],
+    "camara": {
+     "mov": "pullout",
+     "rampa": "lenta-rapida",
+     "temblor": 0.15
+    }
+   },
+   "claves": [
+    {
+     "texto": "la orden nunca se fue",
+     "rojo": [
+      "nunca"
+     ],
+     "en": "nunca",
+     "estilo": "frase",
+     "pos": "abajo"
+    }
+   ]
+  }
+ ]
+}

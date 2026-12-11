@@ -28,13 +28,16 @@ BLOQUES = {
     "PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj",
     # pedido del 10-dic-2026: grabadora de carretes o casete con espectro de la voz real
     "Grabacion",
+    # EP006 (Illuminati): nombres reales tachados que se descifran en clave, y la pirámide del billete
+    "NombresClave", "PiramideOjo",
 }
 # Sin animaciones 3D modeladas (decisión del usuario, 10-dic-2026, ESTILO.md §12): solo 2D y 2.5D. Estos
 # bloques quedan solo para los episodios viejos ("legado": true); un episodio nuevo no los puede usar.
 RETIRADOS = {"Barco3D", "Ordenador3D", "Rejilla3D"}
 # Bloques con profundidad (2.5D o efecto 3D sobre algo plano): tiene que haber uno cada 90 s
 BLOQUES_3D = {"FotoProfundidad", "Silueta", "Titulo3D", "MapaRed", "LineaTiempo", "Galeria", "Recorte", "Personaje",
-              "Navegador", "Escena25D", "MapaVuelo", "Objeto3D", "PisoFecha", "NotaDoblada", "Colgados", "MapaNoroeste"}
+              "Navegador", "Escena25D", "MapaVuelo", "Objeto3D", "PisoFecha", "NotaDoblada", "Colgados", "MapaNoroeste",
+              "NombresClave", "PiramideOjo"}
 # Bloques que son la BASE donde va el material del episodio (foto, video, recortes, documento, página):
 # no son «animaciones hechas», así que la regla de no repetir animaciones no los cuenta.
 BLOQUES_BASE = {"Escena25D", "Medio", "FotoProfundidad", "Recorte", "Documento", "Notas", "Archivo", "Navegador",
@@ -61,6 +64,35 @@ TRANSICIONES = {
     "fundido": 16}
 # Antes había transiciones prohibidas; el 9-dic-2026 el dueño pidió el catálogo entero de la referencia.
 TRANSICIONES_PROHIBIDAS: set = set()
+
+# PRESETS DE ESTILO (medidos en los últimos 20 videos del canal de referencia, 11-dic-2026).
+# El storyboard escribe "estilo": "referencia" y el pipeline rellena todo lo que no esté escrito a mano.
+# Números de la referencia (mediana de los 20): 23,3 planos/min · plano mediano 1,55 s · gancho 1,15 s ·
+# zoom mediano 0,65 % · 20,5 elementos/min · 58 % corte seco · 12,5 % destello · 20 % mezcla/glitch ·
+# música 15,1 dB bajo la voz · whoosh en 60 % de los cortes · golpe 41 % · grave/sub 29 %.
+ESTILOS = {
+    "referencia": {
+        # gradación: la referencia es oscura, poco saturada y con contraste firme (brillo 34-48 de 255,
+        # saturación 93-96 de 255). brightness() se aplica en src/Episodio.tsx sobre todo el episodio.
+        "grado": {"saturacion": 0.86, "contraste": 1.1, "brillo": 0.98},
+        # atmósfera: polvo y viñeta de la casa + textura de archivo y trama de imprenta suaves (la
+        # referencia tiene grano de compresión y manchas de película en todos los planos).
+        "atmosfera": {"polvo": 1, "niebla": 0.3, "vineta": 0.5, "flicker": 0.03, "aberracion": 3,
+                      "archivo": 0.55, "trama": 0.35},
+        # ritmo: el motor no puede cortar más rápido que la voz, pero sí quitar aire entre planos y
+        # bajar el mínimo para que los planos cortos no se estiren.
+        "ritmo": {"durMin": 1.15, "pausa": 0.1, "adelanto": 0.1},
+        # la referencia es un collage a pantalla completa: la tarjeta flotante queda para documentos,
+        # fotos verticales o cuando el storyboard la pida a mano ("tarjeta": true).
+        "pantallaCompleta": True,
+        # música: 15,1 dB bajo la voz en las pausas (antes 11,5 dB, sonaba demasiado presente).
+        "musicaBajoVozDb": 15.0,
+        # reparto de transiciones cuando el storyboard no elige una: 60 % corte, 8 % destello,
+        # 8 % glitch, 6 % disuelve, 5 % desenfoque, 4 % CRT, 3 % desliza, 3 % zoom, 3 % barrido.
+        "transiciones": {"corte": 60, "destello": 8, "glitch": 8, "disuelve": 6, "desenfoque": 5,
+                         "crt": 4, "desliza": 3, "zoom": 3, "barrido": 3},
+    }
+}
 # Marcos (formato de la tarjeta) que se aceptan
 FORMATOS = {"16:9", "4:3", "3:2", "1:1", "3:4", "9:16"}
 

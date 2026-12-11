@@ -45,3 +45,4 @@
   - marcas `censura` y `subraya`, y `organico` y `hierve` en cualquier marca;
   - en `Escena25D`: `pixelar`, `"sombra": "proyectada"` y `reflejo` por capa;
   - la lupa con bulge de `Evidencia` y el bloque `Grabacion`.
+- **Estrenos de EP006 (Illuminati, 11-dic-2026):** `NombresClave` (nombres reales tachados que se descifran en nombres en clave, con retrato en medallón) y `PiramideOjo` (pirámide de línea grabada que se arma por hileras, ojo que se abre y año romano que se traduce). EP006 es también la primera prueba del preset `"estilo": "referencia"` (ESTILO.md §14).

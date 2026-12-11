@@ -71,8 +71,8 @@ export type Episodio = {
 	/** tinte y viñeta comunes a todo el episodio */
 	paleta?: {tinte?: string; fuerza?: number; vineta?: number};
 	estudio?: string;
-	/** gradación común: saturación y contraste de todo el episodio */
-	grado?: {saturacion?: number; contraste?: number};
+	/** gradación común: saturación, contraste y brillo de todo el episodio */
+	grado?: {saturacion?: number; contraste?: number; brillo?: number};
 	/** atmósfera global (src/comun/Atmosfera.tsx); false = apagada, sin dato = ATMOSFERA_BASE */
 	atmosfera?: AtmosferaP | false;
 	subs?: Subtitulo[];

@@ -10,15 +10,18 @@ import re
 import subprocess
 import unicodedata
 
-from comun import DATOS_JSON, PUBLIC_EP, TRANSICIONES, escribir_json, leer_storyboard, palabras
+from comun import DATOS_JSON, ESTILOS, PUBLIC_EP, TRANSICIONES, escribir_json, leer_storyboard, palabras
 from validar import PALABRAS_POR_SEG
 
 
-# Música de la referencia (análisis 2, 10-dic-2026): suena ~11,5 dB bajo la voz en las pausas y casi no se
-# esconde cuando hablan (−2,5 dB). La pista llega normalizada a −20 LUFS (sonido.musica_pista).
+# Música de la referencia (análisis 3, 11-dic-2026): en los últimos 20 videos la música queda 15,1 dB
+# bajo la voz en las pausas (rango 14,5-15,7) y casi no se esconde cuando hablan. La pista llega
+# normalizada a −20 LUFS (sonido.musica_pista). El preset "referencia" usa ese valor; el motor deja
+# 11,5 dB para los episodios viejos.
 # bloques estrenados en EP005 (D. B. Cooper): sus params se anclan enteros ("en" / "t" a cualquier profundidad)
 NUEVOS_EP005 = {"PisoFecha", "NotaDoblada", "Rescate", "Desembarco", "MapaNoroeste", "Evidencia", "Colgados", "Reloj",
-                "Grabacion"}  # Grabacion: pedido del 10-dic-2026
+                "Grabacion",  # Grabacion: pedido del 10-dic-2026
+                "NombresClave", "PiramideOjo"}  # estrenos de EP006 (Illuminati): mismas anclas
 MUSICA_BAJO_VOZ_DB = 11.5
 MUSICA_LUFS = -20.0
 
@@ -43,12 +46,14 @@ def _lufs(archivos):
     return 10 * math.log10(e / t) if t else None
 
 
-def volumen_musica(voces):
-    """Ganancia lineal de la música en las pausas para quedar MUSICA_BAJO_VOZ_DB bajo la voz."""
+def volumen_musica(voces, bajo_voz_db=None):
+    """Ganancia lineal de la música en las pausas para quedar `bajo_voz_db` bajo la voz."""
     lv = _lufs([PUBLIC_EP.parent / v["src"] for v in voces])
     if lv is None:
         return 0.28
-    return round(10 ** ((lv - MUSICA_BAJO_VOZ_DB - MUSICA_LUFS) / 20), 3)
+    if bajo_voz_db is None:
+        bajo_voz_db = MUSICA_BAJO_VOZ_DB
+    return round(10 ** ((lv - bajo_voz_db - MUSICA_LUFS) / 20), 3)
 
 ADELANTO = 0.12     # segundos de imagen antes de la voz
 PAUSA = 0.18        # aire después de cada plano (ritmo ágil)
@@ -127,10 +132,42 @@ def _tiempos_gancho(prm: dict) -> dict:
     return t
 
 
+def _transicion_auto(i: int, n: int, p: dict, dur: float, estilo: dict) -> str:
+    """Transición cuando el storyboard no escribe una. Reproduce el reparto medido en la referencia:
+    ~60 % corte seco y el resto destello/glitch/disuelve/desenfoque/CRT, con las revelaciones y los
+    cambios de tramo siempre a destello. Determinista (mismo storyboard = mismo video) y sin dos
+    efectos especiales seguidos, para que no se lea como un patrón."""
+    if p.get("transicion"):
+        return p["transicion"]
+    if i >= n - 1:
+        return "corte"
+    pesos = estilo.get("transiciones")
+    if not pesos:
+        return "corte"
+    if p.get("revela") or p.get("tramo"):
+        return "destello"
+    if dur < 0.9:
+        return "corte"
+    total = sum(pesos.values())
+    x = (sum(ord(c) for c in str(p.get("id", ""))) * 37 + i * 53 + 11) % total
+    for nombre, w in pesos.items():
+        x -= w
+        if x < 0:
+            return nombre
+    return "corte"
+
+
 def construir(ep_dir, estimar: bool = False) -> dict:
     sb = leer_storyboard(ep_dir)
     fmt = sb.get("formato", {})
     fps = fmt.get("fps", 30)
+    preset = ESTILOS.get(str(sb.get("estilo") or "").lower(), {})
+    ritmo = preset.get("ritmo", {})
+    dur_min = float(ritmo.get("durMin", DUR_MIN))
+    pausa_def = float(ritmo.get("pausa", PAUSA))
+    adelanto_def = float(ritmo.get("adelanto", ADELANTO))
+    musica_db = preset.get("musicaBajoVozDb", MUSICA_BAJO_VOZ_DB)
+    previa_tr = "corte"
     s2f = lambda s: int(round(s * fps))
 
     dur_voz, tiempos = {}, {}
@@ -180,17 +217,21 @@ def construir(ep_dir, estimar: bool = False) -> dict:
         if p["id"] == desde_plano:
             musica_desde = inicio
         dv = dur_voz.get(p["id"], palabras(texto) / PALABRAS_POR_SEG if texto else 0.0)
-        vd = p.get("vozDesde", ADELANTO)
+        vd = p.get("vozDesde", adelanto_def)
         if p.get("revela") and "vozDesde" not in p:
             vd += 0.35  # revelación: el golpe suena y la voz entra un instante después
         prm0 = p.get("params", {})
         if p["bloque"] == "Ordenador3D" and prm0.get("modo", "gancho") == "gancho" and prm0.get("apagar"):
             # ARRANQUE: la recreación va sin voz; el guion empieza cuando la pantalla ya se apagó
             vd = max(vd, _tiempos_gancho(prm0)["apagar"] + 0.7)
-        seg = (vd + dv + p.get("pausa", PAUSA)) if texto else 0.0
-        seg = max(seg, p.get("duracion", 0), p.get("duracionMin", 0), DUR_MIN) + p.get("extra", 0)
+        seg = (vd + dv + p.get("pausa", pausa_def)) if texto else 0.0
+        seg = max(seg, p.get("duracion", 0), p.get("duracionMin", 0), dur_min) + p.get("extra", 0)
         dur = s2f(seg)
-        tr_nombre = p.get("transicion", "corte") if i < n - 1 else "corte"
+        tr_nombre = _transicion_auto(i, n, p, seg, preset)
+        if (tr_nombre != "corte" and previa_tr != "corte" and not p.get("transicion")
+                and not (p.get("revela") or p.get("tramo"))):
+            tr_nombre = "corte"  # sin dos efectos automáticos seguidos (lo escrito a mano se respeta)
+        previa_tr = tr_nombre
         tr = TRANSICIONES[tr_nombre]
 
         # tiempos de palabra (reales o estimados) con el texto original al lado
@@ -347,6 +388,23 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                 S("tecla", inicio + s2f(0.2), 0.10, hasta=inicio + prm.get("enFrame", s2f(1.4)))
             if b == "Grabacion":
                 S("clic", inicio + prm.get("enFrame", 6), 0.35)
+            if b == "NombresClave":
+                for i_, x in enumerate(prm.get("filas", [])):
+                    fi_ = x.get("enFrame", 8 + i_ * 16)
+                    S("rotulador", inicio + fi_ + 12, 0.24)
+                    fc_ = x.get("clave", {}).get("enFrame", fi_ + 26)
+                    S("tecla", inicio + fc_, 0.12, hasta=inicio + fc_ + 16)
+                    S("golpe_suave", inicio + fc_ + 12, 0.3)
+            if b == "PiramideOjo":
+                f0_ = prm.get("enFrame", 2)
+                arm_ = int(f0_ + prm.get("hileras", 13) * 2.2 + 10)
+                S("aire", inicio + f0_, 0.22)
+                S("golpe_suave", inicio + arm_, 0.35)
+                fo_ = prm.get("ojo", {}).get("enFrame", arm_)
+                S("whoosh", inicio + fo_ - 4, 0.22)
+                fa_ = prm.get("anio", {}).get("enFrame", fo_ + 24)
+                S("rotulador", inicio + fa_, 0.2)
+                S("golpe", inicio + fa_ + 30, 0.35)
         if b in ("Iconos", "Comparar", "Chat", "Objeto3D"):
             prm = anclar(prm)
             fr = lambda x, d=0: inicio + (x.get("enFrame", d) if isinstance(x, dict) else d)  # noqa: E731
@@ -598,6 +656,8 @@ def construir(ep_dir, estimar: bool = False) -> dict:
 
         # ¿Tarjeta o pantalla completa? (si el storyboard no lo dice, lo decide el motor)
         if b in ELEGIBLES:
+            if preset.get("pantallaCompleta") and "tarjeta" not in prm and "pantallaCompleta" not in prm:
+                prm["tarjeta"] = False  # preset referencia: collage a pantalla completa
             if "tarjeta" not in prm:
                 prm["tarjeta"] = False if prm.get("pantallaCompleta") else decidir_tarjeta(i, b, prm, recursos, modos)
             modos.append("t" if prm["tarjeta"] else "p")
@@ -645,6 +705,16 @@ def construir(ep_dir, estimar: bool = False) -> dict:
                          "linterna": [("flash", 0.2, m), (A, 0.2, m)], "listones": [("ventana", 0.25, 4), (A, 0.18, 6)],
                          "pupila": [(W, 0.3, m), (G, 0.3, -m)], "cortina": [(W, 0.34, m)],
                          "corte": [(G, 0.3, 0)] if p.get("golpeCorte") else [(A, 0.2, 5)] if i % 3 != 2 else []}.get(tr_nombre, [(W, 0.26, 6)])
+            # preset referencia: el 60 % de los cortes secos lleva un whoosh corto que entra antes del
+            # corte (en la referencia el whoosh no está solo en las transiciones llamativas).
+            if tr_nombre == "corte" and preset and not p.get("golpeCorte"):
+                h = (sum(ord(c) for c in str(p["id"])) * 17 + i * 29 + 7) % 100
+                if h < 40:
+                    sonido_tr = [("whoosh", 0.13, 5)]
+                elif h < 60:
+                    sonido_tr = [("aire", 0.14, 4)]
+                else:
+                    sonido_tr = []
             for nombre, vol, antes in sonido_tr:
                 S(nombre, corte - antes, vol)
             # CAMBIO DE TRAMO (el plano siguiente lleva "tramo": true): riser de 0,8 s que muere justo en el
@@ -656,6 +726,12 @@ def construir(ep_dir, estimar: bool = False) -> dict:
             # REVELACIÓN (el plano siguiente lleva "revela": true): golpe grave en el corte, la voz calla un instante
             if sig.get("revela"):
                 S("boom", corte + m, 0.6)
+
+        # REENCUADRE (preset referencia): los planos de foto/video largos se vuelven a cortar a mitad con
+        # otro zoom, como hace la referencia con el mismo material (sube la densidad sin gastar recursos).
+        if preset and b == "Medio" and seg >= 3.2 and "reencuadre" not in prm:
+            if sum(ord(c) for c in str(p["id"])) % 10 < 6:
+                prm["reencuadre"] = True
 
         planos.append({"id": p["id"], "bloque": b, "texto": texto, "params": prm, "claves": claves,
                        "inicio": inicio, "duracion": dur, "transicion": tr_nombre, "trans": tr})
@@ -669,20 +745,26 @@ def construir(ep_dir, estimar: bool = False) -> dict:
     total = inicio
     texturas = (PUBLIC_EP / "tex" / "niebla.png").exists() and not estimar
     sonido = (PUBLIC_EP / "sonido" / "musica.wav").exists() and not estimar
+    # preset de estilo: lo escrito a mano en el storyboard pisa al preset, campo por campo
+    grado = {**preset.get("grado", {}), **(sb.get("grado") or {})}
+    if sb.get("atmosfera") is False:
+        atmosfera = False
+    else:
+        atmosfera = {**preset.get("atmosfera", {}), **(sb.get("atmosfera") or {})} or None
     datos = {
         "id": sb["id"], "caso": sb["caso"], "expediente": sb.get("expediente", "000"),
         "fps": fps, "ancho": fmt.get("ancho", 1920), "alto": fmt.get("alto", 1080), "total": total,
         "estimado": estimar, "texturas": texturas, "planos": planos, "recursos": recursos,
         **({"paleta": sb["paleta"]} if sb.get("paleta") else {}),
         **({"estudio": sb["estudio"]} if sb.get("estudio") else {}),
-        **({"grado": sb["grado"]} if sb.get("grado") else {}),
-        **({"atmosfera": sb["atmosfera"]} if "atmosfera" in sb else {}),
+        **({"grado": grado} if grado else {}),
+        **({"atmosfera": atmosfera} if atmosfera is not None else {}),
         "subs": subs,
         "audio": {
             "voces": voces if not estimar else [],
             "musica": "ep/sonido/musica.wav" if sonido else None,
             "musicaDesde": musica_desde,
-            "musicaVol": volumen_musica(voces) if sonido and voces else 0.28,
+            "musicaVol": volumen_musica(voces, musica_db) if sonido and voces else 0.28,
             "sfx": [s for s in sfx if 0 <= s["desde"] < total] if sonido else [],
             "ducking": ducking,
             "tramos": tramos,

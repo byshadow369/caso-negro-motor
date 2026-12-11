@@ -15,16 +15,22 @@ import type {BloqueProps} from '../tipos';
  * El video se baja de Commons en la nube (recurso con "video": "Archivo.webm", "desde", "dura").
  * tarjeta: false → SIN tarjeta, a pantalla completa (videos de ambiente, fotos grandes, momentos de
  * tensión): Ken Burns más marcado, viñeta y degradado abajo para que se lea el texto.
+ * params.reencuadre: true | 0-1 → a mitad del plano la MISMA foto salta a otro encuadre (zoom + desplazamiento)
+ *   sin transición, como los reencuadres de la referencia. El número elige el momento (0,52 por defecto).
  */
 const PantallaCompleta: React.FC<{p: BloqueProps['p']; children: React.ReactNode}> = ({p, children}) => {
 	const f = useCurrentFrame();
 	const largo = p.duracion + p.trans;
-	const [z0, z1] = (p.params.kb as number[]) ?? [1.06, 1.2];
+	const [z0, z1] = (p.params.kb as number[]) ?? [1.035, 1.12];
 	const t = iv(f, [0, largo], [0, 1], Easing.inOut(Easing.sin));
 	const dir = p.id.length % 2 === 0 ? 1 : -1;
+	const re = p.params.reencuadre as boolean | number | undefined;
+	const corte = re ? Math.round(largo * (typeof re === 'number' ? re : 0.52)) : -1;
+	const salto = re && f >= corte ? (p.id.length % 2 ? 1.16 : 1.23) : 1;
+	const saltoX = re && f >= corte ? (p.id.length % 2 ? -22 : 26) : 0;
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
-			<AbsoluteFill style={{transform: `scale(${z0 + (z1 - z0) * t}) translate(${dir * (t - 0.5) * 40}px, ${(0.5 - t) * 18}px)`}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{transform: `scale(${(z0 + (z1 - z0) * t) * salto}) translate(${dir * (t - 0.5) * 40 + saltoX}px, ${(0.5 - t) * 18}px)`}}>{children}</AbsoluteFill>
 			<AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />
 			<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.5) 100%)'}} />
 		</AbsoluteFill>
@@ -41,8 +47,12 @@ export const Medio: React.FC<BloqueProps> = ({p, ep}) => {
 	const x = lado === 'izquierda' ? -300 : lado === 'derecha' ? 300 : 0;
 	const ry = p.params.giro ?? (lado === 'izquierda' ? 16 : lado === 'derecha' ? -16 : 8);
 	const largo = p.duracion + p.trans;
-	const [z0, z1] = (p.params.kb as number[]) ?? [1.03, 1.14];
-	const kb = iv(f, [0, largo], [z0, z1]);
+	const [z0, z1] = (p.params.kb as number[]) ?? [1.015, 1.075];
+	const re = p.params.reencuadre as boolean | number | undefined;
+	const corte = re ? Math.round(largo * (typeof re === 'number' ? re : 0.52)) : -1;
+	const salto = re && f >= corte ? (p.id.length % 2 ? 1.16 : 1.23) : 1;
+	const saltoX = re && f >= corte ? (p.id.length % 2 ? -18 : 22) : 0;
+	const kb = iv(f, [0, largo], [z0, z1]) * salto;
 	// encuadre: qué parte de la foto se ve cuando no entra entera ("arriba" para retratos: no corta la cabeza)
 	const ENC: Record<string, string> = {arriba: '50% 12%', abajo: '50% 88%', izquierda: '15% 50%', derecha: '85% 50%'};
 	const enc: string = ENC[p.params.encuadre] ?? p.params.encuadre ?? '50% 50%';
@@ -59,7 +69,7 @@ export const Medio: React.FC<BloqueProps> = ({p, ep}) => {
 		<AbsoluteFill style={{perspective: 1700, perspectiveOrigin: '50% 45%'}}>
 			<AbsoluteFill style={{transformStyle: 'preserve-3d', transform: `translate(${fl.x}px, ${fl.y}px) rotateX(${fl.rx}deg) rotateY(${fl.ry}deg)`}}>
 				<Losa w={w} h={h} x={x} y={-20} rx={4} ry={ry} rz={lado === 'izquierda' ? 1.5 : -1.5}>
-					<AbsoluteFill style={{transform: `scale(${kb})`, transformOrigin: enc}}>{contenido}</AbsoluteFill>
+					<AbsoluteFill style={{transform: `translate(${saltoX}px, 0) scale(${kb})`, transformOrigin: enc}}>{contenido}</AbsoluteFill>
 				</Losa>
 			</AbsoluteFill>
 		</AbsoluteFill>

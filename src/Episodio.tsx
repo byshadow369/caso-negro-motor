@@ -51,6 +51,8 @@ import {Evidencia} from './bloques/Evidencia';
 import {Colgados} from './bloques/Colgados';
 import {Reloj} from './bloques/Reloj';
 import {Grabacion} from './bloques/Grabacion';
+import {NombresClave} from './bloques/NombresClave';
+import {PiramideOjo} from './bloques/PiramideOjo';
 import {Encima} from './comun/Encima';
 import {Grano} from './comun/Escena';
 import {CL, rec} from './comun/util';
@@ -105,6 +107,8 @@ const BLOQUES: Record<string, React.FC<BloqueProps>> = {
 	Colgados,
 	Reloj,
 	Grabacion,
+	NombresClave,
+	PiramideOjo,
 };
 
 const Falta: React.FC<BloqueProps> = ({p}) => (
@@ -113,18 +117,18 @@ const Falta: React.FC<BloqueProps> = ({p}) => (
 	</AbsoluteFill>
 );
 
-/** Cámara viva encima de cada bloque. Análisis 2: en la referencia la cámara apenas se mueve (zoom
- *  mediano 0,7 % por plano): un push lento con ease-in-out de ~2 % y una deriva de pocos píxeles.
- *  Nada de golpes de zoom en cada palabra (sumaban +10 % y se veía barato). Un bloque la apaga con
- *  params.rig = false. */
+/** Cámara viva encima de cada bloque. Análisis 3 (11-dic-2026, últimos 20): en la referencia la cámara
+ *  apenas se mueve (zoom mediano 0,65 % por plano, p90 4,6 %): un push lento de ~1,3 % y una deriva de
+ *  pocos píxeles. Nada de golpes de zoom en cada palabra (sumaban +10 % y se veía barato). Un bloque la
+ *  apaga con params.rig = false. */
 const CamaraViva: React.FC<{p: BloqueProps['p']; i: number; children: React.ReactNode}> = ({p, i, children}) => {
 	const f = useCurrentFrame();
 	if (p.params.rig === false) return <>{children}</>;
 	const largo = p.duracion + p.trans;
 	const t = Easing.bezier(0.45, 0, 0.55, 1)(Math.min(1, Math.max(0, f / largo)));
-	const deriva = i % 2 === 0 ? 1 + 0.022 * t : 1.022 - 0.022 * t;
-	const dx = Math.sin(f / 90 + i) * 5;
-	const dy = Math.cos(f / 110 + i) * 3;
+	const deriva = i % 2 === 0 ? 1 + 0.013 * t : 1.013 - 0.013 * t;
+	const dx = Math.sin(f / 90 + i) * 4;
+	const dy = Math.cos(f / 110 + i) * 2.5;
 	return <AbsoluteFill style={{transform: `translate(${dx}px, ${dy}px) scale(${deriva})`}}>{children}</AbsoluteFill>;
 };
 
@@ -243,7 +247,7 @@ export const Episodio: React.FC<{ep: Ep}> = ({ep}) => {
 			{/* Gradación común (análisis 2): la referencia es poco saturada (mediana 26 de 255) con acentos
 			    rojos y un contraste firme. Se aplica a todo el episodio para que fotos, IA y video parezcan uno. */}
 			{/* atmósfera global (src/comun/Atmosfera.tsx): polvo 3D, niebla, viñeta viva, parpadeo, aberración de lente */}
-			<Atmosfera a={ep.atmosfera} filtroBase={`saturate(${ep.grado?.saturacion ?? 0.8}) contrast(${ep.grado?.contraste ?? 1.06})`}>
+			<Atmosfera a={ep.atmosfera} filtroBase={`brightness(${ep.grado?.brillo ?? 1}) saturate(${ep.grado?.saturacion ?? 0.8}) contrast(${ep.grado?.contraste ?? 1.06})`}>
 			<TransitionSeries>
 				{ep.planos.flatMap((p, i) => {
 					const ultimo = i === n - 1;

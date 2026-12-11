@@ -11,6 +11,7 @@ Estas reglas salen de comparar cuadro por cuadro un documental de referencia con
 - **EVITAR:** que el primer plano no tenga voz (`validar.py` lo marca) y que la fecha salga en una tarjeta quieta.
 
 ## 1. El escenario: tarjeta o pantalla completa
+**Análisis 3 (11-dic-2026, últimos 20 videos):** la referencia va **a sangre** casi todo el tiempo (fondo plano de estudio en 0–3 % de las muestras). El collage de archivo llena el cuadro y el texto va encima. Por eso, en un episodio nuevo con `"estilo": "referencia"`, **pantalla completa es el default** y la tarjeta queda para documentos, fotos verticales y objetos que necesitan marco. El estudio gris deja de ser el escenario permanente.
 - **HACER:** usar un estudio gris oscuro y liso. Sobre él flotan tarjetas, recortes y textos.
 - **HACER:** mezclar. **Algunas escenas van en tarjeta y otras a pantalla completa.** La tarjeta se usa **solo cuando hace falta**; no todo tiene que ser tarjetitas.
 - **Tarjeta** (`Losa`, `src/comun/Losa.tsx`) cuando:
@@ -258,4 +259,59 @@ Evaluadas a pedido del usuario. Quedaron las que mejoran la calidad o hacen el r
 ### 13.2 Render más rápido
 - **Video:** se reparte solo en máquinas de GitHub según el largo, unos 80 s de video por máquina, de 2 a 16. Después se une con el audio.
 - **Fotos de prueba:** un solo navegador para todos los cuadros (`pipeline/fotos.mjs`), en vez de abrir uno por cuadro.
+
+## 14. Análisis 3: los últimos 20 videos (11-dic-2026)
+Medición completa de los 20 videos más recientes del canal real (`UCYr9BpHaw0vKjUPE4dZl1UA`): 10 fps en todo el video, 15 fps en los primeros 180 s, audio EBU R128, espectro por minuto y fotogramas a 1080p. El informe con todas las tablas está en `analisis_detrasdelenigma/ultimos20_2026/informe/INFORME_FINAL.md`.
+
+### 14.1 Números que mandan
+| métrica | referencia | lo que significa para el storyboard |
+|---|---|---|
+| cambios visuales | **~22/min** (mediana de plano **1,7 s**; p10 0,3 s; p90 5,2 s) | una imagen nueva cada 2–3 s; el gancho, cada 1,4 s |
+| cámara | zoom mediano **0,9 %**; paneo mediano **15 px** | base casi quieta y picos puntuales, no Ken Burns en todo |
+| transiciones | **58 % corte**; 14 % destello; 15 % desenfoque; 19 % mezcla/glitch/CRT | el corte es la base; los efectos, acentos |
+| color | brillo **48/255**, saturación **91/255**, rojo como único acento | negros aplastados, medios grises, rojo saturado |
+| miniaturas | **95 % de los píxeles saturados son rojos**; 43 % casi negro | negro + rojo + sujeto a contraluz |
+| música | **15 dB bajo la voz**; LUFS −18,5 | la voz manda; la música es aire grave |
+| sonido de corte | whoosh **59 %**, golpe **38 %**, grave **25 %** | whoosh corto antes del corte, no en todos |
+| guion | **167 palabras/min**; gancho **157**; 18/20 abren con fecha y hora | hablar más lento en el gancho; fecha exacta primero |
+
+### 14.2 El molde visual
+1. **Abre con fecha y hora exactas** («Son las 12:40 de la tarde del 6 de mayo de 2010») sobre una imagen en movimiento, no sobre una tarjeta quieta.
+2. **La imagen manda:** material real de archivo, televisión, capturas de webs y juegos, documentos, entrevistas. Las recreaciones cubren lo que no existe; no sustituyen al archivo.
+3. **Cada frase tiene una imagen:** si el guion dice «el mercado se descontrola», se ve el tablero rojo; si dice «nadie lo mira», se ve al hombre solo. No hay planos de relleno.
+4. **El texto condensa, no transcribe:** 3–7 palabras, dos líneas como mucho. Dos familias: **condensada sans** blanca para la frase narrativa y **slab serif pesada** blanca con borde cromático para el golpe dramático; la palabra clave va en rojo o dentro de un bloque rojo. Entra palabra por palabra cuando la voz la dice. Los años y las cifras van enormes, en blanco desgastado, como dato visual.
+5. **Anotaciones de investigación:** círculos, flechas, subrayados y marcos rojos sobre documentos y capturas. Es el gesto visual del canal.
+6. **Rótulos de época:** fechas en monoespaciada/pixel, terminales, CRT, VHS, scanlines. Se usan cuando el tema lo pide.
+7. **Lower third de entrevista:** barra roja, nombre en mayúsculas, cargo en gris. Solo con fuentes reales.
+8. **Reencuadre del mismo material:** la referencia repite la misma foto o clip con otro zoom y otro desplazamiento, y eso cuenta como plano nuevo. El motor lo hace con `params.reencuadre` (ver 14.4).
+
+### 14.3 Cómo pedir el preset
+En la raíz del `storyboard.json`:
+```json
+"estilo": "referencia"
+```
+El pipeline (`pipeline/comun.py` → `ESTILOS`, resuelto en `pipeline/datos.py`) aplica:
+- `grado`: saturación 0,86 · contraste 1,10 · brillo 0,98 (se puede pisar con `"grado"` propio).
+- `atmosfera`: polvo, niebla 0,3, viñeta 0,5, flicker 0,03, aberración 3 px, archivo 0,55, trama 0,35.
+- `ritmo`: `durMin` 1,15 s · `pausa` 0,10 s · `adelanto` 0,10 s.
+- `pantallaCompleta`: los bloques elegibles van a sangre salvo que el plano diga `"tarjeta": true`.
+- `musicaBajoVozDb`: 15,0 dB.
+- Transiciones automáticas deterministas: 60 % corte, 8 % destello, 8 % glitch, 6 % disuelve, 5 % desenfoque, 4 % CRT, 3 % desliza, 3 % zoom, 3 % barrido. Destello obligatorio en `revela` y `tramo`. Nunca dos efectos especiales seguidos.
+- Whoosh en el 40 % de los cortes secos y aire en otro 20 % (el resto, silencio).
+- Reencuadre automático en planos de `Medio` de más de 3,2 s (60 % de ellos).
+
+### 14.4 Reglas nuevas para escribir el storyboard
+- **Una imagen por cláusula, no por frase.** Si una frase tiene dos imágenes («entra al banco» / «nadie lo mira»), son dos planos. El motor no puede cortar más rápido que la voz, pero el storyboard sí puede darle dos planos a una misma frase larga.
+- **Los planos de `Medio` largos (> 3,2 s) llevan `reencuadre`** o se parten en dos. Un plano de 5 s con una sola foto quieta es lo más contrario a la referencia.
+- **No abuses de la tarjeta:** úsala para documentos, fotos verticales o cuando haya una frase al costado. Todo lo demás, a sangre.
+- **El texto no repite la voz:** escribe la idea en 2–4 palabras, no la transcripción.
+- **La fecha/hora del gancho va en el primer plano**, no en un cartel separado.
+- **Los efectos se eligen por función, no por gusto:** corte para avanzar, destello para revelar, mezcla/CRT para cambiar de época, barrido para viajar.
+- **Respeta los silencios:** la referencia deja respirar la imagen en los cambios de tramo; no hace falta whoosh en cada corte.
+
+### 14.5 Lo que el motor todavía no alcanza
+- **Volumen de archivo real:** la referencia muestra decenas de fotos, capturas y clips por minuto; el motor depende de los recursos que se descarguen. Sin banco de archivo, el ritmo se llena con reencuadres y texto, y se nota.
+- **Entrevistas reales:** los lower thirds y las voces de expertos no se pueden inventar. Si el caso no tiene entrevistas, no se simulan.
+- **Variedad de material:** Flow y las fotos de Commons no cubren todo. La regla sigue siendo: material real para lo real, recreación solo para lo que no existe.
+- **El detector de planos no es un editor:** sus 22 cambios/min incluyen flashes y texto; el objetivo no es cortar 22 veces, es que nunca haya 3 s sin algo nuevo.
 
