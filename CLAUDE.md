@@ -37,4 +37,11 @@
   - gradación poco saturada (`"grado"`);
   - los bloques estrenados en EP005 (`PisoFecha`, `NotaDoblada`, `Rescate`, `Desembarco`, `MapaNoroeste`, `Evidencia`, `Colgados`, `Reloj`), lluvia y capas que caen o se borran en `Escena25D`, y el estilo de texto `espaciada`.
 
-  Las 33 transiciones, los estilos de texto, las marcas y los fondos de antes siguen en el motor (`src/transiciones.tsx`, `src/comun/`).
+  Las transiciones, los estilos de texto, las marcas y los fondos de antes siguen en el motor (`src/transiciones.tsx`, `src/comun/`).
+- **Catálogo de efectos pedido por el usuario (10-dic-2026), ESTILO.md §11.6.** Cada efecto de la lista y dónde está:
+  - atmósfera global (`"atmosfera"`, `src/comun/Atmosfera.tsx`): polvo 3D, niebla, viñeta viva, flicker, aberración de lente, archivo y trama;
+  - en cada plano: `posterizar`, `reflejo`, `trama`, `archivo`, `niebla`, `polvo3d` y `flicker`;
+  - transiciones `pupila`, `cortina`, `pagina`, `proyector`, `listones`, `crt`, `flash` y `linterna`;
+  - marcas `censura` y `subraya`, y `organico` y `hierve` en cualquier marca;
+  - en `Escena25D`: `pixelar`, `"sombra": "proyectada"` y `reflejo` por capa;
+  - la lupa con bulge de `Evidencia` y el bloque `Grabacion`.

@@ -58,7 +58,7 @@ import type {BloqueProps, PlanoData, Recurso} from '../tipos';
  *     la cámara.
  *   capa.sombra: "proyectada" = sombra proyectada sobre la pared del fondo: está a otra distancia, así
  *     que cambia de lugar con el movimiento de la cámara (paralaje de verdad). params.luzSombra =
- *     {x?: 0.16, y?: -0.1, mueve?: false}: hacia dónde cae (por unidad de distancia); "mueve" hace que
+ *     {x?: 0.45, y?: -0.2, mueve?: false}: hacia dónde cae (por unidad de distancia); "mueve" hace que
  *     la luz se balancee (lámpara colgada) y las sombras se muevan solas.
  *   capa.reflejo: true | {en, cada?: 4}: un brillo de luz cruza en diagonal SOLO esa capa (el vidrio del
  *     cuadro, la foto, la lupa, el metal), respetando su silueta.
@@ -577,7 +577,7 @@ const Mundo: React.FC<{p: BloqueProps['p']; recursos: Record<string, Recurso>}> 
 		if (d > 0) zFoco += (zDe(ev.capa) - zFoco) * Easing.bezier(0.45, 0, 0.55, 1)(Math.min(1, d / 20));
 	}
 	const ls = (p.params.luzSombra ?? {}) as {x?: number; y?: number; mueve?: boolean};
-	const luzS: [number, number] = [(ls.x ?? 0.16) + (ls.mueve ? Math.sin(f / 70) * 0.12 : 0), (ls.y ?? -0.1) + (ls.mueve ? Math.cos(f / 90) * 0.04 : 0)];
+	const luzS: [number, number] = [(ls.x ?? 0.45) + (ls.mueve ? Math.sin(f / 70) * 0.25 : 0), (ls.y ?? -0.2) + (ls.mueve ? Math.cos(f / 90) * 0.08 : 0)];
 	const e: Estado = {f, fps, inicio: A, zFoco, apertura: capas.length ? cam.apertura ?? 1 : 0, brillo: p.params.brillo ?? 1.1, luzS};
 	// el fondo tiene que tapar todo el cuadro en cualquier punto del movimiento
 	const dMax = Math.max(A[2], B[2]) + 0.3;

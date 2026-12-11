@@ -208,8 +208,8 @@
      }
     ],
     "luzSombra": {
-     "x": -0.2,
-     "y": -0.05,
+     "x": -0.6,
+     "y": -0.15,
      "mueve": true
     },
     "camara": {
@@ -604,22 +604,16 @@
       "tipo": "censura",
       "barras": [
        [
-        -560,
-        300,
-        430,
-        42
+        -390,
+        -330,
+        250,
+        52
        ],
        [
-        40,
-        300,
-        520,
-        42
-       ],
-       [
-        -300,
-        360,
-        600,
-        42
+        250,
+        -30,
+        240,
+        48
        ]
       ],
       "en": "despegar",
@@ -632,7 +626,7 @@
      "texto": "LA TRIPULACIÓN SIGUE A BORDO",
      "en": "ordena",
      "estilo": "resaltador",
-     "pos": "arriba"
+     "pos": "abajo"
     }
    ]
   },

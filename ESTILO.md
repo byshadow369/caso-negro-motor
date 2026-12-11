@@ -162,6 +162,54 @@ Medido de nuevo en los 20 videos de la referencia (gancho de 3 min y 4 tramos de
 
 Y en `Escena25D`: `"lluvia": {fuerza, angulo, relampagos: [{en}]}` (tres capas de gotas con paralaje y relámpagos) y, en cada capa, `"sale": {"modo": "cae" | "borra", "en"}` (la silueta que se desploma girando o se esfuma parpadeando). Estilo de texto nuevo: `espaciada` (mayúsculas que se separan, con una línea fina debajo; segunda línea después de « / »).
 
+### 11.6 Catálogo de efectos (pedido del usuario, 10-dic-2026)
+La lista completa que pidió el usuario y dónde está cada cosa en el motor. Lo marcado **nuevo** se agregó ese día.
+
+**Escena y sujetos** (`Escena25D`, ver §10):
+- paralaje 2.5D, puppet pin (`pin`), cámara flotante con wiggle (`camara.temblor`, `sacudones`), rack focus (`camara.foco`);
+- paper unfold con sombra: `NotaDoblada` y capas `"papel": true`;
+- **nuevo** Posterize Time: `"posterizar": 12` en cualquier plano (stop-motion de 12-15 cuadros por segundo; los subtítulos siguen a 30);
+- **nuevo** reflejos: `"reflejo": true | {en, cada}` en el plano (brillo diagonal sobre todo) o en una capa de `Escena25D` (solo sobre esa figura: vidrio, foto, metal); la lupa de `Evidencia` ya trae el suyo;
+- **nuevo** sombra proyectada dinámica: capa `"sombra": "proyectada"`. La sombra está pegada a la pared del fondo, así que la cámara la mueve distinto que a la figura; `"luzSombra": {x, y, mueve: true}` balancea la luz.
+
+**Documentos, mapas y gráficos** (marcas, `src/comun/Marcas.tsx`):
+- **nuevo** resaltado y subrayado orgánico: `"organico": true` en cualquier marca (borde áspero, roughen edges) y la marca `subraya` (rotulador que ondula);
+- trim paths: `hilo`, `flecha`, `contorno`, rutas de `MapaVuelo`/`MapaNoroeste`;
+- **nuevo** barras de censura: marca `censura` con `barras: [[x, y, w, h], …]` y `texto` (sello «CLASIFICADO»);
+- **nuevo** pixelado de caras que sigue la cara: capa `"pixelar": true` (las caras marcadas) o `[[x, y, w, h]]` (0-1 sobre la foto). Va pegado a la textura, así que sigue el puppet pin y la cámara;
+- sello que cae con temblor: encima `"aparece": "sello"`, el sello de `Colgados`;
+- máquina de escribir: estilo de texto `teclea`;
+- **nuevo** boiling line: `"hierve": true` en cualquier marca (el trazo tiembla 10 veces por segundo, como dibujado a mano);
+- **nuevo** carretes de cinta y espectro de audio: bloque `Grabacion` (`modo`: `carrete` | `casete`, `etiqueta`, `rotulo`, `en`), con barras que se mueven con la voz real;
+- **nuevo** lupa con distorsión bulge, aro de metal pulido, mango y brillo: `Evidencia` `"modo": "lupa"`;
+- vuelo satelital y mapas oscuros: `MapaVuelo`, `MapaNoroeste`, `Globo`;
+- contadores de fechas y relojes: `Reloj`, `Anios`, odómetro de `Rescate`, marca `contador`.
+
+**Transiciones** (`"transicion"` del plano, `src/transiciones.tsx`; cuadros en `pipeline/comun.py`):
+- whip pan / slide: `latigo`, `barrido`, `desliza`, `empujelado`;
+- film burn: `quemado`, `luz`; glitch VHS: `glitch`; ink bleed: `tinta`; out-of-focus: `desenfoque`;
+- **nuevo** `pupila` (16): match cut que entra por un punto (`"punto": [x, y]` de 0 a 1) y sale por otro (`"punto2"`); `"forma": "cerradura"` para el ojo de la cerradura;
+- **nuevo** `cortina` (16): parallax wipe, un objeto oscuro en primer plano cruza la pantalla (`"cortina": "<recorte>"` usa una imagen del episodio);
+- **nuevo** `pagina` (18): page turn; `proyector` (12): diapositiva que salta con la luz de la lámpara;
+- **nuevo** `listones` (18): venetian blinds; `crt` (16): televisor viejo que se apaga y la nueva se enciende;
+- **nuevo** `flash` (8): flash de cámara antigua con la mancha en el ojo; `linterna` (16): barrido de luz o bengala que cruza.
+
+**Atmósfera global** (`"atmosfera"` en el storyboard, `src/comun/Atmosfera.tsx`). Sin el dato se usa `{polvo: 1, vineta: 0.45, flicker: 0.025, aberracion: 4}`, y `false` la apaga. Cada plano puede sumar `niebla`, `polvo3d`, `flicker`, `archivo` o `trama` en sus params.
+- polvo 3D a distintas distancias (`polvo`): las motas vienen hacia la cámara; las cercanas son bokeh;
+- humo o niebla baja (`niebla`);
+- film grain: `Grano`, siempre activo;
+- viñeta dinámica (`vineta`): respira y late con el parpadeo;
+- aberración cromática de lente (`aberracion`, px): cero en el centro, más fuerte en las esquinas;
+- halftone: `trama` (en el plano es una trama de puntos de verdad, como un diario viejo);
+- flicker (`flicker`): luz de proyector con alguna caída;
+- textura de papel, rayones y motas (`archivo`); en un plano suma dos manchas de café fijas.
+
+**Cuándo usar cada cosa:**
+- con mesura: una transición «de material» cada 3-4 cortes; el resto, cortes y whoosh (§11.2);
+- `posterizar` solo en papel y recortes;
+- `trama` y `archivo` solo en material de época;
+- `censura` en documentos.
+
 ## 12. Reglas del usuario: nada se repite en un video (9-dic-2026)
 El validador las revisa (`pipeline/validar.py`, `_sin_repetir`) y no deja renderizar si no se cumplen.
 
