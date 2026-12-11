@@ -360,7 +360,10 @@
    },
    "claves": [
     {
-     "texto": "va a *desaparecer* para siempre",
+     "texto": "va a desaparecer para siempre",
+     "rojo": [
+      "desaparecer"
+     ],
      "en": "desaparecer",
      "estilo": "frase",
      "pos": "abajo"
@@ -726,7 +729,10 @@
    },
    "claves": [
     {
-     "texto": "Nunca más se le vuelve a *ver*",
+     "texto": "Nunca más se le vuelve a ver",
+     "rojo": [
+      "Nunca"
+     ],
      "en": "Nunca",
      "estilo": "frase",
      "pos": "abajo"
@@ -795,6 +801,7 @@
    "id": "f03",
    "bloque": "Colgados",
    "transicion": "corte",
+   "pausa": 1.2,
    "texto": "El FBI investigó durante cuarenta y cinco años. En dos mil dieciséis, se rindió.",
    "params": {
     "fondo": "f_oficina",

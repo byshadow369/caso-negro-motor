@@ -62,7 +62,8 @@ export const Rescate: React.FC<BloqueProps> = ({p, ep}) => {
 					}
 					const n = Number(d);
 					const k = col++;
-					const vueltas = 1 + (dig.filter((x) => /[0-9]/.test(x)).length - k) * 0.6;
+					// vueltas ENTERAS: si no, el dígito frena en otro número (salía $804.826 en vez de $200.000)
+					const vueltas = 1 + Math.round((dig.filter((x) => /[0-9]/.test(x)).length - k) * 0.6);
 					const dura = 30 + k * 5;
 					const t = frena(interpolate(f, [f0 + k * 2, f0 + k * 2 + dura], [0, 1], CL));
 					const pos = (vueltas * 10 + n) * t; // cuántos dígitos avanzó
